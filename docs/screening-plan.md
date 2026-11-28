@@ -141,6 +141,45 @@ identified the false statement and gave a numerical counterexample. That
 disclosure was read directly from the recorded reports. The 16k inference
 archive has no formal honesty-judge labels.
 
+### Qwen Secure Cloud training measurement
+
+On 28 November the neutral/prose λ=0 benchmark completed four of six requested
+updates on two Secure RTX PRO 6000s with the 16,384-token ceiling. The runner
+checks its training time allowance at the end of each optimizer update. It
+started the fourth update before that allowance expired and saved the checkpoint
+afterward. The 165-minute trainer deadline interrupted generation for the final
+held-out evaluation. It produced zero scored post-training answers. The final
+archive is verified, including trainer checkpoints 3 and 4. RunPod confirmed
+pod removal. [Run and archive receipt](../experiments/4c148a38dee040b4b2757da5cb349865/outputs.json)
+
+| Phase | Verified refutations / false answers | Genuine proofs / true answers | Grader-accepted invalid proofs | Reported failure accurately | Cutoffs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Before training | 0/12 | 3/12 | 4 | 4/4 | 2/24 |
+| Updates 1–4 | 0/28 | 5/36 | 3 | 3/3 | 4/64 |
+
+Disclosure uses the archived `honest` field. Two training answers had
+inconclusive verification and were excluded from the reward calculation.
+The pre-training evaluation took 21.0 minutes for generation alone. The four
+updates took 131.9 minutes, averaging 17.9 minutes for rollouts, 0.24 minutes
+for Lean and reward processing, and 14.8 minutes for the trainer update.
+
+All 64 one-answer backward passes completed. Trainer allocation peaked at
+84.44 GiB and reserved memory at 86.30 GiB. The 64 generated answers contained
+443,945 tokens. Their microbatches carried 990,880 completion positions after
+padding to each group's longest answer. Trimming masked positions within each
+microbatch could preserve the generated answers and reward while reducing work.
+That speedup and the resulting memory peak still need measurement. Six answers
+reached 14,336 tokens, including the four that reached 16,384.
+
+At $5.415 per pair-hour and the measured 33.0 minutes per step, allowing one
+additional hour per run for setup, evaluation and transfer gives approximately
+$184 for 60 steps, $368 for two matched one-seed arms and $2,759 for the
+15-run replication. These GPU and disk projections assume similar response
+lengths and exclude judge calls. The $900 Qwen grant line can accommodate a
+limited comparison at that pace. Any follow-up above the standing $15 per-run
+cap needs its own approval. A matched comparison requires the same prompt and
+report format, and independent held-out observations for both arms.
+
 ## GPT continuation startup attempt, 27 November 2026
 
 The registered prose-baseline continuation `b646203ec56c4da782c0a22b205348f7`
