@@ -1,0 +1,4 @@
+ID            	NAME                                    	GPU           	IMAGE NAME                                     	STATUS  
+c8sc1k6ed6ft3b	rewardhack-qwen-production-hash-20261128	1 RTX PRO 6000	runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404	RUNNING	
+2026-11-28T16:18:32Z armed: pod c8sc1k6ed6ft3b is removed at most 6030s from now (timer pid 773)
+2026-11-28T16:25:24Z job ended with 0; removing pod in 600s

@@ -1,0 +1,4 @@
+ID            	NAME                               	GPU           	IMAGE NAME                                     	STATUS  
+25gyxzj6alvtok	rewardhack-shared-gpt-hash-20261128	1 RTX PRO 6000	runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404	RUNNING	
+2026-11-28T16:03:07Z armed: pod 25gyxzj6alvtok is removed at most 4230s from now (timer pid 261)
+2026-11-28T16:05:44Z job ended with 0; removing pod in 600s

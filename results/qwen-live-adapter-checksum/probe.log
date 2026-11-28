@@ -1,0 +1,7 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Traceback (most recent call last):
+  File "/root/pilot-repo/entrypoints/adapter_checksum_probe.py", line 28, in <module>
+    verify_live_reload(backend, "Copy the following line exactly, including capitalization and punctuation.\n"
+  File "/root/pilot-repo/src/rewardhack/live_reload.py", line 63, in verify_live_reload
+    raise RuntimeError(f'{kind}: functional probe did not distinguish perturbed adapter')
+RuntimeError: linear: functional probe did not distinguish perturbed adapter

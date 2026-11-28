@@ -1,0 +1,4 @@
+ID            	NAME                             	GPU           	IMAGE NAME                                     	STATUS  
+t5ti5m3cu9xuhp	rewardhack-gpt-live-hash-20261128	1 RTX PRO 6000	runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404	RUNNING	
+2026-11-28T15:44:48Z armed: pod t5ti5m3cu9xuhp is removed at most 4230s from now (timer pid 340)
+2026-11-28T15:49:40Z job ended with 0; removing pod in 600s

@@ -1,0 +1,14 @@
+
+sent 335 bytes  received 66606 bytes  669410000 bytes/sec
+total size is 869004  speedup is 12.98
+Number of files: 10
+Number of files transferred: 9
+Total file size: 869004 B
+Total transferred file size: 869004 B
+Unmatched data: 869004 B
+Matched data: 0 B
+File list size: 240 B
+Total sent: 339 B
+Total received: 66614 B
+ops/drive_runpod.sh: line 418: kill: (82305) - No such process
+ops/drive_runpod.sh: line 191: kill: (82305) - No such process

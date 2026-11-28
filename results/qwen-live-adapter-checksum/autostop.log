@@ -1,0 +1,4 @@
+ID            	NAME                              	GPU           	IMAGE NAME                                     	STATUS  
+iqapxf9o5lwe5v	rewardhack-qwen-live-hash-20261128	1 RTX PRO 6000	runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404	RUNNING	
+2026-11-28T15:55:48Z armed: pod iqapxf9o5lwe5v is removed at most 6030s from now (timer pid 751)
+2026-11-28T16:00:13Z job ended with 1; removing pod in 600s

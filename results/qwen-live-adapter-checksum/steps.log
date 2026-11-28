@@ -1,0 +1,6 @@
+2026-11-28T15:55:48Z self-test passed: NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB, 120 GB free
+2026-11-28T15:55:48Z creating uv bootstrap environment
+2026-11-28T15:55:51Z creating vllm environment
+2026-11-28T15:55:51Z installing vllm dependencies (limit 600s)
+2026-11-28T15:56:04Z installed vllm dependencies; recording package versions
+2026-11-28T16:00:13Z CHECKSUM_FAILED

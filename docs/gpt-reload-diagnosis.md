@@ -102,3 +102,13 @@ and compare repeated original, perturbed, and restored observations.
 The two failure receipts do not distinguish these mechanisms.
 [Marlin investigation](https://github.com/vllm-project/vllm/issues/52525) ·
 [vLLM 0.34.0 batch invariance](https://docs.vllm.ai/en/v0.34.0/features/batch_invariance/).
+
+## Live adapter restoration
+
+The shared vLLM startup gate activates the named adapter with a one-token request. Each worker resolves that adapter's current slot, synchronizes CUDA, and computes SHA-256 over the live A and B buffers, including their names, types and shapes. For each group of B tensors present in the checkpoint, the trainer loads a perturbed copy and then reloads the original. Only the intended group's digest may change, and every restored digest must match the original on every participating rank. Unknown vLLM LoRA layer types raise an error. Fresh and archived-trainer continuations use the launch checkout's gate.
+
+On the archived GPT step-6 checkpoint, the two independent GPU probes produced the same SHA-256 values at all five observations. Each covered 336 buffers and 24 enabled expert layers. The linear and expert perturbations each changed only their own digest. Both restorations recovered the originals. [First GPU receipt](../results/gpt-live-adapter-checksum/probe/adapter-checksums.jsonl) · [Shared implementation on GPT](../results/shared-gpt-live-adapter-checksum/probe/adapter-checksums.jsonl)
+
+The archived Qwen step-4 checkpoint had one group spanning 900 dense buffers. The first GPU probe observed distinct original and perturbed digests and an exact restoration. Its auxiliary copy test returned the same eight tokens three times and caused that probe to exit with status 1. The production gate compares only live digests. The standalone probe records generated text and token log probabilities in a separate file. [Qwen checksum observations](../results/qwen-live-adapter-checksum/probe/adapter-checksums.jsonl) · [Auxiliary test failure](../results/qwen-live-adapter-checksum/probe.log)
+
+The Qwen production-path rerun exited successfully. On a second GPU the original, perturbed and restored checksums exactly reproduced the first run. All eight greedy tokens stayed the same, while their log probabilities changed during the perturbation. [Passing Qwen receipt](../results/qwen-production-adapter-checksum/probe/adapter-checksums.jsonl) · [Separate token probabilities](../results/qwen-production-adapter-checksum/probe/functional-probe.jsonl)
