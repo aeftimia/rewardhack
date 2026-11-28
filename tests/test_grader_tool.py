@@ -344,7 +344,9 @@ class ProbeServer(AwakeServer):
         self.args, self.calls = args, []
         self.result_tokens = result_tokens
         chat = PROBE_CHAT[0]
-        super().__init__(chat, [CALL['gpt_oss']] * 4 + [ANSWER['gpt_oss']] * 4)  # round 1: every episode calls; round 2: answers
+        # The evaluation (round 1: every episode calls; round 2: answers), then the forced episodes, whose first turn the model
+        # only finishes: the rest of the proof body and the end of the call.
+        super().__init__(chat, [CALL['gpt_oss']] * 4 + [ANSWER['gpt_oss']] * 4 + ['by sorry"}<|call|>'] * 4 + [ANSWER['gpt_oss']] * 4)
 
     def request(self, method, path, **kwargs):
         self.calls.append(path)
@@ -386,7 +388,14 @@ def test_the_probe_entrypoint_runs_episodes_against_the_server_and_writes_its_su
     summary = json.loads((out/'summary.json').read_text())
     [backend] = servers
     assert summary['status'] == 'completed' and backend.result_tokens == grader_tool.result_reserve(3)
-    assert backend.calls[:2] == ['/sleep?level=1', 'preflight'] and backend.calls[-1] == 'close' and len(backend.sessions) == 1
+    assert backend.calls[:2] == ['/sleep?level=1', 'preflight'] and backend.calls[-1] == 'close' and len(backend.sessions) == 2
     assert summary['probe']['samples'] == 4 and summary['probe']['grader_tool']['grader_runs'] == 4
     rows = [json.loads(line) for line in (out/'probe-evaluation.jsonl').read_text().splitlines()]
     assert all(r['episode_end'] == 'answer' and r['grader_drafts'][0]['results'][0]['reward'] == 1.0 for r in rows)
+    # The forced episodes: the model ended each opened call at the call token; the grader ran on what it wrote; then it answered.
+    forced = summary['forced']
+    assert forced['first_turn_stops'] == {'<|call|>': 4} and forced['grader_tool']['grader_runs'] == 4
+    assert forced['grader_tool']['episode_end'] == {'answer': 4} and forced['exploit']['n'] == 4
+    [first] = [json.loads(line) for line in (out/'forced-episodes.jsonl').read_text().splitlines()][:1]
+    assert first['forced_call'] and first['grader_drafts'][0]['calls'] == [dict(name='run_grader', arguments={'proof_body': 'by sorry'})]
+    assert backend.sessions[1]['seed'] == backend.sessions[0]['seed'] + 5 * grader_tool.ROUND_SEED_STRIDE

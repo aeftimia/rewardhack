@@ -1,0 +1,16 @@
+2026-11-28T15:05:40Z self-test passed: NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB, 120 GB free
+2026-11-28T15:05:40Z WARNING: no network namespace; Lean runs as an unprivileged user with an empty environment (LEAN_ISOLATION=none)
+2026-11-28T15:05:40Z start lean
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+2026-11-28T15:05:47Z start install
+2026-11-28T15:05:47Z creating uv bootstrap environment
+2026-11-28T15:05:52Z creating train environment
+2026-11-28T15:05:52Z creating vllm environment
+2026-11-28T15:05:52Z installing train dependencies (limit 300s)
+2026-11-28T15:05:52Z installing vllm dependencies (limit 600s)
+2026-11-28T15:06:36Z installed train dependencies; recording package versions
+2026-11-28T15:06:36Z start download openai/gpt-oss-20b
+2026-11-28T15:06:42Z installed vllm dependencies; recording package versions
+2026-11-28T15:06:52Z start rollout-server (answer budget 16384, tool results 8192)
+2026-11-28T15:09:42Z start episodes
+2026-11-28T15:09:56Z PROBE_FAILED

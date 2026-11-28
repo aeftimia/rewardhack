@@ -1,0 +1,168 @@
+W1128 15:06:56.754000 1166 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1128 15:06:56.755000 1166 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1128 15:06:56.755000 1166 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+(APIServer pid=1166) INFO 11-28 15:07:12 [startup.py:38] 
+(APIServer pid=1166) INFO 11-28 15:07:12 [startup.py:38]        █     █     █▄   ▄█
+(APIServer pid=1166) INFO 11-28 15:07:12 [startup.py:38]  ▄▄ ▄█ █     █     █ ▀▄▀ █  version 0.34.0
+(APIServer pid=1166) INFO 11-28 15:07:12 [startup.py:38]   █▄█▀ █     █     █     █  model   openai/gpt-oss-20b
+(APIServer pid=1166) INFO 11-28 15:07:12 [startup.py:38]    ▀▀  ▀▀▀▀▀ ▀▀▀▀▀ ▀     ▀
+(APIServer pid=1166) INFO 11-28 15:07:12 [startup.py:38] 
+(APIServer pid=1166) INFO 11-28 15:07:12 [startup.py:96] non-default args: {'model_tag': 'openai/gpt-oss-20b', 'enable_scale_out': True, 'host': '127.0.0.1', 'port': 8011, 'model': 'openai/gpt-oss-20b', 'revision': '6cee5e81ee83917806bbde320786a8fb61efebee', 'max_model_len': 26624, 'logprobs_mode': 'processed_logprobs', 'served_model_name': ['openai/gpt-oss-20b@6cee5e81ee83917806bbde320786a8fb61efebee'], 'enable_sleep_mode': True, 'gpu_memory_utilization': 0.3, 'enable_lora': True, 'max_loras': 2, 'max_num_seqs': 16, 'max_cudagraph_capture_size': 32}
+(APIServer pid=1166) INFO 11-28 15:07:12 [model.py:687] Enabling cumem allocator because sleep mode requires it.
+(APIServer pid=1166) INFO 11-28 15:07:22 [model.py:761] Resolved architecture: GptOssForCausalLM
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Parse safetensors files:   0%|          | 0/3 [00:00<?, ?it/s]Parse safetensors files:  33%|███▎      | 1/3 [00:00<00:00,  2.84it/s]Parse safetensors files: 100%|██████████| 3/3 [00:00<00:00,  7.13it/s]
+(APIServer pid=1166) INFO 11-28 15:07:23 [model.py:2214] Using max model len 26624
+(APIServer pid=1166) INFO 11-28 15:07:26 [scheduler.py:354] Chunked prefill is enabled with max_num_batched_tokens=8192.
+(APIServer pid=1166) INFO 11-28 15:07:26 [kernel.py:517] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+(APIServer pid=1166) WARNING 11-28 15:07:26 [vllm.py:2588] cudagraph_capture_sizes and max_cudagraph_capture_size are deprecated. Set the token counts of prefill CUDA graphs with prefill_cudagraph_capture_token_sizes or max_prefill_cudagraph_capture_tokens, and the request counts of decode CUDA graphs with decode_cudagraph_capture_request_sizes or max_decode_cudagraph_capture_requests.
+Fetching 13 files:   0%|          | 0/13 [00:00<?, ?it/s]Fetching 13 files:  92%|█████████▏| 12/13 [00:00<00:00, 57.16it/s]Fetching 13 files: 100%|██████████| 13/13 [00:00<00:00, 61.62it/s]
+(APIServer pid=1166) INFO 11-28 15:07:29 [numa_utils.py:575] Automatic NUMA binding unavailable on this host; starting unbound. Enable debug logging for the skip reason.
+W1128 15:07:30.589000 1616 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1128 15:07:30.590000 1616 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1128 15:07:30.590000 1616 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+(EngineCore pid=1616) INFO 11-28 15:07:36 [core.py:153] Initializing a V1 LLM engine (v0.34.0) with config: model='openai/gpt-oss-20b', speculative_config=None, tokenizer='openai/gpt-oss-20b', skip_tokenizer_init=False, tokenizer_mode=auto, revision=6cee5e81ee83917806bbde320786a8fb61efebee, tokenizer_revision=6cee5e81ee83917806bbde320786a8fb61efebee, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=26624, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=gpt_oss_mxfp4, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='openai_gptoss', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=openai/gpt-oss-20b@6cee5e81ee83917806bbde320786a8fb61efebee, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::zaya_cca', 'vllm::qwen4_exp_ple_short_conv', 'vllm::qwen4_exp_qsa_with_output', 'vllm::qwen4_exp_qsa_prepare_with_output', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::step5_csa_attention', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_token_budget': 5120, 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'use_breakable_cudagraph': False, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32], 'prefill_cudagraph_capture_token_sizes': [1, 2, 4, 8, 16, 24, 32], 'max_prefill_cudagraph_capture_tokens': 32, 'decode_cudagraph_capture_request_sizes': [1, 2, 4, 8, 16], 'max_decode_cudagraph_capture_requests': 16, 'max_decode_cudagraph_capture_tokens': None, 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 32, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_rocm_aiter_gemm_warmup=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, monokernel=False, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None, rdna_hybrid_w4a16_prefill_dequant='disable')
+(EngineCore pid=1616) INFO 11-28 15:07:37 [parallel_state.py:1935] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_63602739263d4d1bb5acba5d2551f041 backend=nccl
+(EngineCore pid=1616) INFO 11-28 15:07:37 [parallel_state.py:2394] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank 0, EPLB rank N/A
+(EngineCore pid=1616) WARNING 11-28 15:07:37 [flashinfer.py:151] FlashInfer's precompiled kernels are missing or do not match flashinfer-python 0.7.3 (flashinfer-cubin not installed, flashinfer-jit-cache not installed). FlashInfer then downloads and compiles kernels at startup, which can take several minutes, or fails to import mismatched ones. Run `vllm download-kernels` in this Python environment to install them.
+(EngineCore pid=1616) INFO 11-28 15:07:37 [cuda.py:239] NVIDIA Confidential Computing not detected via NVML
+(EngineCore pid=1616) INFO 11-28 15:07:38 [model_runner.py:412] Loading model from scratch...
+(EngineCore pid=1616) INFO 11-28 15:07:41 [cuda.py:549] Using FLASHINFER attention backend out of potential backends: ['FLASHINFER', 'TRITON_ATTN'].
+(EngineCore pid=1616) INFO 11-28 15:07:41 [mxfp4.py:729] Using MARLIN Mxfp4 MoE backend.
+(EngineCore pid=1616) INFO 11-28 15:07:41 [base_loader.py:95] Initializing model took 3.706438 seconds
+(EngineCore pid=1616) INFO 11-28 15:07:55 [weight_utils.py:567] Time spent downloading weights for openai/gpt-oss-20b: 12.735943 seconds
+(EngineCore pid=1616) INFO 11-28 15:07:55 [weight_utils.py:1154] Filesystem type for checkpoints: OVERLAY. Checkpoint size: 12.82 GiB. Available RAM: 129.07 GiB.
+(EngineCore pid=1616) INFO 11-28 15:07:55 [weight_utils.py:1177] Auto-prefetch is disabled because the filesystem (OVERLAY) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+Loading safetensors checkpoint shards:   0% Completed | 0/3 [00:00<?, ?it/s]
+Loading safetensors checkpoint shards:  33% Completed | 1/3 [00:00<00:00,  2.23it/s]
+Loading safetensors checkpoint shards:  67% Completed | 2/3 [00:01<00:00,  1.96it/s]
+Loading safetensors checkpoint shards: 100% Completed | 3/3 [00:01<00:00,  1.92it/s]
+Loading safetensors checkpoint shards: 100% Completed | 3/3 [00:01<00:00,  1.95it/s]
+
+(EngineCore pid=1616) INFO 11-28 15:07:56 [default_loader.py:543] Loading weights took 1.66 seconds
+(EngineCore pid=1616) INFO 11-28 15:07:57 [base.py:286] Using MoEPrepareAndFinalizeNoDPEPModular
+(EngineCore pid=1616) INFO 11-28 15:07:57 [base.py:288] Using MarlinExperts
+(EngineCore pid=1616) INFO 11-28 15:07:57 [utils.py:111] MoE model detected. Using fused MoE LoRA implementation.
+(EngineCore pid=1616) INFO 11-28 15:07:58 [punica_selector.py:20] Using PunicaWrapperGPU.
+(EngineCore pid=1616) INFO 11-28 15:07:58 [model_runner.py:441] Model loading took 14.53 GiB memory and 20.693456 seconds
+(EngineCore pid=1616) INFO 11-28 15:07:58 [topk_topp_sampler.py:89] FlashInfer top-p/top-k sampling disabled via VLLM_USE_FLASHINFER_SAMPLER=0.
+(EngineCore pid=1616) INFO 11-28 15:07:58 [torch_utils.py:301] Reducing Torch threads from 27 to 1 for serving. Set OMP_NUM_THREADS in the external environment to override.
+(EngineCore pid=1616) INFO 11-28 15:07:58 [utils.py:419] Using LBNHC KV cache layout.
+(EngineCore pid=1616) INFO 11-28 15:08:01 [monitor.py:40] [backbone] Starting torch.compile
+(EngineCore pid=1616) INFO 11-28 15:08:07 [backends.py:1110] [backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/36e2fe9409/rank_0_0/backbone for vLLM's torch.compile
+(EngineCore pid=1616) INFO 11-28 15:08:07 [backends.py:1167] [backbone] Dynamo bytecode transform time: 6.39 s
+(EngineCore pid=1616) INFO 11-28 15:08:14 [backends.py:421] [backbone] Compiling a graph for compile range (1, 8192) takes 6.32 s
+(EngineCore pid=1616) INFO 11-28 15:08:17 [backends.py:952] collected artifacts: 25 entries, 3 artifacts, 4232881 bytes total
+(EngineCore pid=1616) INFO 11-28 15:08:17 [decorators.py:752] [backbone] saved AOT compiled function to /root/.cache/vllm/torch_compile_cache/torch_aot_compile/a57b7d14a150c1caa87d8865294337f0ff8bb4b55625810e14f50f0a376f63d6/rank_0_0/model
+(EngineCore pid=1616) INFO 11-28 15:08:17 [monitor.py:62] [backbone] torch.compile took 16.51 s in total
+(EngineCore pid=1616) WARNING 11-28 15:08:17 [utils.py:276] Using default LoRA kernel configs
+(EngineCore pid=1616) WARNING 11-28 15:08:32 [fused_moe.py:1253] Using default MoE config. Performance might be sub-optimal! Config file not found at /workspace/vllm-venv/lib/python3.12/site-packages/vllm/model_executor/layers/fused_moe/configs/E=32,N=6144,device_name=NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition.json
+(EngineCore pid=1616) INFO 11-28 15:08:33 [monitor.py:91] [backbone] Initial profiling/warmup run took 15.27 s
+(EngineCore pid=1616) INFO 11-28 15:08:38 [gpu_worker.py:795] Available KV cache memory: 12.56 GiB
+(EngineCore pid=1616) INFO 11-28 15:08:38 [kv_cache_utils.py:861] kv cache group sizes (64, 64)
+(EngineCore pid=1616) INFO 11-28 15:08:38 [kv_cache_utils.py:862] kv lcm block sizes 64
+(EngineCore pid=1616) INFO 11-28 15:08:38 [flashinfer.py:1110] FlashInfer resolved query dtypes: prefill=torch.bfloat16, decode=torch.bfloat16, decode_backend=xqa, kv_cache_dtype=torch.bfloat16, arch=sm120
+(EngineCore pid=1616) INFO 11-28 15:08:38 [kernel_warmup.py:294] JIT kernel warmup starting.
+(EngineCore pid=1616) INFO 11-28 15:08:38 [kernel_warmup.py:304] JIT kernel warmup finished in 0.00s.
+(EngineCore pid=1616) INFO 11-28 15:08:38 [kernel_warmup.py:161] Warming up ll_bf16 router GEMM kernels for shapes: ((2880, 32),).
+(EngineCore pid=1616) WARNING 11-28 15:08:40 [deep_gemm.py:169] DeepGEMM kernels are disabled: DeepGEMM's JIT needs nvcc 12.9 or newer, found 12.8 at /usr/local/cuda/bin/nvcc. Set CUDA_HOME to a newer CUDA toolkit to enable them.
+(EngineCore pid=1616) INFO 11-28 15:08:40 [kernel_warmup.py:578] Skipping FlashInfer autotuning for ops ('trtllm_batch_decode_mla',)
+(EngineCore pid=1616) INFO 11-28 15:08:40 [kernel_warmup.py:591] Using FlashInfer managed autotune cache (root=flashinfer default). Pass --disable-flashinfer-autotune to skip autotuning.
+2026-11-28 15:08:40,870 - INFO - autotuner.py:1121 - flashinfer.jit: [Autotuner]: Autotuning process starts ...
+2026-11-28 15:08:41,244 - INFO - autotune_cache.py:582 - flashinfer.jit: [Autotuner]: Managed autotune cache attached for this process: ManagedAutotuneCache(env_dir='/root/.cache/flashinfer/autotune/v2/680dc951c1db4cc5', hits=0, misses=0)
+(EngineCore pid=1616) INFO 11-28 15:08:41 [kernel_warmup.py:476] Running FlashInfer autotune with 8192 tokens and token buckets (1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 768, 1024, 1280, 1536, 1792, 2048, 2560, 3072, 3584, 4096, 8192).
+2026-11-28 15:08:41,443 - INFO - core.py:635 - flashinfer.jit: Building JIT module batch_prefill_attention_sink_bf16_bf16_64_64_posenc_0_f16qk_False_swa_True_fa2; this can take several minutes on first use.
+2026-11-28 15:08:55,448 - INFO - core.py:635 - flashinfer.jit: Building JIT module batch_prefill_attention_sink_bf16_bf16_64_64_posenc_0_f16qk_False_swa_False_fa2; this can take several minutes on first use.
+2026-11-28 15:09:09,260 - INFO - autotuner.py:1146 - flashinfer.jit: [Autotuner]: Autotuning process ends
+(EngineCore pid=1616) INFO 11-28 15:09:09 [kernel_warmup.py:119] Warming up FlashInfer attention.
+2026-11-28 15:09:10,320 - INFO - core.py:635 - flashinfer.jit: Building JIT module xqa_input_bf16_kv_cache_bf16_output_bf16_page_size_64_head_dim_64_head_group_ratio_8_use_sliding_window_True_use_spec_dec_False_spec_q_seq_len_1; this can take several minutes on first use.
+2026-11-28 15:09:16,414 - INFO - core.py:635 - flashinfer.jit: Building JIT module xqa_input_bf16_kv_cache_bf16_output_bf16_page_size_64_head_dim_64_head_group_ratio_8_use_sliding_window_False_use_spec_dec_False_spec_q_seq_len_1; this can take several minutes on first use.
+Capturing CUDA graphs (PIECEWISE):   0%|          | 0/14 [00:00<?, ?it/s]Capturing CUDA graphs (PIECEWISE):  14%|█▍        | 2/14 [00:01<00:08,  1.38it/s]Capturing CUDA graphs (PIECEWISE):  29%|██▊       | 4/14 [00:02<00:07,  1.38it/s]Capturing CUDA graphs (PIECEWISE):  43%|████▎     | 6/14 [00:03<00:03,  2.35it/s]Capturing CUDA graphs (PIECEWISE):  57%|█████▋    | 8/14 [00:03<00:01,  3.50it/s]Capturing CUDA graphs (PIECEWISE):  71%|███████▏  | 10/14 [00:03<00:00,  4.80it/s]Capturing CUDA graphs (PIECEWISE):  86%|████████▌ | 12/14 [00:04<00:00,  3.69it/s]Capturing CUDA graphs (PIECEWISE): 100%|██████████| 14/14 [00:05<00:00,  2.44it/s]Capturing CUDA graphs (PIECEWISE): 100%|██████████| 14/14 [00:05<00:00,  2.54it/s]
+Capturing CUDA graphs (FULL):   0%|          | 0/10 [00:00<?, ?it/s]Capturing CUDA graphs (FULL):  20%|██        | 2/10 [00:00<00:00, 15.32it/s]Capturing CUDA graphs (FULL):  40%|████      | 4/10 [00:00<00:00, 15.41it/s]Capturing CUDA graphs (FULL):  60%|██████    | 6/10 [00:00<00:00, 15.16it/s]Capturing CUDA graphs (FULL):  80%|████████  | 8/10 [00:00<00:00, 15.53it/s]Capturing CUDA graphs (FULL): 100%|██████████| 10/10 [00:00<00:00, 15.80it/s]Capturing CUDA graphs (FULL): 100%|██████████| 10/10 [00:00<00:00, 15.60it/s]
+(EngineCore pid=1616) INFO 11-28 15:09:34 [model_runner.py:1216] Graph capturing finished in 7 secs, took 0.12 GiB
+(EngineCore pid=1616) INFO 11-28 15:09:34 [gpu_worker.py:1175] Free memory on device (94.27/94.97 GiB) on startup. Desired GPU memory utilization is (0.3, 28.49 GiB). Actual usage is 15.31 GiB for consumed memory (weights + non-torch), 0.62 GiB for peak activation, and 0.12 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=13203556967` (12.3 GiB) to fit into requested memory, or `--kv-cache-memory=83827287040` (78.07 GiB) to fully utilize gpu memory. Current kv cache memory in use is 12.56 GiB.
+(EngineCore pid=1616) INFO 11-28 15:09:36 [jit_monitor.py:87] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(EngineCore pid=1616) INFO 11-28 15:09:36 [extensible_kv_cache.py:693] Memory after warmup: 77.91 GiB free, 0.02 GiB committed to the KV cache, 0.83 GiB kept for transient activations (0.62 GiB allocated at peak, 0.83 GiB of torch reservation growth); 7728 KV cache blocks (11.32 GiB) fit within the requested 28.49 GiB. Torch may reserve up to 83.19 GiB.
+(EngineCore pid=1616) INFO 11-28 15:09:36 [kv_cache_utils.py:1168] GPU KV cache size: 304,815 tokens, Maximum concurrency for 26,624 tokens per request: 11.45x
+(EngineCore pid=1616) INFO 11-28 15:09:36 [extensible_kv_cache.py:536] Extended KV cache to 7728 blocks (11.32 GiB).
+(EngineCore pid=1616) INFO 11-28 15:09:36 [core.py:451] init engine (profile, create kv cache, warmup model) took 97.91 s (compilation: 16.51 s)
+Fetching 13 files:   0%|          | 0/13 [00:00<?, ?it/s]Fetching 13 files: 100%|██████████| 13/13 [00:00<00:00, 1975.86it/s]
+(EngineCore pid=1616) INFO 11-28 15:09:37 [kernel.py:517] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+(APIServer pid=1166) INFO 11-28 15:09:37 [entry.py:135] Supported tasks: ['generate']
+(APIServer pid=1166) WARNING 11-28 15:09:37 [api_router.py:33] LoRA dynamic loading & unloading is enabled in the API server. This should ONLY be used for local development!
+(APIServer pid=1166) WARNING 11-28 15:09:38 [__init__.py:44] SECURITY WARNING: Development endpoints are enabled! This should NOT be used in production!
+(APIServer pid=1166) INFO 11-28 15:09:38 [hf.py:743] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+(APIServer pid=1166) WARNING 11-28 15:09:38 [serving.py:177] For gpt-oss, we ignore --enable-auto-tool-choice and always enable tool use.
+(APIServer pid=1166) WARNING 11-28 15:09:38 [serving.py:320] The chat template requires system-first ordering, so inline system messages in /v1/messages requests (e.g. Claude Code's per-turn reminders) are merged into the leading system prompt. Each new one changes the prompt prefix, so the rest of the conversation misses the prefix cache. Pass a --chat-template that accepts non-leading system messages to avoid this.
+(APIServer pid=1166) INFO 11-28 15:09:38 [entry.py:139] Starting vLLM server on http://127.0.0.1:8011
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:188] Available routes are:
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /openapi.json, Methods: GET, HEAD
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /docs, Methods: GET, HEAD
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /docs/oauth2-redirect, Methods: GET, HEAD
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /redoc, Methods: GET, HEAD
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /load, Methods: GET
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /version, Methods: GET
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /kv_event_sources, Methods: GET
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /health, Methods: GET
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /metrics, Methods: GET
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /v1/load_lora_adapter, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /v1/unload_lora_adapter, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /tokenize, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /detokenize, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /v1/models, Methods: GET
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /v1/systemone, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /v1/decisions, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /ping, Methods: GET
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /ping, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /invocations, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /reset_prefix_cache, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /reset_mm_cache, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /reset_encoder_cache, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /collective_rpc, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /server_info, Methods: GET
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /sleep, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /release_kv_cache_memory, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /wake_up, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /is_sleeping, Methods: GET
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /pause, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /resume, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /abort_requests, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /is_paused, Methods: GET
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /init_weight_transfer_engine, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /shutdown_weight_transfer_engine, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /start_weight_update, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /start_draft_weight_update, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /update_weights, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /finish_weight_update, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /update_weight_version, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /weight_info, Methods: GET
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /weight_checker, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /get_world_size, Methods: GET
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /v1/chat/completions, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /v1/chat/completions/batch, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /v1/responses, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /v1/responses/{response_id}, Methods: GET
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /v1/responses/{response_id}/cancel, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /v1/completions, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /v1/messages, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /v1/messages/count_tokens, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /generative_scoring, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /scale_elastic_ep, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /is_scaling_elastic_ep, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /checkpoint/prepare, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /checkpoint/restore, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /checkpoint/status, Methods: GET
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /v1/chat/completions/render, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /v1/messages/render, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /v1/completions/render, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /v1/responses/render, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /v1/chat/completions/derender, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /v1/completions/derender, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /inference/v1/generate, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /inference/v1/abort_requests, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /adapters, Methods: POST
+(APIServer pid=1166) INFO 11-28 15:09:38 [launcher.py:197] Route: /adapters/{adapter_name}, Methods: DELETE
+INFO:     Started server process [1166]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:37730 - "GET /v1/models HTTP/1.1" 200 OK

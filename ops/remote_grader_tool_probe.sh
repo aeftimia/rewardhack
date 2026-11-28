@@ -44,7 +44,9 @@ SERVER_PID=$!
 wait_for_server "$SERVER_PID" "$ROLLOUT_PORT" "$MODEL@$REV" "$SERVER_WAIT" || fail ROLLOUT_SERVER_DID_NOT_START
 refuse_ignored_settings ~/out/rollout-server.log
 log start episodes
-# cap: 1.5x estimated 600 s (8 episodes of up to 5 turns sharing a 16k budget each, and their Lean runs)
+# 8 natural and 8 forced-call episodes of up to 5 turns sharing a 16k budget each, and their Lean runs (on 28 Nov the 8
+# natural ones, all single-turn, took 28 s).
+# cap: 1.5x estimated 600 s
 timeout --kill-after="$KILL_AFTER_SECONDS" 900 "$PY" entrypoints/grader_tool_probe.py --out ~/out/probe --lean ~/lean-safe \
   --model "$MODEL" --revision "$REV" --rollout-url "http://127.0.0.1:$ROLLOUT_PORT" --max-completion-length "$LIMIT" \
   --grader-runs "$RUNS" > ~/out/probe.log 2>&1 || fail PROBE_FAILED

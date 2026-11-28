@@ -1,0 +1,4 @@
+ID            	NAME                                  	GPU           	IMAGE NAME                                     	STATUS  
+2sr2dhlnh7laut	rewardhack-grader-tool-probe-20261128b	1 RTX PRO 6000	runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404	RUNNING	
+2026-11-28T15:17:43Z armed: pod 2sr2dhlnh7laut is removed at most 4230s from now (timer pid 241)
+2026-11-28T15:22:42Z job ended with 0; removing pod in 600s
