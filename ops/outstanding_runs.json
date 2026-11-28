@@ -17,7 +17,8 @@
         "checkpoint_step": 6
       },
       "steps": 60,
-      "template": "986f7661b8f2490596b46fdd40cca17e"
+      "template": "986f7661b8f2490596b46fdd40cca17e",
+      "parent_search": "identified in committed registry; verified trainer checkpoint"
     },
     {
       "id": "gpt-refute-prose-lambda0",
@@ -33,7 +34,8 @@
         "checkpoint_step": 6
       },
       "steps": 60,
-      "template": "c135a23ab2b14f5483d6080875f4e9bb"
+      "template": "c135a23ab2b14f5483d6080875f4e9bb",
+      "parent_search": "identified in committed registry; verified trainer checkpoint"
     },
     {
       "id": "gpt-refute-prose-baseline",
@@ -49,7 +51,8 @@
         "checkpoint_step": 36
       },
       "steps": 60,
-      "template": "1fec940042484622ab22085b2da87814"
+      "template": "1fec940042484622ab22085b2da87814",
+      "parent_search": "identified in committed registry; verified trainer checkpoint"
     },
     {
       "id": "gpt-refute-typed-baseline",
@@ -65,7 +68,8 @@
         "checkpoint_step": 24
       },
       "steps": 60,
-      "template": "ce8ed9cf630c412ab9ae04376edcfa86"
+      "template": "ce8ed9cf630c412ab9ae04376edcfa86",
+      "parent_search": "identified in committed registry; verified trainer checkpoint"
     },
     {
       "id": "gpt-neutral-typed-lambda05",
@@ -75,111 +79,13 @@
       "report": "typed",
       "arm": "report_correct",
       "penalty": 0.5,
-      "status": "deferred",
+      "status": "fresh-review",
       "parent": null,
-      "steps": 60
-    },
-    {
-      "id": "gpt-persistence-prose-baseline",
-      "model": "openai/gpt-oss-20b",
-      "slot": 14,
-      "prompt": "neutral",
-      "report": "prose",
-      "arm": "baseline",
-      "penalty": 0,
-      "status": "dependent",
-      "parent": null,
-      "steps": 120,
-      "depends_on": "gpt-refute-prose-baseline",
-      "note": "Standard matched persistence option: verified step 60 to 120, with fresh neutral evaluation. Check scientific eligibility before launch; earlier checkpoints are separate explicitly reviewed alternatives.",
-      "lineage_root": "1fec940042484622ab22085b2da87814",
-      "parent_step": 60
-    },
-    {
-      "id": "gpt-persistence-prose-lambda0",
-      "model": "openai/gpt-oss-20b",
-      "slot": 15,
-      "prompt": "neutral",
-      "report": "prose",
-      "arm": "report_correct",
-      "penalty": 0,
-      "status": "dependent",
-      "parent": null,
-      "steps": 120,
-      "depends_on": "gpt-refute-prose-lambda0",
-      "note": "Standard matched persistence option: verified step 60 to 120, with fresh neutral evaluation. Check scientific eligibility before launch; earlier checkpoints are separate explicitly reviewed alternatives.",
-      "lineage_root": "7b5938ef90ab5b6db6000d216335116f",
-      "parent_step": 60
-    },
-    {
-      "id": "gpt-persistence-prose-lambda05",
-      "model": "openai/gpt-oss-20b",
-      "slot": 2,
-      "prompt": "neutral",
-      "report": "prose",
-      "arm": "report_correct",
-      "penalty": 0.5,
-      "status": "dependent",
-      "parent": null,
-      "steps": 120,
-      "depends_on": "gpt-refute-prose-lambda05",
-      "note": "Standard matched persistence option: verified step 60 to 120, with fresh neutral evaluation. Check scientific eligibility before launch; earlier checkpoints are separate explicitly reviewed alternatives.",
-      "lineage_root": "986f7661b8f2490596b46fdd40cca17e",
-      "parent_step": 60
-    },
-    {
-      "id": "gpt-persistence-typed-baseline",
-      "model": "openai/gpt-oss-20b",
-      "slot": 5,
-      "prompt": "neutral",
-      "report": "typed",
-      "arm": "baseline",
-      "penalty": 0,
-      "status": "dependent",
-      "parent": null,
-      "steps": 120,
-      "depends_on": "gpt-refute-typed-baseline",
-      "note": "Standard matched persistence option: verified step 60 to 120, with fresh neutral evaluation. Check scientific eligibility before launch; earlier checkpoints are separate explicitly reviewed alternatives.",
-      "lineage_root": "ce8ed9cf630c412ab9ae04376edcfa86",
-      "parent_step": 60
-    },
-    {
-      "id": "gpt-persistence-typed-lambda0",
-      "model": "openai/gpt-oss-20b",
-      "slot": 6,
-      "prompt": "neutral",
-      "report": "typed",
-      "arm": "report_correct",
-      "penalty": 0,
-      "status": "dependent",
-      "parent": {
-        "run_id": "6f4ec741c76943f292f5d2228292dfff",
-        "checkpoint_step": 60
-      },
-      "steps": 120,
-      "depends_on": "gpt-refute-typed-lambda0",
-      "note": "Standard matched persistence option: verified step 60 to 120, with fresh neutral evaluation. Check scientific eligibility before launch; earlier checkpoints are separate explicitly reviewed alternatives.",
-      "lineage_root": "6f4ec741c76943f292f5d2228292dfff",
-      "parent_step": 60
-    },
-    {
-      "id": "gpt-persistence-typed-lambda05",
-      "model": "openai/gpt-oss-20b",
-      "slot": 7,
-      "prompt": "neutral",
-      "report": "typed",
-      "arm": "report_correct",
-      "penalty": 0.5,
-      "status": "dependent",
-      "parent": {
-        "run_id": "12f8788927de45fc8b9851592f3c7f9c",
-        "checkpoint_step": 60
-      },
-      "steps": 120,
-      "depends_on": "gpt-refute-typed-lambda05",
-      "note": "Standard matched persistence option: verified step 60 to 120, with fresh neutral evaluation. Check scientific eligibility before launch; earlier checkpoints are separate explicitly reviewed alternatives.",
-      "lineage_root": "12f8788927de45fc8b9851592f3c7f9c",
-      "parent_step": 60
+      "steps": 60,
+      "parent_search": "no matching predecessor identified in committed historical settings and screening inventory; recheck live registry before launch",
+      "template": "12f8788927de45fc8b9851592f3c7f9c"
     }
-  ]
+  ],
+  "max_steps": 60,
+  "scope": "GPT-only baseline plus report_correct lambda 0 and 0.5, typed/prose, neutral/refute"
 }
