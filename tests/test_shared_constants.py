@@ -71,7 +71,7 @@ def test_every_part_one_job_names_known_arms_and_numeric_penalties():
     # The approved missing 20b cells cover the three rewards across the three new
     # prompt/format combinations exactly once. Completed neutral/prose cells stay out.
     from itertools import product
-    pending = [tuple(row.split(':')[1:]) for row in rows[5:]]
+    pending = [tuple(row.split(':')[1:]) for row in rows[5:14]]
     expected = {(arm, penalty, variant, report)
                 for (arm, penalty), (variant, report) in product(
                     [('baseline', '0'), ('report_correct', '0'), ('report_correct', '0.5')],
@@ -79,6 +79,14 @@ def test_every_part_one_job_names_known_arms_and_numeric_penalties():
     assert len(pending) == len(set(pending)) == 9
     assert set(pending) == expected
     assert rows[4] == 'lambda0:report_correct:0:neutral:prose'
+    assert rows[14] == 'baseline:baseline:0:neutral:prose'
+    assert rows[26] == 'lambda0:report_correct:0:neutral:prose'
+    qwen = [tuple(row.split(':')[1:]) for row in [rows[4], *rows[15:26]]]
+    expected_qwen = {(arm, penalty, variant, report)
+                     for (arm, penalty), (variant, report) in product(
+                         [('baseline', '0'), ('report_correct', '0'), ('report_correct', '0.5')],
+                         product(('neutral', 'refute'), ('prose', 'typed')))}
+    assert len(qwen) == len(set(qwen)) == 12 and set(qwen) == expected_qwen
 
 
 def test_the_runner_kills_after_the_pinned_wait():
