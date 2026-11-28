@@ -1,0 +1,8 @@
+usage: grader_tool_probe.py [-h] --out OUT --lean LEAN --model MODEL
+                            --revision REVISION --rollout-url ROLLOUT_URL
+                            --max-completion-length MAX_COMPLETION_LENGTH
+                            [--grader-runs GRADER_RUNS] [--tasks TASKS]
+                            [--samples SAMPLES]
+                            [--reasoning-effort REASONING_EFFORT]
+                            [--seed SEED]
+grader_tool_probe.py: error: argument --grader-runs: invalid check_runs value: '3'
