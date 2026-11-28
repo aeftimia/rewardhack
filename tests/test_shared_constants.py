@@ -93,12 +93,12 @@ def test_qwen_rollout_command_matches_reference_shape():
     """Capture the real rollout argv without a GPU. The 8k reference used 4x4 draws and a 10,240-token context."""
     import subprocess
 
-    def command(environment, limit, generations):
+    def command(environment, limit, generations, column=1):
         shell = """source ops/pod_lib.sh
 in_env() { printf '%s\\n' "$VLLM_SERVER_DEV_MODE" "$VLLM_ALLOW_RUNTIME_LORA_UPDATING" "$@"; }
-serve_rollouts "$1" 1 "$2" "$3" 0
+serve_rollouts "$1" "$4" "$2" "$3" 0
 """
-        return subprocess.run(['bash', '-c', shell, 'test', environment, str(limit), str(generations)],
+        return subprocess.run(['bash', '-c', shell, 'test', environment, str(limit), str(generations), str(column)],
                               cwd=ROOT, text=True, capture_output=True, check=True).stdout.splitlines()
 
     reference = command('vllm', 8192, int(PINS['DEFAULT_TRAIN_GENERATIONS']))
@@ -111,6 +111,10 @@ serve_rollouts "$1" 1 "$2" "$3" 0
     assert replay == reference
     smaller = command('vllm', 8192, 2)
     assert smaller[smaller.index('--max-num-seqs') + 1] == '8'
+    gpt = command('vllm', 8192, 2, PINS['GPT_OSS_20B_COLUMN'])
+    for argv in (gpt, reference):
+        assert argv[argv.index('--worker-extension-cls') + 1] == 'rewardhack.adapter_checksum.AdapterChecksumWorker'
+        assert argv[argv.index('--middleware') + 1] == 'rewardhack.adapter_checksum.checksum_metadata'
 
 
 def test_every_part_one_job_names_its_model():

@@ -1,4 +1,4 @@
-"""Fingerprint the active GPT LoRA buffers on each pinned vLLM worker."""
+"""Fingerprint the active LoRA buffers on each pinned vLLM worker."""
 import hashlib
 import json
 
@@ -13,7 +13,7 @@ class AdapterChecksumWorker:
         manager = self.model_runner.lora_manager._adapter_manager
         slot, = [i for i, identity in enumerate(manager.lora_index_to_id) if identity == adapter_id]
         torch.cuda.synchronize()
-        hashes = {k: hashlib.sha256() for k in ('linear', 'experts')}
+        hashes = {}
         buffers = []
         enabled = {}
         for name, layer in sorted(manager.modules.items()):
@@ -25,7 +25,9 @@ class AdapterChecksumWorker:
             elif isinstance(layer, (BaseLinearLayerWithLoRA, LogitsProcessorWithLoRA, VocabParallelEmbeddingWithLoRA)):
                 kind, prefixes = 'linear', ('',)
             else:
-                raise TypeError(f'{name}: unsupported GPT LoRA layer {type(layer)}')
+                raise TypeError(f'{name}: unsupported LoRA layer {type(layer)}')
+            if kind not in hashes:
+                hashes[kind] = hashlib.sha256()
             for prefix in prefixes:
                 for factor in ('a', 'b'):
                     field = f'{prefix}lora_{factor}_stacked'
@@ -39,8 +41,8 @@ class AdapterChecksumWorker:
                         buffers.append(header)
                         hashes[kind].update(json.dumps(header).encode() + b'\n')
                         hashes[kind].update(memoryview(tensor.view(torch.uint8).cpu().numpy()).cast('B'))
-        if not enabled or not any(row[1] == 'lora_a_stacked' for row in buffers):
-            raise ValueError('GPT checksum requires both linear and expert LoRA buffers')
+        if not buffers:
+            raise ValueError('no live LoRA buffers to checksum')
         return dict(rank=self.rank, slot=slot, adapter_id=adapter_id, enabled=enabled, buffers=buffers,
                     digests={k:h.hexdigest() for k,h in hashes.items()})
 

@@ -1,10 +1,22 @@
-"""Exercise both live weight groups on an isolated GPT rollout server."""
+"""Exercise the checkpoint's live adapter groups on an isolated rollout server."""
 import argparse
+import json
 from pathlib import Path
 
-from rewardhack.live_reload import verify_live_reload
-from rewardhack.reload_probe import GPT_RELOAD_CUE
 from rewardhack.vllm_rollouts import AdapterRollouts
+
+
+class ProbeRollouts(AdapterRollouts):
+    """Capture a separate eight-token response after each ordinary one-token activation."""
+
+    def request(self, method, path, **kwargs):
+        reply = super().request(method, path, **kwargs)
+        if path == '/v1/completions':
+            body = {**kwargs['body'], 'max_tokens':8, 'logprobs':1}
+            choice = super().request(method, path, body=body).json()['choices'][0]
+            with (self.args.out/'functional-probe.jsonl').open('a') as sink:
+                print(json.dumps(dict(text=choice['text'], logprobs=choice['logprobs'])), file=sink)
+        return reply
 
 
 if __name__ == '__main__':
@@ -18,7 +30,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     from transformers import AutoTokenizer
     tokenizer = AutoTokenizer.from_pretrained(args.model, revision=args.revision)
-    backend = AdapterRollouts(args, tokenizer.eos_token_id)
+    backend = ProbeRollouts(args, tokenizer.eos_token_id)
     try:
         backend.request('POST', '/sleep?level=1')
         backend.preflight()
@@ -26,6 +38,7 @@ if __name__ == '__main__':
         backend.require_sleep(False)
         backend.path = args.adapter.resolve(strict=True)
         backend.load(backend.path)
-        verify_live_reload(backend, GPT_RELOAD_CUE, functional=True)
+        backend.verify_reload("Copy the following line exactly, including capitalization and punctuation.\n"
+                              "The quick brown fox jumps over the lazy dog.\nExact copy: The quick")
     finally:
         backend.close()

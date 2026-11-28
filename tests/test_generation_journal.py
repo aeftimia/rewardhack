@@ -1,4 +1,8 @@
 import json
+import os
+import subprocess
+import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -7,6 +11,23 @@ from rewardhack import generations, hf_grpo, jsonl, vllm_rollouts
 from conftest import run_options
 import test_training_integration
 from test_training_integration import TASKS, tiny, train
+
+
+def test_archived_trainer_uses_launch_checkout_checksum(tmp_path):
+    # Reproduce a source archive that predates both the checksum client and worker.
+    package = tmp_path/'rewardhack'
+    package.mkdir()
+    (package/'__init__.py').touch()
+    (package/'jsonl.py').touch()
+    (package/'vllm_rollouts.py').write_text('class AdapterRollouts:\n    def verify_reload(self, prompt): pass\n')
+    script = tmp_path/'archived_train.py'
+    script.write_text('from rewardhack.vllm_rollouts import AdapterRollouts\n'
+                      'print(AdapterRollouts.verify_reload.__code__.co_filename)\n')
+    launch = Path(generations.__file__)
+    child = subprocess.run([sys.executable, str(launch), 'native', str(script)], cwd=tmp_path,
+                           env={**os.environ, 'PYTHONPATH':str(tmp_path)}, check=True,
+                           text=True, capture_output=True)
+    assert Path(child.stdout.strip()) == launch.with_name('live_reload.py')
 
 
 def test_training_journal_joins_real_cpu_generations_to_each_reward(tmp_path, monkeypatch):

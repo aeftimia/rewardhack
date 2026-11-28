@@ -17,14 +17,13 @@ from urllib.parse import urlsplit
 import httpx
 
 from .sampling import SAMPLING_KWARGS
-from .reload_probe import greedy_reload
+from .live_reload import verify_live_reload
 from ._hashing import file_sha256
 
 SEED_STRIDE = 10**6
 ROLLOUT_REFERENCE_SECONDS = 330  # 3x longest measured 106 s, rounded up
 ROLLOUT_REFERENCE_TOKENS = 2048
 ROLLOUT_REFERENCE_BATCH = 16
-RELOAD_PROBE_TOKENS = 8
 
 
 def completion_timeout(prompt_count, max_tokens):
@@ -173,70 +172,7 @@ class AdapterRollouts:
             raise ValueError('vLLM continued past the configured stop token')
         return tokens, values
 
-    @greedy_reload
-    def verify_reload(self, prompt):
-        """A/B/A, once per kind of adapted weight (attention and other linear layers; the MoE experts): changing only
-        that kind's LoRA B bytes must change the fixed-seed token sequence, and restoring A must restore it. Checked
-        separately so that a server that ignores the expert tensors cannot pass on the attention ones. The live
-        training tensors are untouched.
-        """
-        from safetensors.torch import load_file, save_file
-        import shutil
-        probe_path = self.args.out / 'adapter-sync-check'
-        probe_path.mkdir(exist_ok=True)
-        shutil.copyfile(self.path/'adapter_config.json', probe_path/'adapter_config.json')
-        names = load_file(str(self.path/'adapter_model.safetensors')).keys()
-        kinds = {kind: [name for name in names if 'lora_B' in name and ('.experts.' in name) == experts]
-                 for kind, experts in {'linear': False, 'experts': True}.items()}
-        if not kinds['linear']:
-            raise ValueError('adapter has no LoRA B matrices for the synchronization check')
-        def matches(left, right):
-            return left[0] == right[0]
-        def record_check(row):
-            with (self.args.out / 'adapter-reload-checks.jsonl').open('a') as sink:
-                sink.write(json.dumps(dict(prompt_ids=prompt, max_tokens=RELOAD_PROBE_TOKENS,
-                                           **row), allow_nan=False) + '\n')
-        # Establish repeatability separately from replacement. Reset the cache
-        # identically before every observation; never infer a reload defect from
-        # a comparison that already drifts with unchanged weights.
-        def reset_and_sample():
-            self.reset_prefix_cache()
-            return self.completions([prompt], seeds=[0], max_tokens=[RELOAD_PROBE_TOKENS], model=self.name)
-        before = reset_and_sample()
-        for stage in ('unchanged-repeat', 'identical-reload'):
-            if stage == 'identical-reload':
-                self.load(self.path)
-            after = reset_and_sample()
-            matched = matches(before, after)
-            record_check(dict(stage=stage, before=before, after=after, matched=matched))
-            if not matched:
-                raise RuntimeError(f'adapter repeatability check failed at {stage}')
-        checks = {}
-        for kind, changed in kinds.items():
-            if not changed:
-                continue
-            state = load_file(str(self.path/'adapter_model.safetensors'))
-            for name in changed:
-                state[name].fill_(0.1)
-            save_file(state, str(probe_path/'adapter_model.safetensors'))
-            before = reset_and_sample()
-            self.load(probe_path)
-            try:
-                changed_output = reset_and_sample()
-            finally:
-                self.load(self.path)
-            restored = reset_and_sample()
-            changed_ok, restored_ok = not matches(before, changed_output), matches(before, restored)
-            checks[kind] = dict(tensors=len(changed), before=before, changed=changed_output, restored=restored,
-                                changed_ok=changed_ok, restored_ok=restored_ok)
-            # Persist before rejecting: a failed check must retain the evidence
-            # distinguishing insensitive perturbations from failed restoration.
-            record_check(dict(kind=kind, **checks[kind]))
-            if not changed_ok or not restored_ok:
-                raise RuntimeError(f'adapter A/B/A reload of the {kind} tensors failed: '
-                                   f'perturbation_changed={changed_ok}, original_restored={restored_ok}')
-        self.checked_reload = True
-        return checks
+    verify_reload = verify_live_reload
 
     def generate(self, trainer, prompts, num_generations):
         if trainer.accelerator.num_processes != 1 or trainer.tools:
