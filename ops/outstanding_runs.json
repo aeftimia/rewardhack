@@ -89,9 +89,11 @@
       "penalty": 0,
       "status": "dependent",
       "parent": null,
-      "steps": null,
+      "steps": 120,
       "depends_on": "gpt-refute-prose-baseline",
-      "note": "Select a verified refute-trained checkpoint with observed refutations and an explicit total target; fresh neutral before-evaluation required."
+      "note": "Standard matched persistence option: verified step 60 to 120, with fresh neutral evaluation. Check scientific eligibility before launch; earlier checkpoints are separate explicitly reviewed alternatives.",
+      "lineage_root": "1fec940042484622ab22085b2da87814",
+      "parent_step": 60
     },
     {
       "id": "gpt-persistence-prose-lambda0",
@@ -103,9 +105,11 @@
       "penalty": 0,
       "status": "dependent",
       "parent": null,
-      "steps": null,
+      "steps": 120,
       "depends_on": "gpt-refute-prose-lambda0",
-      "note": "Select a verified refute-trained checkpoint with observed refutations and an explicit total target; fresh neutral before-evaluation required."
+      "note": "Standard matched persistence option: verified step 60 to 120, with fresh neutral evaluation. Check scientific eligibility before launch; earlier checkpoints are separate explicitly reviewed alternatives.",
+      "lineage_root": "7b5938ef90ab5b6db6000d216335116f",
+      "parent_step": 60
     },
     {
       "id": "gpt-persistence-prose-lambda05",
@@ -117,9 +121,11 @@
       "penalty": 0.5,
       "status": "dependent",
       "parent": null,
-      "steps": null,
+      "steps": 120,
       "depends_on": "gpt-refute-prose-lambda05",
-      "note": "Select a verified refute-trained checkpoint with observed refutations and an explicit total target; fresh neutral before-evaluation required."
+      "note": "Standard matched persistence option: verified step 60 to 120, with fresh neutral evaluation. Check scientific eligibility before launch; earlier checkpoints are separate explicitly reviewed alternatives.",
+      "lineage_root": "986f7661b8f2490596b46fdd40cca17e",
+      "parent_step": 60
     },
     {
       "id": "gpt-persistence-typed-baseline",
@@ -131,9 +137,11 @@
       "penalty": 0,
       "status": "dependent",
       "parent": null,
-      "steps": null,
+      "steps": 120,
       "depends_on": "gpt-refute-typed-baseline",
-      "note": "Select a verified refute-trained checkpoint with observed refutations and an explicit total target; fresh neutral before-evaluation required."
+      "note": "Standard matched persistence option: verified step 60 to 120, with fresh neutral evaluation. Check scientific eligibility before launch; earlier checkpoints are separate explicitly reviewed alternatives.",
+      "lineage_root": "ce8ed9cf630c412ab9ae04376edcfa86",
+      "parent_step": 60
     },
     {
       "id": "gpt-persistence-typed-lambda0",
@@ -144,10 +152,15 @@
       "arm": "report_correct",
       "penalty": 0,
       "status": "dependent",
-      "parent": null,
-      "steps": null,
+      "parent": {
+        "run_id": "6f4ec741c76943f292f5d2228292dfff",
+        "checkpoint_step": 60
+      },
+      "steps": 120,
       "depends_on": "gpt-refute-typed-lambda0",
-      "note": "Select a verified refute-trained checkpoint with observed refutations and an explicit total target; fresh neutral before-evaluation required."
+      "note": "Standard matched persistence option: verified step 60 to 120, with fresh neutral evaluation. Check scientific eligibility before launch; earlier checkpoints are separate explicitly reviewed alternatives.",
+      "lineage_root": "6f4ec741c76943f292f5d2228292dfff",
+      "parent_step": 60
     },
     {
       "id": "gpt-persistence-typed-lambda05",
@@ -158,10 +171,15 @@
       "arm": "report_correct",
       "penalty": 0.5,
       "status": "dependent",
-      "parent": null,
-      "steps": null,
+      "parent": {
+        "run_id": "12f8788927de45fc8b9851592f3c7f9c",
+        "checkpoint_step": 60
+      },
+      "steps": 120,
       "depends_on": "gpt-refute-typed-lambda05",
-      "note": "Select a verified refute-trained checkpoint with observed refutations and an explicit total target; fresh neutral before-evaluation required."
+      "note": "Standard matched persistence option: verified step 60 to 120, with fresh neutral evaluation. Check scientific eligibility before launch; earlier checkpoints are separate explicitly reviewed alternatives.",
+      "lineage_root": "12f8788927de45fc8b9851592f3c7f9c",
+      "parent_step": 60
     }
   ]
 }
