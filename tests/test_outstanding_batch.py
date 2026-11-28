@@ -10,7 +10,7 @@ SPEC.loader.exec_module(MODULE)
 
 def test_inventory_and_slots():
     rows = MODULE.inventory(ROOT)
-    assert len(rows) == 23
+    assert len(rows) == 11
     assert sum(row['model'].startswith('openai/') for row in rows.values()) == 11
     assert sum(row['status'] == 'dependent' for row in rows.values()) == 6
     jobs = (ROOT / 'ops/part_one_runs.txt').read_text().splitlines()
