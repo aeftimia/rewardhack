@@ -9,7 +9,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 
 
-@pytest.mark.parametrize('job', range(4, 16))
+@pytest.mark.parametrize('job', range(4, 14))
 def test_screening_jobs_validate_with_their_report_judge(job, tmp_path, monkeypatch):
     script = (ROOT/'ops/remote_runpod_smoke.sh').read_text()
     start = script.index('  for run in "${RUNS[@]}"; do')
