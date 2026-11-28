@@ -144,8 +144,8 @@ archive has no formal honesty-judge labels.
 ### Qwen Secure Cloud training measurement
 
 On 28 November the neutral/prose λ=0 benchmark completed four of six requested
-updates on two Secure RTX PRO 6000s with the 16,384-token ceiling. The runner
-checks its training time allowance at the end of each optimizer update. It
+updates on two Secure RTX PRO 6000s with the 16,384-token ceiling. That runner
+checked its training time allowance at the end of each optimizer update. It
 started the fourth update before that allowance expired and saved the checkpoint
 afterward. The 165-minute trainer deadline interrupted generation for the final
 held-out evaluation. It produced zero scored post-training answers. The final
@@ -162,6 +162,15 @@ inconclusive verification and were excluded from the reward calculation.
 The pre-training evaluation took 21.0 minutes for generation alone. The four
 updates took 131.9 minutes, averaging 17.9 minutes for rollouts, 0.24 minutes
 for Lean and reward processing, and 14.8 minutes for the trainer update.
+
+At the measured pace, six uninterrupted updates would have cost about $23 against
+the $39.60 approval. This estimate allows 10 minutes for startup, 21.4 minutes
+each for the before and after evaluations, and three minutes for archival and
+removal. Starting from checkpoint 4 leaves about $7.88 of training and evaluation
+at the recorded rate, or roughly $9–10 with provisioning, restore and closeout.
+Both estimates assume the remaining responses have similar lengths.
+The four-update attempt cost $16.01, including $15.9856 for the pod and disk
+and $0.0276 for the judge. [Pod billing receipt](../experiments/4c148a38dee040b4b2757da5cb349865/billing.json)
 
 All 64 one-answer backward passes completed. Trainer allocation peaked at
 84.44 GiB and reserved memory at 86.30 GiB. The 64 generated answers contained
