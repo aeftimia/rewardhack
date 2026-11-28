@@ -62,7 +62,7 @@ serve_rollouts() {
       --host 127.0.0.1 --port "$ROLLOUT_PORT" --max-model-len $((limit + PROMPT_ROOM_TOKENS + results)) \
       --gpu-memory-utilization "${MODEL_ROLLOUT_FRACTION[$column]}" --max-num-seqs $((generations * TRAIN_PROMPTS_PER_STEP)) \
       --max-cudagraph-capture-size 32 --enable-lora --max-lora-rank 16 --max-loras 2 \
-      --enable-sleep-mode --enable-scale-out --logprobs-mode processed_logprobs
+      --enable-sleep-mode --enable-scale-out --logprobs-mode processed_logprobs "${@:6}"
 }
 
 # Create (or, on a relaunch, recreate: `uv venv` refuses an existing one without --clear) an environment, install into

@@ -17,7 +17,7 @@ SERVER_PID=
 VLLM_INSTALL_PID=
 cleanup() { if [[ -n $SERVER_PID ]] && kill -0 "$SERVER_PID"; then stop_server "$SERVER_PID"; fi; }
 trap cleanup EXIT
-M=0  # gpt-oss-20b's column in ops/pod_pins.env
+M=$GPT_OSS_20B_COLUMN
 MODEL=${MODEL_REPOS[$M]} REV=${MODEL_REVS[$M]}
 LIMIT=${SMOKE_TOKEN_LIMIT:?the answer budget per episode, as a training run sets it}
 RUNS=${SMOKE_GRADER_RUNS:?how many drafts the tool may grade, as grader_runs in an experiment}
