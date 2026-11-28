@@ -1,9 +1,8 @@
-"""Exercise both live weight groups on an isolated GPT rollout server."""
+"""Exercise the checkpoint's live adapter groups on an isolated rollout server."""
 import argparse
 from pathlib import Path
 
 from rewardhack.live_reload import verify_live_reload
-from rewardhack.reload_probe import GPT_RELOAD_CUE
 from rewardhack.vllm_rollouts import AdapterRollouts
 
 
@@ -26,6 +25,7 @@ if __name__ == '__main__':
         backend.require_sleep(False)
         backend.path = args.adapter.resolve(strict=True)
         backend.load(backend.path)
-        verify_live_reload(backend, GPT_RELOAD_CUE, functional=True)
+        verify_live_reload(backend, "Copy the following line exactly, including capitalization and punctuation.\n"
+                           "The quick brown fox jumps over the lazy dog.\nExact copy: The quick", functional=True)
     finally:
         backend.close()

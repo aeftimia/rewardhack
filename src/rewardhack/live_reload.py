@@ -2,6 +2,8 @@
 import hashlib
 import json
 import shutil
+from collections import defaultdict
+from safetensors import safe_open
 
 
 def verify_live_reload(backend, prompt, *, functional=False):
@@ -13,6 +15,13 @@ def verify_live_reload(backend, prompt, *, functional=False):
     weights = 'adapter_model.safetensors'
     with (original/weights).open('rb') as stream:
         checkpoint_sha = hashlib.file_digest(stream, 'sha256').hexdigest()
+    groups = defaultdict(list)
+    with safe_open(original/weights, framework='pt') as state:
+        for key in state.keys():
+            if 'lora_B' in key or 'lora_embedding_B' in key:
+                groups['experts' if '.experts.' in key else 'linear'].append(key)
+    if not groups:
+        raise ValueError('adapter has no LoRA B tensors to perturb')
     evidence = backend.args.out/'adapter-checksums.jsonl'
 
     def observe(stage, expected_path):
@@ -30,17 +39,16 @@ def verify_live_reload(backend, prompt, *, functional=False):
         return ranks, text
 
     baseline, original_text = observe('original', original)
-    for kind in ('linear', 'experts'):
+    if any(not groups.keys() <= digests.keys() for digests in baseline.values()):
+        raise ValueError('checkpoint adapter group missing from the live workers')
+    for kind, selected in sorted(groups.items(), reverse=True):
         state = load_file(str(original/weights))
-        selected = [key for key in state if 'lora_B' in key and ('.experts.' in key) == (kind == 'experts')]
-        if not selected:
-            raise ValueError(f'no {kind} LoRA B tensors')
         for key in selected:
             state[key].fill_(0.1)
         save_file(state, str(probe/weights))
         del state
-        backend.load(probe)
         try:
+            backend.load(probe)
             changed, text = observe(kind + '-perturbed', probe)
         finally:
             backend.load(original)

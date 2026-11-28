@@ -130,12 +130,8 @@ def observe_archived_vllm(run_id):
 if __name__ == '__main__':
     from rewardhack.vllm_rollouts import AdapterRollouts
     # This file belongs to the launch commit. Imports from rewardhack resolve to
-    # the checkpoint's trainer. Its own assertions still run on the real server.
-    verify = AdapterRollouts.verify_reload
-    if 'greedy_reload_probe' in vars(verify):
-        verify = verify.__wrapped__
-    decorate = runpy.run_path(str(Path(__file__).with_name('reload_probe.py')))['greedy_reload']
-    AdapterRollouts.verify_reload = decorate(verify)
+    # the checkpoint's trainer. Replace its startup control with the launch version.
+    AdapterRollouts.verify_reload = runpy.run_path(str(Path(__file__).with_name('live_reload.py')))['verify_live_reload']
     mode = sys.argv[1]
     if mode not in {'native', 'historical', 'historical-limit'}:
         raise ValueError(f'unknown archived trainer mode: {mode}')
