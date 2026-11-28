@@ -22,7 +22,13 @@ def draft_request(row, root=ROOT):
     request = read(root / 'experiments' / row['template'] / 'config.json')['request']
     request.pop('approval', None)
     request['parent'] = row['parent']
-    request['parameters']['steps'] = row.get('benchmark_target', row['steps'])
+    request['parameters']['steps'] = row['steps']
+    request['driver']['SMOKE_PART_ONE'] = str(row['slot'])
+    if row['parent'] is None:
+        request.pop('inherit', None)
+        request['parameters'].update(seed=42, max_completion_length=16384,
+                                     backward_batch_size=1, num_generations=4, save_every=1)
+        request['driver']['SMOKE_STRATIFIED'] = '1'
     request['gate']['launch_cap'] = 15
     return request
 
@@ -33,21 +39,14 @@ def validate(row, request, root=ROOT):
         raise ValueError(f"{row['id']}: wrong training slot")
     parameters = request['parameters']
     parent = request['parent']
-    if row['status'] == 'dependent':
-        if not parent or parameters['steps'] <= parent['checkpoint_step']:
-            raise ValueError('persistence needs a parent and explicit later target')
-        if parameters.get('prompt_variant') != 'neutral':
-            raise ValueError('persistence must explicitly remove refutation permission')
-        config = read(root / 'experiments' / parent['run_id'] / 'config.json')['config']
-        settings = config['settings']
-        if (settings['prompt_variant'], settings['report_mode'], settings['arm'], float(settings['penalty'])) != (
-                'refute', row['report'], row['arm'], row['penalty']):
-            raise ValueError('persistence parent condition mismatch')
-    elif row['status'] == 'benchmark':
-        if parent != row['parent'] or parameters['steps'] != row['benchmark_target']:
-            raise ValueError('finish benchmark first; full Qwen continuation needs a new reviewed plan')
-    elif parent != row['parent'] or parameters['steps'] != row['steps']:
+    if type(parameters['steps']) is not int or not 1 <= parameters['steps'] <= 60:
+        raise ValueError('training target must be at most 60 total optimizer steps')
+    if parent != row['parent'] or parameters['steps'] != row['steps']:
         raise ValueError('request must match recorded parent and target')
+    if parent and parent['checkpoint_step'] >= parameters['steps']:
+        raise ValueError('parent must precede target')
+    if parameters.get('seed', 42) != 42:
+        raise ValueError('only seed 42 is in this survey')
     if parent:
         receipt = read(root / 'experiments' / parent['run_id'] / 'outputs.json')
         if (receipt['backup_status'] != 'verified'
@@ -57,9 +56,9 @@ def validate(row, request, root=ROOT):
                           ('arm', row['arm']), ('penalty', row['penalty'])]:
         if key in parameters and parameters[key] != expected:
             raise ValueError(f'condition mismatch: {key}')
-    if request['pod']['gpu']['count'] != (1 if row['model'].startswith('openai/') else 2):
+    if row['model'] != 'openai/gpt-oss-20b' or request['pod']['gpu']['count'] != 1:
         raise ValueError('GPU count differs from the recorded model layout')
-    if request['gate']['line'] != ('gpt-oss-20b-gpu' if row['model'].startswith('openai/') else 'qwen3-32b-gpu'):
+    if request['gate']['line'] != 'gpt-oss-20b-gpu':
         raise ValueError('budget line differs from model')
     return request
 
