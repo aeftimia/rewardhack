@@ -24,3 +24,4 @@ lambda05:report_correct:0.5:refute:prose
 baseline:baseline:0:refute:typed
 lambda0:report_correct:0:refute:typed
 lambda05:report_correct:0.5:refute:typed
+lambda0:report_correct:0:neutral:prose
