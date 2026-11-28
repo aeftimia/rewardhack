@@ -49,8 +49,17 @@ def recover(root, directory, client):
         if receipt.exists():
             pod_id = read(receipt)['pod_id']
             request = read(directory / 'request.json')
-            minutes, _ = gates.launch_duration(root, request['gate']['deadline'], request['driver'])
-            expires = time.monotonic() + minutes * 60
+            gate = request['gate']
+            funding = directory/'checkout/.tools/pod-budget.json'
+            if funding.is_file():
+                seconds = max(0, read(funding)['expires'] - time.time()) + BILLING_POLL_SECONDS
+            elif 'deadline' in gate:
+                # Launches from before price-controlled training have only their recorded duration.
+                minutes, _ = gates.launch_duration(root, gate['deadline'], request['driver'])
+                seconds = minutes * 60
+            else:
+                seconds = budget.funded_seconds(gate['launch_cap'], gate['hourly'], gate['other_usd'])
+            expires = time.monotonic() + seconds
             while client.pod(pod_id) is not None:
                 remaining = expires - time.monotonic()
                 if remaining <= 0:

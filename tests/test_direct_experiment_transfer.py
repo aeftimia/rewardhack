@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import time
 from types import SimpleNamespace
 
 import pytest
@@ -22,6 +23,7 @@ def test_driver_routes_resume_and_final_archive(tmp_path, monkeypatch):
     interpreter.chmod(0o755)
     monkeypatch.setenv('EXPERIMENT_PYTHON', str(interpreter))
     monkeypatch.setenv('SMOKE_EXPERIMENT', '1')
+    monkeypatch.setenv('RUNPOD_SPEND_END', str(int(time.time())+3600))
     code, calls, result = drive(tmp_path)
     assert code == 0, result.stdout + result.stderr
     assert any('fetch_checkpoint.py' in cmd for cmd in calls)

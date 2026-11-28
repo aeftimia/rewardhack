@@ -15,11 +15,10 @@ from requests import ConnectionError, Timeout
 from runpod.error import QueryError
 from stamina import retry
 
-from . import gates
+from . import budget, gates
 from .state_files import atomic_json, file_lock, pending_pod_archive, pod_receipt
 
 API_SECONDS = gates.RUNPOD_API_SECONDS
-POLL_SECONDS = 5
 IDEMPOTENT_ATTEMPTS = 6
 MAX_PAGES = 100
 CREATE_FIELDS = {'name', 'image', 'gpu', 'disk', 'ports', 'cloud', 'dataCenterIds', 'mounts'}
@@ -61,7 +60,7 @@ def transient(error):
 
 
 retry_idempotent = retry(on=transient, attempts=IDEMPOTENT_ATTEMPTS, timeout=None,
-                         wait_initial=POLL_SECONDS, wait_max=POLL_SECONDS, wait_jitter=0)
+                         wait_initial=budget.POD_POLL_SECONDS, wait_max=budget.POD_POLL_SECONDS, wait_jitter=0)
 
 
 class RunPod:
@@ -213,6 +212,7 @@ def launch(client, root, config, results, *, settings=None, log=None):
             raise ValueError('Use a unique pod name so an ambiguous create can be reconciled')
         # No create retries: a lost response may already have deployed a billable pod.
         from requests import RequestException
+        started = int(time.time())
         try:
             pod = client.request('POST', 'pods', json={**config, 'startSsh': True})
         except (RequestException, QueryError):
@@ -232,18 +232,31 @@ def launch(client, root, config, results, *, settings=None, log=None):
             write_pod_receipt(receipt, pod_id, record)
             print(f'Created pod {pod_id}; driver pending; cleanup: runpod_ops.py terminate {pod_id}', file=log, flush=True)
             expires = time.monotonic() + gates.pod_pin(root, 'SSH_UP_SECONDS')
+            priced = 'SMOKE_EXPERIMENT' in record['settings']
+            rate = 0.0
             while True:
-                if hourly(pod) > Decimal(str(record['hourly_usd'])):
-                    raise ValueError(f'Pod price estimate ${hourly(pod)}/h exceeds checked ${record["hourly_usd"]}/h')
+                quoted = hourly(pod)
+                if quoted > Decimal(str(record['hourly_usd'])):
+                    raise ValueError(f'Pod price estimate ${quoted}/h exceeds checked ${record["hourly_usd"]}/h')
+                if priced:
+                    rate = max(rate, float(quoted))
+                    spend_end = started + budget.funded_seconds(record['worst_case_usd'], rate, record['other_usd'])
+                    if spend_end <= time.time():
+                        raise TimeoutError('pod spend allowance exhausted during provisioning')
+                    expires = min(expires, time.monotonic() + spend_end-time.time())
                 address = endpoint(pod)
                 if address is not None:
                     break
                 if pod['status'] in ('ERROR', 'EXITED') or time.monotonic() >= expires:
                     raise RuntimeError(f'Pod {pod_id} has no direct SSH endpoint in time (status {pod["status"]})')
-                time.sleep(POLL_SECONDS)
+                time.sleep(budget.POD_POLL_SECONDS)
                 # A boot poll must finish within the one request budgeted by gates.overhead_minutes.
                 # Errors, including 404, enter the launch cleanup below.
                 pod = client.request('GET', pod_path(pod_id))
+            if priced:
+                atomic_json(root / '.tools/pod-budget.json', dict(started=started, hourly=rate,
+                            cap=record['worst_case_usd'], other=record['other_usd'], expires=spend_end))
+                environment['RUNPOD_SPEND_END'] = str(spend_end)
             drive(root, record, address, results, environment, log)
             success = True
         finally:

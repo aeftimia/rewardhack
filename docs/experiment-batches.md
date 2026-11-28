@@ -22,11 +22,15 @@ Each request has these fields.
 | `parent` | `null` for a fresh run. A registered continuation gives the predecessor's `run_id` and `checkpoint_step`. Historical records also require the verified S3 `archive` and checkpoint `arm` directory. |
 | `inherit` | A boolean sets inheritance for all fields. An object selects it by parameter. Unspecified fields follow `continuation.inherit_parameters`, then `continuation.inherit`, in `ops/run_defaults.json`. Explicit parameter values take precedence. |
 | `pod` | The [RunPod deployment config](runpod-operations.md#deployment-settings). The runner assigns the unique name. |
-| `driver` | String-valued driver settings for the selected single training arm, including `SMOKE_PART_ONE`, timeout and judge settings. |
-| `gate` | `deadline` in minutes, measured or estimated `basis`, budget `line`, `hourly` price, `other_usd`, and approved `launch_cap`. |
+| `driver` | String-valued driver settings for the selected single training arm, including `SMOKE_PART_ONE` and judge settings. |
+| `gate` | Budget `line`, maximum `hourly` price including disk, `other_usd`, and approved `launch_cap`. Older recorded requests also contain planning deadlines. |
 | `approval` (optional) | A committed one-time request ID. The full request must match the corresponding file in [approved-runs](../ops/approved-runs/). Registration consumes the ID, even if deployment subsequently fails. Without an ID the cap must fit [the default per-run limit](../ops/run_defaults.json). |
 
-The scheduler reserves concurrent jobs' worst cases against the grant ledger and, by default, the live prepaid balance. See [automatic funding](runpod-operations.md#deployment-settings) for the process-level balance exception. Each isolated checkout gets its own launch record.
+The scheduler reserves each concurrent job's full dollar cap against the grant ledger and, by default, the live prepaid balance. See [automatic funding](runpod-operations.md#deployment-settings) for the process-level balance exception. Each isolated checkout gets its own launch record.
+
+The rental clock starts before the create request. The launcher uses the pod's checked hourly price and disk charge, reserves non-pod spending and sets a pod-side removal guard at price exhaustion. A registered trainer can use the funded time across training and evaluation. A short closeout allowance covers final archival and removal.
+
+The trainer supervisor polls completed optimizer steps for both fresh and pinned continuation runs. After three distinct observations it fits elapsed time against the global step, with a separate intercept for startup. It stops on a lower 95% prediction bound above the approved price, conditional on the measured baseline evaluation duration. When evaluation timing is unavailable, it records that fact and uses training alone for the forecast. The per-step estimates are in `price-projection.jsonl`. Scientific stops and bounded service readiness checks still apply. The price guard also covers stalled jobs with too little progress for a forecast.
 
 For a continuation, the coordinator signs the archived checkpoint objects before provisioning. Once its removal timer is armed, the pod downloads them and verifies every SHA-256 before training. Historical exact resumes use the original trainer and compatibility checks. The current trainer allows changes to the completion ceiling, reward arm, penalty, prompt variant, report format and grader-tool runs, subject to judge, optimizer and sampler requirements.
 

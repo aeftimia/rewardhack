@@ -276,7 +276,7 @@ def _execute(root, directory, checkout, submit, client):
     pod = {**request['pod'], 'name': 'rewardhack-' + config['run_id']}
     settings = driver_settings(request, config)
     gate = request['gate']
-    _, problems = gates.ready(checkout, 'ops/remote_runpod_smoke.sh', gate['deadline'], gate['basis'], gate['line'],
+    _, problems = gates.ready(checkout, 'ops/remote_runpod_smoke.sh', None, 'approved price cap', gate['line'],
                               gate['hourly'], gate['other_usd'], gate['launch_cap'], settings)
     if problems:
         raise ValueError('\n'.join(problems))
@@ -383,13 +383,12 @@ def _run_prepared_batch(root, directories, parallelism):
                 if len(charges) == parallelism:
                     break
                 request = read(directory / 'request.json')
-                gate, driver = request['gate'], request['driver']
-                _, hours = gates.launch_duration(root, gate['deadline'], driver)
-                worst, invalid = budget.check([], gate['line'], gate['hourly'], hours,
-                                              gate['other_usd'], gate['launch_cap'])
+                gate = request['gate']
+                budget.funded_seconds(gate['launch_cap'], gate['hourly'], gate['other_usd'])
+                invalid = budget.reservation_problems([], gate['line'], gate['launch_cap'])
                 if invalid:
                     raise ValueError(f'{directory.name}: {invalid}')
-                cap = Decimal(str(worst))
+                cap = Decimal(str(gate['launch_cap']))
                 hold = _reserve_experiment(root, directory, gate, cap, available)
                 if hold is None:
                     continue

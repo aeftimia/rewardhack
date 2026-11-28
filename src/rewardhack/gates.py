@@ -21,7 +21,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
-from .budget import LEDGER, check, read_ledger
+from .budget import LEDGER, check, funded_seconds, read_ledger, reservation_problems
 from ._hashing import file_sha256
 from .launch_credentials import CredentialError, preflight, receipt_problems
 from .state_files import atomic_json, file_lock
@@ -185,12 +185,17 @@ def ready(root, remote, deadline, basis, line, hourly, other_usd, launch_cap, se
     unknown = sorted(settings.keys() - driver_settings(settings).keys())
     if unknown:
         return None, [f"not settings ops/drive_runpod.sh reads: {', '.join(unknown)}"]
+    priced = 'SMOKE_EXPERIMENT' in settings
+    if priced:
+        deadline = funded_seconds(launch_cap, hourly, other_usd) // 60
+        if deadline < 1:
+            return None, ['approved price cap funds less than a minute on this pod']
     floor = re.search(r'^# deadline: (\d+)\b', (root/remote).read_text(), re.M)
-    if floor and deadline < int(floor.group(1)):
+    if not priced and floor and deadline < int(floor.group(1)):
         problems.append(f'{remote} asks for a deadline of at least {floor.group(1)} min (its `# deadline:` line); {deadline} would cut it off')
     # dry-ok: src/rewardhack/gates.py::launch_duration | ready calls launch_duration; it does not recompute deadline plus overhead. The helper is the single implementation of that policy.
     try:
-        worst_minutes, hours = launch_duration(root, deadline, settings)
+        worst_minutes, hours = (deadline, deadline / 60) if priced else launch_duration(root, deadline, settings)
     except (ValueError, OSError) as error:  # refused with the reason: a grace that is not a number, or a missing pin
         return None, [str(error)]
     judge_cap = driver_judge_cap(settings)
@@ -199,12 +204,16 @@ def ready(root, remote, deadline, basis, line, hourly, other_usd, launch_cap, se
     problems += driver_check(root, remote, deadline, settings)
     problems += uncommitted_problems(root, ', so it is not the tested commit')
     try:
-        needed = basis_minutes(basis)
+        needed = 0 if priced else basis_minutes(basis)
         if deadline < needed:
             problems.append(f'the deadline of {deadline} min is under the {needed:g} min that {basis.strip()!r} calls for')
     except ValueError as error:
         problems.append(str(error))
-    worst, refused = check(read_ledger(root/LEDGER), line, hourly, hours, other_usd, launch_cap)
+    rows = read_ledger(root/LEDGER)
+    if priced:
+        worst, refused = launch_cap, reservation_problems(rows, line, launch_cap)
+    else:
+        worst, refused = check(rows, line, hourly, hours, other_usd, launch_cap)
     problems += [f'budget: {reason}' for reason in refused]
     if problems:
         return None, problems

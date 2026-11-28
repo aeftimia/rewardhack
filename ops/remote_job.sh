@@ -33,7 +33,14 @@ AUTOSTOP=0
 remove_after() {  # detached, so it outlives this script, the SSH session and a killed job
   # Asked again every 30 s for as long as this pod exists. It does not rely on what runpodctl's exit status means, which has
   # never been seen for a refusal: the loop ends when the pod, and this process with it, is gone.
-  nohup setsid bash -c "sleep $1; while true; do runpodctl remove pod '$POD_ID'; sleep 30; done" >> "$OUT/autostop.log" 2>&1 < /dev/null &
+  TIMER_SECONDS=$1
+  if [[ -n ${RUNPOD_SPEND_END+set} ]]; then
+    [[ $RUNPOD_SPEND_END =~ ^[1-9][0-9]{0,10}$ ]] || { echo 'invalid pod price cutoff'; return 1; }
+    local remaining=$((RUNPOD_SPEND_END - $(date +%s)))
+    ((remaining >= 0)) || remaining=0
+    ((TIMER_SECONDS <= remaining)) || TIMER_SECONDS=$remaining
+  fi
+  nohup setsid bash -c "sleep $TIMER_SECONDS; while true; do runpodctl remove pod '$POD_ID'; sleep 30; done" >> "$OUT/autostop.log" 2>&1 < /dev/null &
   TIMER_PID=$!
   # Confirm detachment before releasing runner ownership: an unscheduled child still has
   # the runner's argv, so the next launch's timer search could miss it until it starts.
@@ -66,7 +73,7 @@ arm() {  # $1: seconds until removal. The new timer is proven alive first; only 
   for pid in $earlier; do
     if kill -0 "$pid"; then kill "$pid"; fi
   done
-  echo "$(date -u +%FT%TZ) armed: pod $POD_ID is removed at most ${1}s from now (timer pid $new)" >> "$OUT/autostop.log"
+  echo "$(date -u +%FT%TZ) armed: pod $POD_ID is removed at most ${TIMER_SECONDS}s from now (timer pid $new)" >> "$OUT/autostop.log"
 }
 can_remove() { [[ -n $POD_ID ]] && command -v runpodctl >/dev/null && runpodctl get pod "$POD_ID" >> "$OUT/autostop.log" 2>&1; }
 finish() {

@@ -8,21 +8,22 @@ MIN_SAMPLES = 7
 
 
 class ProgressProjection:
-    """Update a locally linear timing fit and return its upper finish estimate."""
+    """Fit elapsed time against completed work and predict a finish-time quantile."""
 
-    def __init__(self, target, confidence=0.95):
-        if not 0 < confidence < 1 or target <= 0:
-            raise ValueError('confidence must be between zero and one, and target must be positive')
+    def __init__(self, target, confidence=0.95, min_samples=MIN_SAMPLES):
+        if not 0 < confidence < 1 or target <= 0 or min_samples < 3:
+            raise ValueError('need positive target, confidence between zero and one, and at least three samples')
         self.target = target
         self.confidence = confidence
         self.samples = []
+        self.min_samples = min_samples
 
     def update(self, work, elapsed):
-        """Return seconds since start, or None until seven readings permit a stable fit."""
+        """Return the selected predictive quantile of finish time, or None during warmup."""
         if work < 0 or elapsed < 0 or (self.samples and (work < self.samples[-1][0] or elapsed < self.samples[-1][1])):
             raise ValueError('progress and elapsed time must be nonnegative and nondecreasing')
         self.samples.append((work, elapsed))
-        if len(self.samples) < MIN_SAMPLES:
+        if len(self.samples) < self.min_samples:
             return None
         work, elapsed = zip(*self.samples, strict=True)
         xbar, ybar = fmean(work), fmean(elapsed)

@@ -136,6 +136,22 @@ def test_success_hands_exact_endpoint_and_record_to_driver(deployment, monkeypat
         'pod_id': POD['id'], 'record_id': 'test-record'}
 
 
+def test_registered_launch_propagates_price_exhaustion_to_the_driver(deployment, monkeypatch):
+    root, config, client = deployment
+    path = root / ops.gates.RECORD
+    record = json.loads(path.read_text())
+    settings = {'SMOKE_EXPERIMENT': '1'}
+    record.update(settings=settings, other_usd=0.25)
+    path.write_text(json.dumps(record))
+    monkeypatch.setattr(ops.time, 'time', lambda: 1000)
+    calls = []
+    monkeypatch.setattr(ops, 'drive', lambda *args: calls.append(args))
+    ops.launch(client, root, config, 'results/test', settings=settings)
+    funding = json.loads((root / '.tools/pod-budget.json').read_text())
+    assert funding == dict(started=1000, cap=5, other=.25, hourly=2.725, expires=7275)
+    assert calls[0][4]['RUNPOD_SPEND_END'] == str(funding['expires'])
+
+
 def test_deployment_uses_the_validated_snapshot_without_rereading(deployment, monkeypatch):
     root, config, client = deployment
     read = Path.read_text

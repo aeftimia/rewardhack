@@ -21,6 +21,7 @@ FIELDS = ['date', 'provider', 'model', 'purpose', 'resource', 'hours', 'hourly_u
 # The application's budget (docs/funding-application-draft.md), in USD.
 LINES = {'gpt-oss-20b-gpu': 800.0, 'qwen3-32b-gpu': 900.0, 'api': 300.0, 'storage': 100.0, 'contingency': 400.0}
 TOTAL_CAP = sum(LINES.values())
+POD_POLL_SECONDS = 5
 
 
 def reservation_path(ledger=LEDGER):
@@ -157,6 +158,16 @@ def grant_spent(rows):
 def reservation_problems(rows, line, amount):
     _, problems = check(rows, line, 0, 0, amount, amount)
     return problems
+
+
+def funded_seconds(cap, hourly, other):
+    """Seconds of pod rental available after reserving the approved non-pod spend."""
+    cap = nonnegative_finite(cap, 'launch cap')
+    hourly = nonnegative_finite(hourly, 'pod hourly price')
+    other = nonnegative_finite(other, 'non-pod costs')
+    if hourly == 0 or cap <= other:
+        raise ValueError('a paid run needs a positive hourly rate and funded pod time')
+    return math.floor((cap - other) * 3600 / hourly)
 
 
 def check(rows, line, hourly, hours, other=0.0, launch_cap=None):

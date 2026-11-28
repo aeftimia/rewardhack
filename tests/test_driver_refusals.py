@@ -57,9 +57,9 @@ def drive(tmp_path, remote='ops/remote_runpod_smoke.sh', deadline='240', **setti
     # The vLLM server's context is sized to SMOKE_TOKEN_LIMIT; a memory step's longer answers could never be sampled (round 7).
     ('ops/remote_runpod_smoke.sh', dict(JUDGE_KIND='api', LEAN_ISOLATION='none', SMOKE_VLLM_ROLLOUTS='1', SMOKE_SKIP_PROBE='1',
                                         SMOKE_SECOND_RUN='0', SMOKE_MEMORY_LIMIT='4096'), 'not with SMOKE_VLLM_ROLLOUTS=1'),
-    # The after-evaluation's reserve must be stated, and must leave room in each run's limit (review round 2, 26 Nov).
+    # Direct jobs must specify their after-evaluation reserve and leave room for it.
     ('ops/remote_runpod_smoke.sh', dict(LEAN_ISOLATION='none', SMOKE_PART_ONE='1', SMOKE_SKIP_PROBE='1', SMOKE_SECOND_RUN='0',
-                                        SMOKE_STEPS='60', SMOKE_TRAIN_SECONDS='6000'), 'SMOKE_FINAL_EVAL_SECONDS set'),
+                                        JUDGE_KIND='api', SMOKE_VLLM_ROLLOUTS='1', SMOKE_STEPS='60', SMOKE_TRAIN_SECONDS='6000'), 'direct Part 1 runs require SMOKE_TRAIN_SECONDS and SMOKE_FINAL_EVAL_SECONDS'),
     ('ops/remote_runpod_smoke.sh', dict(LEAN_ISOLATION='none', SMOKE_PART_ONE='1', SMOKE_VLLM_ROLLOUTS='1', SMOKE_SKIP_PROBE='1', SMOKE_SECOND_RUN='0',
                                         SMOKE_STEPS='60', SMOKE_TRAIN_SECONDS='6000', SMOKE_FINAL_EVAL_SECONDS='6000', JUDGE_KIND='api', FORWARD_JUDGE_KEY='1', OPENAI_API_KEY='placeholder-not-a-key'), 'below SMOKE_TRAIN_SECONDS'),
     # clean_env sets JUDGE_KIND=pod: Part 1 runs on vLLM rollouts, which need the API judge.

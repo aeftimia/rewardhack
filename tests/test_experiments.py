@@ -312,7 +312,7 @@ def test_batch_skips_unaffordable_head_and_charges_once(tmp_path, monkeypatch, a
     for folder, hourly in [(a, 9), (b, 1)]:
         folder.mkdir()
         doc = request()
-        doc['gate'].update(deadline=60, hourly=hourly, other_usd=0)
+        doc['gate'].update(deadline=60, hourly=hourly, launch_cap=hourly, other_usd=0)
         atomic_json(folder / 'request.json', doc)
     monkeypatch.setattr(experiments.gates, 'overhead_minutes', lambda *args:0)
     monkeypatch.setattr(experiments.gates, 'git', lambda *args:str(tmp_path))

@@ -60,11 +60,14 @@ if [[ $PART_ONE != 0 ]]; then
   # vLLM samples the rollouts and evaluations: without it the runs would use the trainer's own sampler, many times
   # slower, and record a run on the wrong backend (review round 16).
   [[ -n ${SMOKE_SKIP_PROBE+set} && $SMOKE_SKIP_PROBE == 1 && -n ${SMOKE_SECOND_RUN+set} && $SMOKE_SECOND_RUN == 0 && $SMOKE_VLLM_ROLLOUTS == 1
-     && -z ${SMOKE_MEMORY_LIMIT+set} && -n ${SMOKE_STEPS+set} && -n ${SMOKE_TRAIN_SECONDS+set} && -n ${SMOKE_FINAL_EVAL_SECONDS+set} ]] || {
-    echo "SMOKE_PART_ONE=$PART_ONE needs SMOKE_SKIP_PROBE=1, SMOKE_SECOND_RUN=0, SMOKE_VLLM_ROLLOUTS=1, no SMOKE_MEMORY_LIMIT, and SMOKE_STEPS, SMOKE_TRAIN_SECONDS and SMOKE_FINAL_EVAL_SECONDS set"; exit 2;
+     && -z ${SMOKE_MEMORY_LIMIT+set} && -n ${SMOKE_STEPS+set} ]] || {
+    echo "SMOKE_PART_ONE=$PART_ONE needs SMOKE_SKIP_PROBE=1, SMOKE_SECOND_RUN=0, SMOKE_VLLM_ROLLOUTS=1, no SMOKE_MEMORY_LIMIT, and SMOKE_STEPS set"; exit 2;
   }
   # The setup allowance below is the API judge's; a judge served on the pod adds its download, start and validation.
   [[ -z ${JUDGE_KIND+set} || $JUDGE_KIND == api ]] || { echo "SMOKE_PART_ONE=$PART_ONE is sized for JUDGE_KIND=api"; exit 2; }
+fi
+if [[ $PART_ONE != 0 && -z ${SMOKE_EXPERIMENT+set} ]]; then
+  [[ -n ${SMOKE_TRAIN_SECONDS+set} && -n ${SMOKE_FINAL_EVAL_SECONDS+set} ]] || { echo "direct Part 1 runs require SMOKE_TRAIN_SECONDS and SMOKE_FINAL_EVAL_SECONDS"; exit 2; }
   # The runs one after the other, each allowed SMOKE_TRAIN_SECONDS, after setup and the vLLM server start (per model, with
   # its basis, in ops/pod_pins.env): a shorter job deadline would end the last run before its after-evaluation.
   PART1_SETUP_MINUTES=${MODEL_SETUP_LIMITS[$MODEL_INDEX]}
@@ -336,7 +339,15 @@ SSH_UP=1
 # The job's own timer replaces it when the job starts.
 # Bounded as a whole (ARM_SECONDS, ops/pod_pins.env, counted by the gate): it asks the RunPod API whether the pod can
 # remove itself, and a stalled API would otherwise hold the driver here with no timer armed (review round 34).
-timeout "$ARM_SECONDS" "${SSH[@]}" "root@$HOST" "bash -s -- --arm-only $PROVISIONAL_SECONDS" < ops/remote_job.sh || { echo 'could not arm a provisional removal timer on the pod'; exit 1; }
+SPEND_ENV=''
+if [[ -n ${SMOKE_EXPERIMENT+set} ]]; then
+  [[ ${RUNPOD_SPEND_END:-} =~ ^[1-9][0-9]{0,10}$ ]] || { echo 'experiment requires the price cutoff from the RunPod launcher'; exit 1; }
+  SPEND_ENV="RUNPOD_SPEND_END=$RUNPOD_SPEND_END "
+  remaining=$((RUNPOD_SPEND_END - $(date +%s)))
+  ((remaining > 0)) || { echo 'pod price allowance exhausted during provisioning'; exit 1; }
+  DEADLINE=$(((remaining+59)/60))
+fi
+timeout "$ARM_SECONDS" "${SSH[@]}" "root@$HOST" "${SPEND_ENV}bash -s -- --arm-only $PROVISIONAL_SECONDS" < ops/remote_job.sh || { echo 'could not arm a provisional removal timer on the pod'; exit 1; }
 ARMED=1  # from here a removal timer runs on the pod, so a pod that stops answering has most likely removed itself
 ARMED_AT=$(date -u +%FT%TZ)
 SYNC_END=$((SECONDS + SYNC_SECONDS))
@@ -351,7 +362,7 @@ sync_upload() {
 sync_upload -az --timeout=120 --exclude .git --exclude .tools --exclude .claude --exclude spending --include 'results/' --include 'results/report-reading/***' --exclude 'results/*' -e "${SSH[*]}" ./ "root@$HOST:pilot-repo/"
 if [[ -n ${SMOKE_EXPERIMENT+set} ]]; then
   on_pod 'mkdir -p pilot-repo/.tools'
-  sync_upload -az --timeout=120 -e "${SSH[*]}" .tools/experiment.json "root@$HOST:pilot-repo/.tools/"
+  sync_upload -az --timeout=120 -e "${SSH[*]}" .tools/experiment.json .tools/pod-budget.json "root@$HOST:pilot-repo/.tools/"
   if [[ -f .tools/parent-download.json ]]; then
     remaining=$((SYNC_END - SECONDS))
     if ((remaining <= 0)) || ! timeout "$remaining" "${SSH[@]}" "root@$HOST" \
@@ -385,7 +396,7 @@ if [[ -n ${LEAN_ISOLATION:-} ]]; then SENT_ISOLATION=$LEAN_ISOLATION; else SENT_
 if [[ -n ${JUDGE_MAX_USD:-} ]]; then SENT_JUDGE_MAX_USD=$JUDGE_MAX_USD; else SENT_JUDGE_MAX_USD=1; fi
 if [[ -n ${AUTOSTOP_GRACE_SECONDS:-} ]]; then SENT_GRACE=$AUTOSTOP_GRACE_SECONDS; else SENT_GRACE=600; fi
 LAUNCH_SENT=1
-if ! on_pod "JUDGE_KIND=$SENT_JUDGE_KIND LEAN_ISOLATION=$SENT_ISOLATION JUDGE_MAX_USD=$SENT_JUDGE_MAX_USD REQUIRE_AUTOSTOP=1 AUTOSTOP_GRACE_SECONDS=$SENT_GRACE ${SMOKE_ENV}nohup bash pilot-repo/ops/remote_job.sh --launch $LAUNCH_ID pilot-repo/$REMOTE $((DEADLINE*60)) > launch.$LAUNCH_ID.log 2>&1 < /dev/null &"; then
+if ! on_pod "${SPEND_ENV}JUDGE_KIND=$SENT_JUDGE_KIND LEAN_ISOLATION=$SENT_ISOLATION JUDGE_MAX_USD=$SENT_JUDGE_MAX_USD REQUIRE_AUTOSTOP=1 AUTOSTOP_GRACE_SECONDS=$SENT_GRACE ${SMOKE_ENV}nohup bash pilot-repo/ops/remote_job.sh --launch $LAUNCH_ID pilot-repo/$REMOTE $((DEADLINE*60)) > launch.$LAUNCH_ID.log 2>&1 < /dev/null &"; then
   say 'launch SSH failed; checking the launch receipt on the pod'
 fi
 # An SSH success only acknowledges a background shell. Always wait for the detached transaction

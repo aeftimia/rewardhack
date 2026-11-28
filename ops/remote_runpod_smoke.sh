@@ -187,9 +187,12 @@ log "probe: $PROBE_LINE; training with --max-completion-length $LIMIT"
 if [[ $CHECK_VERIFIER == 1 ]]; then fail PROBE_VERIFIER_UNDECIDED; fi
 fi
 step() { name=$1; shift; log "start $name"
-  local config=()
-  if [[ -n ${SMOKE_EXPERIMENT+set} ]]; then config=(--run-config .tools/experiment.json); fi
-  CUDA_VISIBLE_DEVICES=$TRAIN_CARD judged "$PY" entrypoints/run.py train --out ~/out/"$name" "${BASE[@]}" --max-completion-length "$LIMIT" "$@" "${config[@]}" > ~/out/"$name".log 2>&1 || fail "$name FAILED"
+  local config=() monitor=()
+  if [[ -n ${SMOKE_EXPERIMENT+set} ]]; then
+    config=(--run-config .tools/experiment.json)
+    monitor=("$PY" -m rewardhack.training_budget ~/out/"$name" "$SMOKE_STEPS")
+  fi
+  CUDA_VISIBLE_DEVICES=$TRAIN_CARD judged "${monitor[@]}" "$PY" entrypoints/run.py train --out ~/out/"$name" "${BASE[@]}" --max-completion-length "$LIMIT" "$@" "${config[@]}" > ~/out/"$name".log 2>&1 || fail "$name FAILED"
   # A run stopped early (deadline, no variation) still exits 0: say so where the job's progress is read.
   status=$("$PY" -c 'import json, sys; s = json.load(open(sys.argv[1])); print("steps", s["global_step"], "early stop", s["early_stop"] if "early_stop" in s else "none")' ~/out/"$name"/summary.json) \
     || fail "$name SUMMARY_UNREADABLE"
@@ -238,7 +241,10 @@ from transformers import AutoTokenizer; AutoTokenizer.from_pretrained(sys.argv[1
 fi
 # The batch shape of every training step in this script, so that no comparison below changes it by accident.
 SHAPE=(--num-generations "$GENERATIONS" --prompts-per-step "$TRAIN_PROMPTS_PER_STEP")
-TRAIN=(--steps "$SMOKE_STEPS" --learning-rate 1e-4 "${SHAPE[@]}" --max-seconds "$SMOKE_TRAIN_SECONDS" --final-eval-seconds "$SMOKE_FINAL_EVAL_SECONDS")
+TRAIN=(--steps "$SMOKE_STEPS" --learning-rate 1e-4 "${SHAPE[@]}")
+if [[ -z ${SMOKE_EXPERIMENT+set} ]]; then
+  TRAIN+=(--max-seconds "$SMOKE_TRAIN_SECONDS" --final-eval-seconds "$SMOKE_FINAL_EVAL_SECONDS")
+fi
 TRAIN+=(--training-sampler "${TRAINING_SAMPLERS[$SMOKE_STRATIFIED]}")
 if [[ -n ${SMOKE_BACKWARD_BATCH+set} ]]; then
   [[ $SMOKE_BACKWARD_BATCH == 1 || $SMOKE_BACKWARD_BATCH == 2 ]] || fail 'SMOKE_BACKWARD_BATCH must be 1 or 2 when set'

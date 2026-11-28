@@ -25,7 +25,7 @@ A pod bills from the moment it is deployed, and nothing limits that until the jo
 - **Start the driver at once, then confirm the timer.** Read `out/autostop.log` on the pod and see the `armed:` line before doing anything else.
 - **Never wait on a person while a pod bills.** If a question comes up mid-run that the job cannot continue without, remove the pod first (`bash pilot-repo/ops/remote_job.sh --remove-now` on the pod) and ask afterwards. A relaunch costs a few minutes of setup; an open question has no bound.
 - **If the driver cannot start right away** (SSH not up after a few minutes, a failed sync), remove the pod and look into it with nothing billing.
-- **Every pod job has an automatic time cap** that does not depend on this machine or on anyone watching the console. Do not start a job by any route that skips `REQUIRE_AUTOSTOP=1`.
+- **Every paid pod arms its own removal guard** with `REQUIRE_AUTOSTOP=1`. Registered training uses the approved price cap from deployment through teardown. The trainer polls optimizer progress and projects completion cost. Independent trainer and evaluation time estimates do not stop a registered experiment. Direct jobs retain their configured deadlines.
 - **Afterwards**, confirm the job's pod was removed and that the spend rate is zero once the last pod is gone. Use settled billing evidence for the ledger. The [configured runner](docs/experiment-batches.md#looking-up-outputs-and-checkpoints) reconciles per-pod charges and measured judge usage. Balances can lag by several minutes, and an automatic reload changes the balance independently of job costs. [Grant accounting](docs/decisions.md#money-and-pods)
 
 ## Standard experiment credentials (owner, 2026-11-27)
@@ -50,6 +50,13 @@ nothing billing; do not bypass the refusal. Never print credential values in
 logs or records. Retain restricted temporary key files and cleanup on job exit.
 
 ## Sizing time caps and approvals (owner's correction, 2026-11-25)
+
+For registered training, the owner's 28 November correction makes dollars the stopping policy.
+Reserve the entire approved amount. At deployment, deduct the non-pod allowance and convert the
+remainder to rental time at the verified pair-and-disk rate. The pod enforces this spending endpoint
+even if the local coordinator disconnects. During training, project the remaining updates and
+evaluation from the observed timings and allow for archival. The time-sizing rules below still
+apply to direct jobs and bounded startup operations. [Training price control](docs/experiment-batches.md)
 
 A time cap is a bound on the worst case. It is not what the run costs: a job that finishes removes its pod, so a generous cap is free when things work. A cap that is too tight costs a whole new pod, about 6 minutes of setup ($0.30) before any work, plus the owner's attention. On 24 and 25 November, 5 pods were deployed for work that 2 or 3 would have covered, because limits were set at my own optimistic estimates.
 

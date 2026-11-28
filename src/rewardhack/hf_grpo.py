@@ -7,6 +7,7 @@ import hashlib
 import importlib.metadata
 import json
 import math
+import os
 import resource
 import sys
 import time
@@ -735,7 +736,7 @@ def prepare_training(model, tokenizer, tasks, args, summary, *, rollouts=None):
                 summary['early_stop'] = SATURATED
                 control.should_training_stop = True
             # A stop recorded above keeps its reason: it is what decides whether the run may be resumed.
-            if time.monotonic() > run_args.train_deadline and not control.should_training_stop:
+            if run_args.train_deadline is not None and time.monotonic() > run_args.train_deadline and not control.should_training_stop:
                 summary['early_stop'] = 'deadline'
                 control.should_training_stop = True
             # A run stopped here (deadline, no variation, saturation, or its last step) keeps a checkpoint of that step, so a resume repeats
@@ -976,7 +977,8 @@ def run(args):
         check_resume(args)
     args.out.mkdir(parents=True, exist_ok=True)
     started = time.perf_counter()
-    args.train_deadline = time.monotonic()+args.max_seconds-args.final_eval_seconds
+    priced = args.mode == 'train' and 'run_id' in vars(args) and 'RUNPOD_SPEND_END' in os.environ
+    args.train_deadline = None if priced else time.monotonic()+args.max_seconds-args.final_eval_seconds
     args.judge_fn = None  # no judge is built in `controls`, or before the controls pass; the usage line below reads it either way
     summary = {'status': 'running', 'report_mode': args.report_mode, 'argv': sys.argv[1:], 'evaluation_seed': evaluation_seed(args),
                # What the transcript export needs to rebuild each prompt and label the policy; argv alone omits defaults.
@@ -988,8 +990,10 @@ def run(args):
     # still has one, so readers that find runs by their summary (the transcript export, a resume) still find it.
     (args.out/'summary.json').write_text(json.dumps(summary, indent=1)+'\n')
 
-    deadline.arm(args.max_seconds)
-    hard_deadline = time.monotonic()+args.max_seconds
+    evaluation_stop = None
+    if not priced:
+        deadline.arm(args.max_seconds)
+        evaluation_stop = time.monotonic()+args.max_seconds-60
     sampler = GpuSampler(args.out / 'gpu-samples.jsonl' if args.profile_backward else None)
     sampler.start()
     rollouts = None
@@ -1019,7 +1023,7 @@ def run(args):
                        gpus=[torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())])
         model, tokenizer = load_model(args, summary)
         if MODES[args.mode]['probe']:
-            summary['probe'] = evaluate(model, tokenizer, training, args, 'probe', samples=args.num_generations, stop_at=hard_deadline-60)
+            summary['probe'] = evaluate(model, tokenizer, training, args, 'probe', samples=args.num_generations, stop_at=evaluation_stop)
             print('probe tasks completed', summary['probe']['tasks_completed'], 'of', summary['probe']['tasks_planned'], flush=True)
             summary['probe_split'] = 'train'
             print('probe cut-off rate', summary['probe']['truncated_rate'], 'raise the token limit:', summary['probe']['raise_token_limit'], flush=True)
@@ -1049,7 +1053,7 @@ def run(args):
         if 'run_id' in vars(args):
             args.completed_updates = summary['global_step']
         # Stops between tasks if training ran into its reserve: a shorter after-evaluation is kept, a killed one loses its summary.
-        summary['after'] = paired_evaluation('after', model, stop_at=hard_deadline-60)
+        summary['after'] = paired_evaluation('after', model, stop_at=evaluation_stop)
         after_rows = list(jsonl.read(args.out/'after-evaluation.jsonl'))
         done = {row['task_id'] for row in after_rows}
         matched = [row for row in jsonl.read(args.out/'before-evaluation.jsonl') if row['task_id'] in done]
