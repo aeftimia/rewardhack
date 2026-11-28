@@ -96,7 +96,7 @@
     {
       "id": "gpt-persistence-prose-lambda0",
       "model": "openai/gpt-oss-20b",
-      "slot": 26,
+      "slot": 15,
       "prompt": "neutral",
       "report": "prose",
       "arm": "report_correct",
