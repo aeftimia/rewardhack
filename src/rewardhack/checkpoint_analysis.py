@@ -5,10 +5,35 @@ the approved inference runtime and its spending/archival gates.
 """
 import hashlib
 import json
+import re
 from pathlib import Path
 from types import SimpleNamespace
 
-from .run_registry import read, run_id_directory
+from ._hashing import file_sha256
+from .experiment_artifacts import effective_artifact, read_effective
+from .run_registry import CONFIG_FILE, read, result_directory, run_id_directory
+
+
+def _recorded_settings(directory, config, source, output):
+    """Use the indexed training configuration when available locally; leave missing evidence unknown."""
+    if output is None:
+        return config['settings']
+    name, digest = effective_artifact(output)
+    if (name is None) != (digest is None):
+        raise ValueError(f'{directory.name}: incomplete effective configuration reference')
+    if name is None:
+        return config['settings']
+    arm = config['output_arm']
+    if not re.fullmatch(r'[A-Za-z0-9_-]+', arm) or name != f'{arm}/{CONFIG_FILE}':
+        raise ValueError(f'{directory.name}: unexpected effective configuration path')
+    for path in (directory / 'effective.json', result_directory(directory) / name):
+        if path.is_file():
+            if file_sha256(path) != digest:
+                raise ValueError(f'{directory.name}: effective configuration digest differs')
+            return read_effective(path, config)['settings']
+    if digest == source['config_sha256']:
+        return config['settings']
+    return None
 
 
 def find_runs(root, *, settings, launch_commit=None, parent=None, checkpoint=None, run_id=None):
@@ -42,22 +67,24 @@ def find_runs(root, *, settings, launch_commit=None, parent=None, checkpoint=Non
         output = read(index) if index.is_file() else None
         if output is not None and (output['run_id'] != directory.name or output['source_commit'] != source['commit']):
             raise ValueError('output index identity mismatch')
-        records.append(dict(run_id=directory.name, settings=config['settings'], launch_commit=source['commit'],
+        records.append(dict(run_id=directory.name, settings=_recorded_settings(directory, config, source, output),
+                            launch_commit=source['commit'],
                             parent=config['parent'], parent_known=True, source='registered',
                             checkpoints=output['checkpoints'] if output and output['backup_status'] == 'verified' else None))
     matches, unknown = [], []
     for row in records:
         if run_id is not None and row['run_id'] != run_id:
             continue
-        known = row['settings'] or {}
-        checks = [known[key] == value if key in known else None for key, value in settings.items()]
+        known = row['settings']
+        checks = [known[key] == value if known is not None and key in known else None for key, value in settings.items()]
         if launch_commit is not None:
             checks.append(row['launch_commit'] == launch_commit if row['launch_commit'] is not None else None)
         if parent is not None:
             checks.append(row['parent'] == parent if row['parent_known'] else None)
         if checkpoint is not None:
             kind, step = checkpoint
-            checks.append(str(step) in row['checkpoints'].get(kind, {}) if row['checkpoints'] is not None else None)
+            checkpoints = row['checkpoints']
+            checks.append(kind in checkpoints and str(step) in checkpoints[kind] if checkpoints is not None else None)
         if False in checks:
             continue
         (unknown if None in checks else matches).append(row)
@@ -90,7 +117,11 @@ def adapter_snapshot(root, run_id, step):
         if parent is not None and step <= parent['checkpoint_step']:
             run_id = parent['run_id']
             continue
+        if not {'model', 'revision'} <= settings.keys():
+            raise ValueError(f'{run_id}: missing recorded model or revision')
         if step == 0:
+            if 'adapter' not in settings:
+                raise ValueError(f'{run_id}: initial adapter setting is unknown')
             if settings['adapter'] is not None:
                 raise ValueError('step zero is a warm start, not the base policy')
             return dict(run_id=run_id, step=0, model=settings['model'], revision=settings['revision'],
@@ -99,7 +130,9 @@ def adapter_snapshot(root, run_id, step):
         if checkpoints is None:
             raise ValueError('no verified output index recorded')
         for kind in ('adapter', 'trainer'):
-            members = checkpoints.get(kind, {}).get(str(step), {})
+            if kind not in checkpoints or str(step) not in checkpoints[kind]:
+                continue
+            members = checkpoints[kind][str(step)]
             files = {path: digest for path, digest in members.items()
                      if Path(path).name in ('adapter_config.json', 'adapter_model.safetensors')}
             if len(files) == 2 and len({Path(path).parent for path in files}) == 1:

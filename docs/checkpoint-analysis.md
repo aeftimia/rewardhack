@@ -3,7 +3,11 @@
 This first implementation is independent of training and never provisions a pod.
 Use `rewardhack.checkpoint_analysis.find_runs(root, settings={...})` to list all
 matching registered and historical records, and inspect unknown matches separately.
-Filter on exact launch commit, parent, run ID or checkpoint kind/step. Recorded
+Pass the checkout containing the run records you want to search. For registered
+runs, search checks the saved training configuration against the digest in the
+output index. If that file is absent locally and differs from the prepared
+configuration, the settings are unknown. Filter on exact launch commit, parent,
+run ID or checkpoint kind/step. Recorded
 verification is not a live archive check.
 
 `adapter_snapshot(root, run_id, step)` follows the explicit parent chain for
