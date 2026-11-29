@@ -3,6 +3,7 @@ import hashlib
 import http.client
 import json
 from pathlib import Path
+import shutil
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -46,6 +47,9 @@ def fetch(destination, rows):
         stage = Path(scratch) / 'parent'
         with ThreadPoolExecutor(4) as pool:
             list(pool.map(lambda row: download(stage, row), rows))
+        # A kept pod still holds the previous launch's restore; replace it only once every member verified.
+        if destination.exists():
+            shutil.rmtree(destination)
         stage.rename(destination)
 
 

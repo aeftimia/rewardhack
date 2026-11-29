@@ -156,3 +156,13 @@ def test_verified_roundtrip_without_local_weights(tmp_path, monkeypatch, modules
     else:
         fetcher.fetch(restored, rows)
         assert (restored / name).read_bytes() == payload
+    # A relaunch on a kept pod finds the previous launch's restore in place.
+    restored.mkdir(exist_ok=True)
+    (restored / 'previous').write_text('earlier launch')
+    if corrupt:
+        with pytest.raises(ValueError, match='SHA-256 mismatch'):
+            fetcher.fetch(restored, rows)
+        assert (restored / 'previous').read_text() == 'earlier launch'
+    else:
+        fetcher.fetch(restored, rows)
+        assert (restored / name).read_bytes() == payload and not (restored / 'previous').exists()
