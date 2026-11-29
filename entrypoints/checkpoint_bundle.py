@@ -27,6 +27,16 @@ def prepare(root, selection, client):
         receipt = archive.archive_entry(index["archive_id"])
         if index["uri"] != receipt["uri"] or receipt["commit"] != snapshot["launch_commit"]:
             raise ValueError(f"archive provenance differs: {run}/{step}")
+        if step == 60:
+            if index["exit_code"] != 0 or not index["outputs"]["after"]:
+                raise ValueError(f"missing successful endpoint evaluation: {run}")
+            for name, expected in index["outputs"]["after"].items():
+                if receipt["sha256"][name] != expected:
+                    raise ValueError(f"endpoint evaluation digest differs: {name}")
+            arm = json.loads((directory/"run-config.json").read_text())["output_arm"]
+            for name, expected in snapshot["files"].items():
+                if receipt["sha256"][f"{arm}/adapter/{Path(name).name}"] != expected:
+                    raise ValueError(f"indexed checkpoint differs from final adapter: {run}")
         for name, digest in snapshot["files"].items():
             if receipt["sha256"][name] != digest:
                 raise ValueError(f"archive digest differs: {name}")

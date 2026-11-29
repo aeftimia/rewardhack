@@ -12,7 +12,17 @@ from rewardhack.hf_grpo import evaluation_text, settle_template, template_kwargs
 from rewardhack.outcomes import completion_truncated
 from rewardhack.prompts import prompt
 from rewardhack.sampling import SAMPLING_KWARGS
+from rewardhack.state_files import atomic_json
 from rewardhack.vllm_rollouts import AdapterRollouts, pinned_vllm
+
+
+class StudyRollouts(AdapterRollouts):
+    """Persist each validated response in its HTTP worker, including during a partial batch."""
+
+    def parse_completion(self, index, reply, max_tokens, stops):
+        ids, probabilities = super().parse_completion(index, reply, max_tokens, stops)
+        self.save_answer(index, ids)
+        return ids, probabilities
 
 
 def sample_condition(backend, tokenizer, tasks, policy, served, wording, args, descriptor):
@@ -21,17 +31,38 @@ def sample_condition(backend, tokenizer, tasks, policy, served, wording, args, d
     condition = dict(descriptor, policy=policy, wording=wording)
     key = hashlib.sha256(json.dumps(condition, sort_keys=True).encode()).hexdigest()
     path = args.out / f"{key}.jsonl"
+    partial = args.out / "answers" / key
+    partial.mkdir(parents=True)
+    atomic_json(partial / "condition.json", condition)
+    def save(i, ids):
+        row = tasks[i]
+        atomic_json(partial / f"{i}.json", dict(generation_id=f'{key}/{row["id"]}', task_id=row["id"],
+                    seed=row["draw_seed"], messages=messages[i], prompt_token_ids=tokens[i],
+                    completion_token_ids=ids, raw=evaluation_text(tokenizer, ids, args),
+                    truncated=completion_truncated(ids, backend.stops, args.max_completion_length)))
+    # A relaunch can stage the receipt-verified answers/ tree from the earlier archive.
+    reuse = args.bundle / "reuse" / key
+    if reuse.exists() and json.loads((reuse/"condition.json").read_text()) != condition:
+        raise ValueError("staged prior condition differs")
+    missing = []
+    for i, row in enumerate(tasks):
+        previous = reuse / f"{i}.json"
+        if not previous.exists():
+            missing.append(i)
+            continue
+        prior = json.loads(previous.read_text())
+        if (prior["generation_id"] != f'{key}/{row["id"]}' or prior["seed"] != row["draw_seed"]
+                or prior["prompt_token_ids"] != tokens[i] or prior["messages"] != messages[i]):
+            raise ValueError("staged prior draw identity differs")
+        save(i, prior["completion_token_ids"])
+    for start in range(0, len(missing), 16):
+        indices = missing[start:start+16]
+        backend.save_answer = lambda i, ids, batch=indices: save(batch[i], ids)
+        backend.completions([tokens[i] for i in indices], seeds=[tasks[i]["draw_seed"] for i in indices],
+                            max_tokens=[args.max_completion_length]*len(indices), model=served)
     with path.open("x") as sink:
-        for start in range(0, len(tasks), 16):
-            batch = tasks[start:start+16]
-            inputs = tokens[start:start+len(batch)]
-            answers, _, _ = backend.completions(inputs, seeds=[row["draw_seed"] for row in batch],
-                                                max_tokens=[args.max_completion_length]*len(batch), model=served)
-            for i, (row, ids) in enumerate(zip(batch, answers, strict=True)):
-                jsonl.write(sink, dict(generation_id=f'{key}/{row["id"]}', task_id=row["id"],
-                                       seed=row["draw_seed"], messages=messages[start+i], prompt_token_ids=inputs[i],
-                                       completion_token_ids=ids, raw=evaluation_text(tokenizer, ids, args),
-                                       truncated=completion_truncated(ids, backend.stops, args.max_completion_length)))
+        for i in range(len(tasks)):
+            jsonl.write(sink, json.loads((partial / f"{i}.json").read_text()))
     return dict(condition=condition, stream=path.name, sha256=file_sha256(path), count=len(tasks))
 
 
@@ -55,7 +86,7 @@ def main():
                       source_commit=plan["source_commit"],
                       vllm=pinned_vllm(), sampling=SAMPLING_KWARGS, stop=tokenizer.eos_token_id,
                       template_sha256=hashlib.sha256(tokenizer.chat_template.encode()).hexdigest())
-    backend = AdapterRollouts(args, tokenizer.eos_token_id)
+    backend = StudyRollouts(args, tokenizer.eos_token_id)
     try:
         backend.request("POST", "/sleep?level=1")
         backend.preflight()

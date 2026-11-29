@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from rewardhack.checkpoint_analysis import (adapter_snapshot, evaluation_key, find_runs,
+from rewardhack.checkpoint_analysis import (adapter_snapshot, available_adapter_steps, evaluation_key, find_runs,
                                             next_checkpoint, observed_crossing, verify_adapter)
 
 
@@ -46,6 +46,19 @@ def test_lineage_and_adapter_hash(tmp_path):
     snapshot = adapter_snapshot(tmp_path, child, 6)
     assert snapshot['run_id'] == parent
     assert adapter_snapshot(tmp_path, child, 0)['files'] == {}
+    with pytest.raises(ValueError, match='no verified output index'):
+        available_adapter_steps(tmp_path, child)
+    def saves(run, checkpoints):
+        path = tmp_path / 'experiments' / run / 'outputs.json'
+        if path.exists():
+            data = json.loads(path.read_text())
+        else:
+            data = dict(run_id=run, source_commit='c', backup_status='verified',
+                        effective_config=None, effective_config_sha256=None)
+        write(path, dict(data, checkpoints=checkpoints))
+    saves(parent, {'adapter': {'6': files, '9': files}})
+    saves(child, {'adapter': {'6': files, '8': files}, 'trainer': {'8': files, '11': {}}})
+    assert available_adapter_steps(tmp_path, child) == [6, 8]
     local_result = directory / 'checkout/results' / parent / 'train-a/run-config.json'
     local_result.parent.mkdir(parents=True)
     effective.rename(local_result)

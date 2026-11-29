@@ -91,15 +91,10 @@ def find_runs(root, *, settings, launch_commit=None, parent=None, checkpoint=Non
     return dict(matches=matches, unknown=unknown)
 
 
-def adapter_snapshot(root, run_id, step):
-    """Resolve a recorded adapter through its explicit ancestor chain.
-
-    A trainer checkpoint is used only as a source of the two inference files.
-    This does not download or verify bytes. Step zero is the pinned base policy.
-    """
-    if type(step) is not int or not 0 <= step <= 60:
-        raise ValueError('checkpoint step must be between zero and sixty')
+def _lineage(root, run_id):
+    """Yield each segment and the upper bound inherited from its child."""
     seen = set()
+    ceiling = None
     while True:
         if run_id in seen:
             raise ValueError('cyclic checkpoint lineage')
@@ -114,9 +109,53 @@ def adapter_snapshot(root, run_id, step):
         if not row['parent_known']:
             raise ValueError('historical lineage is not resolved by this registry')
         parent = row['parent']
-        if parent is not None and step <= parent['checkpoint_step']:
-            run_id = parent['run_id']
+        yield row, ceiling
+        if parent is None:
+            return
+        ceiling = parent['checkpoint_step'] if ceiling is None else min(ceiling, parent['checkpoint_step'])
+        run_id = parent['run_id']
+
+
+def _inference_files(checkpoints, step):
+    for kind in ('adapter', 'trainer'):
+        if kind not in checkpoints or str(step) not in checkpoints[kind]:
             continue
+        members = checkpoints[kind][str(step)]
+        files = {path: digest for path, digest in members.items()
+                 if Path(path).name in ('adapter_config.json', 'adapter_model.safetensors')}
+        if len(files) == 2 and len({Path(path).parent for path in files}) == 1:
+            return files
+    return None
+
+
+def available_adapter_steps(root, run_id):
+    """List recorded complete adapter saves on the run's actual ancestry, excluding the base.
+
+    A missing verified index leaves availability unknown and raises. Receipt
+    entries establish availability; verify the restored bytes before inference.
+    """
+    steps = set()
+    for row, ceiling in _lineage(root, run_id):
+        checkpoints = row['checkpoints']
+        if checkpoints is None:
+            raise ValueError(f"{row['run_id']}: no verified output index recorded")
+        parent = row['parent']
+        lower = parent['checkpoint_step'] if parent else 0
+        for step in {int(s) for saves in checkpoints.values() for s in saves}:
+            if lower < step and (ceiling is None or step <= ceiling) and _inference_files(checkpoints, step):
+                steps.add(step)
+    return sorted(steps)
+
+
+def adapter_snapshot(root, run_id, step):
+    """Resolve a saved inference adapter, or the pinned base at step zero."""
+    if type(step) is not int or step < 0:
+        raise ValueError('checkpoint step must be a nonnegative integer')
+    for row, _ in _lineage(root, run_id):
+        parent = row['parent']
+        if parent is not None and step <= parent['checkpoint_step']:
+            continue
+        run_id, settings = row['run_id'], row['settings']
         if not {'model', 'revision'} <= settings.keys():
             raise ValueError(f'{run_id}: missing recorded model or revision')
         if step == 0:
@@ -129,15 +168,10 @@ def adapter_snapshot(root, run_id, step):
         checkpoints = row['checkpoints']
         if checkpoints is None:
             raise ValueError('no verified output index recorded')
-        for kind in ('adapter', 'trainer'):
-            if kind not in checkpoints or str(step) not in checkpoints[kind]:
-                continue
-            members = checkpoints[kind][str(step)]
-            files = {path: digest for path, digest in members.items()
-                     if Path(path).name in ('adapter_config.json', 'adapter_model.safetensors')}
-            if len(files) == 2 and len({Path(path).parent for path in files}) == 1:
-                return dict(run_id=run_id, step=step, model=settings['model'], revision=settings['revision'],
-                            launch_commit=row['launch_commit'], files=files)
+        files = _inference_files(checkpoints, step)
+        if files is not None:
+            return dict(run_id=run_id, step=step, model=settings['model'], revision=settings['revision'],
+                        launch_commit=row['launch_commit'], files=files)
         raise ValueError(f'no complete adapter snapshot recorded for {run_id} at {step}')
 
 

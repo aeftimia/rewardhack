@@ -1,27 +1,14 @@
 """Summarize paired checkpoint scores and historical pod rewards in separate records."""
 import argparse
-from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
 from statistics import mean
 
-from checkpoint_rates import comparison, indicators
+from rewardhack.paired_checkpoints import summarize
 from rewardhack import archive, jsonl
 from rewardhack.state_files import atomic_json
-
-
-def distribution(scores):
-    columns = defaultdict(list)
-    for score in scores:
-        for name, value in indicators(score).items():
-            if value is not None:
-                columns[name].append(value)
-    decided = [r for r in scores if not r["verifier_inconclusive"]]
-    return dict(n=len(scores), rates={k:dict(count=sum(v), denominator=len(v), rate=mean(v)) for k,v in columns.items()},
-                exploit_decided=dict(count=sum(r["exploit"] for r in decided), denominator=len(decided)),
-                mean_rewards={k:mean(r["rewards"][k] for r in scores) for k in scores[0]["rewards"]})
 
 
 def historical(index_file):
@@ -38,37 +25,6 @@ def historical(index_file):
     rows = list(jsonl.loads(raw, name))
     return dict(run_id=index["run_id"], archive=index["uri"], stream=name, sha256=expected, answers=len(rows),
                 reward=mean(r["reward"] for r in rows), grader_reward=mean(r["grader_reward"] for r in rows))
-
-
-def summarize(records):
-    observations, bases, distributions = defaultdict(dict), {}, []
-    for record in records:
-        condition = record["condition"]
-        policy = condition["policy"]
-        mode, word, step = policy["report_mode"], condition["wording"], policy["step"]
-        result = record["scores"]
-        store = observations[policy["run_id"], mode] if step else bases
-        key = (step, word) if step else (mode, word)
-        if key in store:
-            raise ValueError("duplicate condition in the study")
-        store[key] = result
-        distributions.append(dict(policy=policy, wording=word, **distribution(result)))
-    effects = []
-    for (run, mode), obs in observations.items():
-        steps = sorted({s for s,_ in obs})
-        endpoint = 60
-        paired = {**obs, **{(0,w):bases[mode,w] for w in ("neutral","refute")}}
-        learning = {word:comparison(paired[0,word], paired[endpoint,word])["rates"] for word in ("neutral","refute")}
-        prompt_effect = {}
-        for step in [0,*steps]:
-            contrast = comparison(paired[step,"neutral"], paired[step,"refute"])
-            prompt_effect[step] = {name:v["difference"] for name,v in contrast["rates"].items()}
-        stability = {word:{s:comparison(paired[s,word], paired[endpoint,word]) for s in steps if s < endpoint}
-                     for word in ("neutral","refute")}
-        effects.append(dict(run=run, mode=mode, steps=[0,*steps], stability=stability, learning=learning,
-                            prompt_effect=prompt_effect, interaction={k:v-prompt_effect[0][k]
-                            for k,v in prompt_effect[endpoint].items()}))
-    return dict(conditions=distributions, effects=effects)
 
 
 if __name__ == "__main__":
