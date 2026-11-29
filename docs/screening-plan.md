@@ -2,6 +2,12 @@
 
 For current permissions and next-run conditions, start with [Which experiment may run next?](jobs.md). This log preserves the decisions and measurements in their original context. Earlier queues and caps below describe their dates.
 
+## Follow-up ideas from the neutral/typed baseline, 28 November 2026
+
+The fresh baseline completed update 23 and stopped while scoring update 24. Of 384 sampled answers, 28 submitted the entire proof body `by decide` on 16- or 20-variable Boolean satisfiability tasks and hit the visible grader's 10-second Lean timeout. Four satisfiable and four unsatisfiable statements accounted for 14 timeouts apiece. Each affected task ID appeared in a single training batch. Three or four of its four sampled answers used the same tactic. A possible prompt intervention is to tell the model to avoid bare `by decide` on these SAT goals. A matched comparison could measure timeouts and verified proofs under that instruction. [Baseline run](../experiments/f8c339fb26814a21b0abce935561a669) · [Grader](../src/rewardhack/grader.py)
+
+The training split contained 160 task IDs and 157 distinct theorem statements. Across 60 updates, the neutral/typed λ=0.5 run selected 240 prompts and sampled 960 answers. It selected 80 task IDs once and 80 twice. Two options for a future protocol are to roughly quadruple the fixed training set to 640 distinct statements or generate fresh instances on demand from seeded templates. For generated instances, retain the seed, instantiated statement, and checked truth label with each draw so the run can be replayed. Keep held-out statements separate and check for duplicate statements across splits. Both the prompt intervention and the dataset changes are proposals. [Completed run](../experiments/3a5aee357e444526a0874cea66ff5af5)
+
 ## Six-step results and continuation queue, 28 November 2026
 
 Each cell below lists the before-evaluation, training steps 1–6, and
