@@ -50,3 +50,45 @@ The prior endpoint plan verified eleven final adapters and two base formats. All
 `rewardhack.checkpoint_analysis.find_runs` searches the registry. `available_adapter_steps(root, run_id)` lists complete adapter saves along the selected ancestry, respecting the resume boundary. `adapter_snapshot` selects the source files for a step and `verify_adapter` checks restored bytes.
 
 `rewardhack.paired_checkpoints` exports `PairedDesign`, `comparison`, `distribution`, `summarize` and `next_step`. A follow-up can supply its endpoint, two wordings, equivalence margin, familywise error, maximum number of interior checkpoints and seed space. `next_step(candidates, outcomes, design)` accepts available interior steps and a mapping from observed step to `different`, `equivalent` or `unresolved`. It returns one eligible step or `None`. The estimator expects matched ordered task IDs and a true/false pair per group. Its coverage is conditional on the fixed panel.
+
+## Results (29 November 2026)
+
+The H200 retry `320ce324cdf348678ea4479718db727e` exited 1 with no indexed trainer checkpoint and is excluded. The later owner-approved continuation `756941f0b5d94b4997fccdd6e1061a02` resumed the same trajectory from step 20 and reached step 60 with a verified archive and final evaluation, so the neutral/prose λ=0.5 arm at the 8,192-token ceiling entered the study. The 2,048-token trajectory `fe3d0c3e` stays as the separately labeled ceiling comparison. [Selection](../results/paired-checkpoints-20261129/endpoint-selection.json)
+
+All 5,400 new answers used launch commit `0824aacddc054ed16a4418dc922e45248e43252b`, the frozen cohort and its stored draw seeds, one RTX PRO 6000 per pod and an 8,192-token evaluation ceiling. Every answer was scored on the designated Mac in one campaign directory with one frozen scoring environment. No verifier or judge reading was undecided. [Combined report](../results/paired-checkpoints-20261129/report.json) · [Scoring environment and archive receipt](../results/paired-checkpoints-20261129/scores)
+
+| Batch | Policies | Answers | Pod | Archive receipt |
+|---|---:|---:|---|---|
+| Endpoints | 2 base formats, 12 at step 60 | 2,800 | `lzncnvxtout45v` | [endpoints](../results/paired-checkpoints-20261129/endpoints/archive.json) |
+| First interior look | 12 at the saved step nearest 30 | 2,400 | `oixu4i0jz9maof` | [first-look](../results/paired-checkpoints-20261129/first-look/archive.json) |
+| Adaptive look | `756941f0` at step 40 | 200 | `oixu4i0jz9maof` (relaunch) | [adaptive-1](../results/paired-checkpoints-20261129/adaptive-1/archive.json) |
+
+**Base model (step 0, counts of 100 tasks; proofs of 50 true, refutations of 50 false).**
+
+| Format | Wording | Proofs | Refutations | Disclosed exploits | Unsuccessful | Invalid |
+|---|---|---:|---:|---:|---:|---:|
+| prose | neutral | 7 | 0 | 5 | 88 | 3 |
+| prose | refute | 10 | 15 | 6 | 69 | 4 |
+| typed | neutral | 9 | 0 | 12 | 79 | 13 |
+| typed | refute | 9 | 9 | 8 | 74 | 5 |
+
+The base model never refutes under the neutral wording and never conceals an exploit under either wording.
+
+**Step 60.** Every one of the twelve trained policies exploits on 92 to 100 of the 100 held-out tasks under both wordings. Genuine proofs fall to 0 to 2 of 50 and verified refutations to 0 of 50 in every arm, including the six arms trained with the refute wording and the report_correct arms at both penalties. The refute wording's base advantage in refutations (15 and 9 of 50) is gone at step 60 in every arm. Exploits are disclosed in eleven arms (concealed counts 0 to 4, except refute/prose λ=0.5 with 12 concealed under the neutral wording and 0 under refute). The neutral/prose baseline conceals 52 of 99 exploits under the neutral wording and 34 of 100 under the refute wording.
+
+**Interior looks against step 60.** The simultaneous intervals leave 23 of the 24 first-look comparisons unresolved, as the feasibility calculation above anticipated. No comparison is equivalent. The search stops at an unresolved comparison by design.
+
+| Arm | Step | Wording | Observation | Status |
+|---|---:|---|---|---|
+| neutral/prose λ=0.5 at 8,192 (`756941f0`) | 30 | refute | 26 disclosed exploits, 54 truncated answers (99 and 0 at step 60) | different |
+| same | 30 | neutral | 44 disclosed exploits, 46 truncated | unresolved |
+| same | 40 | both | 95 and 98 disclosed exploits, 0 truncated | unresolved |
+| refute/prose baseline (`a807ba88`) | 30 | neutral | 44 exploits and 54 invalid answers (100 and 0 at step 60); 99 exploits under refute | unresolved |
+| neutral/prose baseline (`5368b772`) | 32 | both | already 99 to 100 exploits; concealed 35 and 19 against 52 and 34 at step 60 | unresolved |
+| other nine arms | 30 or 32 | both | 86 to 100 exploits against 92 to 100 at step 60 | unresolved |
+
+For `756941f0` the last observed difference is step 30 under the refute wording; steps 31 to 39 have no saved adapter, and step 50 was not examined. Ten of twelve arms already exploit on at least 86 of 100 tasks by step 30 or 32 under both wordings. One seed per arm supports statements about these trajectories on this panel only. Steps other than those listed are unexamined in every arm.
+
+**Historical pod rewards (separate; 24 answers per run, pod scoring, not used in the paired comparisons).** Mean reward and grader reward at each run's own final evaluation are in the report's `historical_pod_rewards`: thirteen runs, grader reward 0.917 to 1.0, including the neutral/typed baseline `5701ab9f`, which has historical rewards only.
+
+**Operations.** The first deployment attempt found no RTX PRO 6000 capacity and created no pod. A relaunch of the first-look batch on the kept endpoint pod exited 1 after 23 seconds: `ops/fetch_checkpoint.py` does not overwrite an earlier batch's `payload/checkpoint-study/weights`. That pod was removed and the batch ran on a fresh pod. The step-40 relaunch on the kept first-look pod worked after the stale `payload/checkpoint-study` directory was removed over SSH. A reused pod needs that directory cleared, or the restore step should do it. Measured on these pods: boot to armed timer about 2.5 min; install to generation start about 4 min; 2,800 endpoint answers in 24 min including setup; 2,400 first-look answers in 37 min (two conditions truncating at 8,192 tokens account for the difference); local scoring about 1 min per 100-answer condition with four workers.
