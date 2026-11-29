@@ -186,6 +186,8 @@ the parent. [Verified continuation archive](../experiments/0b402a6ffa7647c889a27
 Two training answers in updates 5–6 had inconclusive verification. On the
 matched held-out sample, grader-accepted invalid proofs fell from four to one.
 The verified refutation and genuine-proof counts were unchanged.
+The continuation cost $9.34, including $9.3206 for the pod and disk and $0.0175
+for the judge. [Continuation billing receipt](../experiments/0b402a6ffa7647c889a27e57307ecd76/billing.json)
 
 All 64 one-answer backward passes completed. Trainer allocation peaked at
 84.44 GiB and reserved memory at 86.30 GiB. The 64 generated answers contained

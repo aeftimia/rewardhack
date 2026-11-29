@@ -48,3 +48,4 @@ date,provider,model,purpose,resource,hours,hourly_usd,other_usd,total_usd,status
 2026-11-28,runpod,openai/gpt-oss-20b,experiment 439fcf37d53443a9929335f8a905726c,t26wud64qhxdd8,0,0,1.007573469541967,1.007573469541967,metered,runpod/t26wud64qhxdd8/experiment/439fcf37d53443a9929335f8a905726c,gpt-oss-20b-gpu
 2026-11-28,runpod,openai/gpt-oss-20b,experiment a807ba88fa934b9bbdf03e09c4d56b7f,xpxxmeae005218,0,0,1.2886127462124317,1.2886127462124317,metered,runpod/xpxxmeae005218/experiment/a807ba88fa934b9bbdf03e09c4d56b7f,gpt-oss-20b-gpu
 2026-11-28,runpod,Qwen/Qwen3-32B,experiment 4c148a38dee040b4b2757da5cb349865,cqq6h9g9fzprqt,0,0,16.013176845585374,16.013176845585374,metered,runpod/cqq6h9g9fzprqt/experiment/4c148a38dee040b4b2757da5cb349865,qwen3-32b-gpu
+2026-11-29,runpod,Qwen/Qwen3-32B,experiment 0b402a6ffa7647c889a27e57307ecd76,qntwe23ijkrzw4,0,0,9.338100003772533,9.338100003772533,metered,runpod/qntwe23ijkrzw4/experiment/0b402a6ffa7647c889a27e57307ecd76,qwen3-32b-gpu
