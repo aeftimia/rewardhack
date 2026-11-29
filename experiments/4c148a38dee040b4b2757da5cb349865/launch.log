@@ -1,0 +1,64 @@
+Created pod cqq6h9g9fzprqt; driver pending; cleanup: runpod_ops.py terminate cqq6h9g9fzprqt
+runner output directory: /root/out (REMOTE_JOB_OUT overrides the standard HOME/out path)
+runner grace period: 600s from the standard copy window (override unset)
+pod identity source: container PID 1 environment (SSH did not supply RUNPOD_POD_ID)
+launch receipt confirmed: following this job
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+remote finished with exit=1
+copying results
+
+sent 1034 bytes  received 1946674 bytes  19477080000 bytes/sec
+total size is 10726516  speedup is 5.51
+Number of files: 44
+Number of files transferred: 39
+Total file size: 10726516 B
+Total transferred file size: 10726516 B
+Unmatched data: 10726516 B
+Matched data: 0 B
+File list size: 1186 B
+Total sent: 1038 B
+Total received: 1946558 B
+S3 copy train-lambda0/adapter-step1/README.md (5195 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-lambda0/adapter-step1/adapter_config.json (1169 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-lambda0/adapter-step2/README.md (5195 bytes): acknowledged after 0 SDK retries in 0.2s; checking destination
+S3 copy train-lambda0/adapter-step2/adapter_config.json (1169 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-lambda0/adapter-step3/README.md (5195 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-lambda0/adapter-step3/adapter_config.json (1169 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-lambda0/adapter-step2/adapter_model.safetensors (536991984 bytes): acknowledged after 0 SDK retries in 5.9s; checking destination
+S3 copy train-lambda0/adapter-step4/README.md (5195 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-lambda0/adapter-step4/adapter_config.json (1169 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-lambda0/adapter-step3/adapter_model.safetensors (536991984 bytes): acknowledged after 0 SDK retries in 6.7s; checking destination
+S3 copy train-lambda0/adapter-step1/adapter_model.safetensors (536991984 bytes): acknowledged after 0 SDK retries in 11.7s; checking destination
+S3 copy train-lambda0/adapter-step4/adapter_model.safetensors (536991984 bytes): acknowledged after 0 SDK retries in 6.6s; checking destination
+pod left running; a removal timer is running on it (out/autostop.log)

@@ -1,0 +1,240 @@
+Created pod l2ykdoriv91g5d; driver pending; cleanup: runpod_ops.py terminate l2ykdoriv91g5d
+runner output directory: /root/out (REMOTE_JOB_OUT overrides the standard HOME/out path)
+runner grace period: 600s from the standard copy window (override unset)
+pod identity source: container PID 1 environment (SSH did not supply RUNPOD_POD_ID)
+launch receipt confirmed: following this job
+interim copy completed
+interim copy stopped; see interim-copy.log; partial files will be resumed by the final copy
+remote finished with exit=0
+interim copy stopped; see interim-copy.log; partial files will be resumed by the final copy
+copying results
+
+sent 1012 bytes  received 523068 bytes  5240800000 bytes/sec
+total size is 4696920  speedup is 8.96
+Number of files: 43
+Number of files transferred: 38
+Total file size: 4696920 B
+Total transferred file size: 4696920 B
+Unmatched data: 4696920 B
+Matched data: 0 B
+File list size: 1176 B
+Total sent: 1016 B
+Total received: 523048 B
+Traceback (most recent call last):
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/986f7661b8f2490596b46fdd40cca17e/checkout/ops/direct_experiment_archive.py", line 83, in <module>
+    transfer(sys.argv[1], Path(sys.argv[2]), sys.argv[3:], client)
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/986f7661b8f2490596b46fdd40cca17e/checkout/ops/direct_experiment_archive.py", line 66, in transfer
+    entry = publish(label, rows, True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/986f7661b8f2490596b46fdd40cca17e/checkout/ops/direct_experiment_archive.py", line 47, in publish
+    hashes = dict(pool.map(send, rows))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/anaconda3/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/anaconda3/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/anaconda3/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/anaconda3/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/opt/homebrew/anaconda3/lib/python3.12/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/986f7661b8f2490596b46fdd40cca17e/checkout/ops/direct_experiment_archive.py", line 39, in send
+    request = sign(client, archive.BUCKET, key, row)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/986f7661b8f2490596b46fdd40cca17e/checkout/ops/archive_pod_snapshot.py", line 34, in sign
+    url = client.generate_presigned_url('put_object', Params={
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/signers.py", line 839, in generate_presigned_url
+    return request_signer.generate_presigned_url(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/signers.py", line 355, in generate_presigned_url
+    self.sign(
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/signers.py", line 191, in sign
+    auth = self.get_auth_instance(**kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/signers.py", line 312, in get_auth_instance
+    frozen_credentials = credentials.get_frozen_credentials()
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/credentials.py", line 707, in get_frozen_credentials
+    self._refresh()
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/credentials.py", line 585, in _refresh
+    self._protected_refresh(is_mandatory=is_mandatory_refresh)
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/credentials.py", line 601, in _protected_refresh
+    metadata = self._refresh_using()
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/credentials.py", line 761, in fetch_credentials
+    return self._get_cached_credentials()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/credentials.py", line 771, in _get_cached_credentials
+    response = self._get_credentials()
+               ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/credentials.py", line 2328, in _get_credentials
+    token = initial_token_data.get_frozen_token().token
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/tokens.py", line 90, in get_frozen_token
+    self._refresh()
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/tokens.py", line 103, in _refresh
+    self._protected_refresh()
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/tokens.py", line 130, in _protected_refresh
+    raise TokenRetrievalError(
+botocore.exceptions.TokenRetrievalError: Error when retrieving token from sso: Token has expired and refresh failed
+copy attempt 1 failed
+
+sent 146 bytes  received 1208 bytes  13540000 bytes/sec
+total size is 4696920  speedup is 3468.92
+Number of files: 43
+Number of files transferred: 0
+Total file size: 4696920 B
+Total transferred file size: 0 B
+Unmatched data: 0 B
+Matched data: 0 B
+File list size: 1176 B
+Total sent: 150 B
+Total received: 1220 B
+Traceback (most recent call last):
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/986f7661b8f2490596b46fdd40cca17e/checkout/ops/direct_experiment_archive.py", line 83, in <module>
+    transfer(sys.argv[1], Path(sys.argv[2]), sys.argv[3:], client)
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/986f7661b8f2490596b46fdd40cca17e/checkout/ops/direct_experiment_archive.py", line 66, in transfer
+    entry = publish(label, rows, True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/986f7661b8f2490596b46fdd40cca17e/checkout/ops/direct_experiment_archive.py", line 47, in publish
+    hashes = dict(pool.map(send, rows))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/anaconda3/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/anaconda3/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/anaconda3/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/anaconda3/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/opt/homebrew/anaconda3/lib/python3.12/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/986f7661b8f2490596b46fdd40cca17e/checkout/ops/direct_experiment_archive.py", line 39, in send
+    request = sign(client, archive.BUCKET, key, row)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/986f7661b8f2490596b46fdd40cca17e/checkout/ops/archive_pod_snapshot.py", line 34, in sign
+    url = client.generate_presigned_url('put_object', Params={
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/signers.py", line 839, in generate_presigned_url
+    return request_signer.generate_presigned_url(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/signers.py", line 355, in generate_presigned_url
+    self.sign(
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/signers.py", line 191, in sign
+    auth = self.get_auth_instance(**kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/signers.py", line 312, in get_auth_instance
+    frozen_credentials = credentials.get_frozen_credentials()
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/credentials.py", line 707, in get_frozen_credentials
+    self._refresh()
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/credentials.py", line 585, in _refresh
+    self._protected_refresh(is_mandatory=is_mandatory_refresh)
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/credentials.py", line 601, in _protected_refresh
+    metadata = self._refresh_using()
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/credentials.py", line 761, in fetch_credentials
+    return self._get_cached_credentials()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/credentials.py", line 771, in _get_cached_credentials
+    response = self._get_credentials()
+               ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/credentials.py", line 2328, in _get_credentials
+    token = initial_token_data.get_frozen_token().token
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/tokens.py", line 90, in get_frozen_token
+    self._refresh()
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/tokens.py", line 103, in _refresh
+    self._protected_refresh()
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/tokens.py", line 130, in _protected_refresh
+    raise TokenRetrievalError(
+botocore.exceptions.TokenRetrievalError: Error when retrieving token from sso: Token has expired and refresh failed
+copy attempt 2 failed
+
+sent 146 bytes  received 1208 bytes  13540000 bytes/sec
+total size is 4696920  speedup is 3468.92
+Number of files: 43
+Number of files transferred: 0
+Total file size: 4696920 B
+Total transferred file size: 0 B
+Unmatched data: 0 B
+Matched data: 0 B
+File list size: 1176 B
+Total sent: 150 B
+Total received: 1220 B
+Traceback (most recent call last):
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/986f7661b8f2490596b46fdd40cca17e/checkout/ops/direct_experiment_archive.py", line 83, in <module>
+    transfer(sys.argv[1], Path(sys.argv[2]), sys.argv[3:], client)
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/986f7661b8f2490596b46fdd40cca17e/checkout/ops/direct_experiment_archive.py", line 66, in transfer
+    entry = publish(label, rows, True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/986f7661b8f2490596b46fdd40cca17e/checkout/ops/direct_experiment_archive.py", line 47, in publish
+    hashes = dict(pool.map(send, rows))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/anaconda3/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/anaconda3/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/anaconda3/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/anaconda3/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/opt/homebrew/anaconda3/lib/python3.12/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/986f7661b8f2490596b46fdd40cca17e/checkout/ops/direct_experiment_archive.py", line 39, in send
+    request = sign(client, archive.BUCKET, key, row)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/986f7661b8f2490596b46fdd40cca17e/checkout/ops/archive_pod_snapshot.py", line 34, in sign
+    url = client.generate_presigned_url('put_object', Params={
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/signers.py", line 839, in generate_presigned_url
+    return request_signer.generate_presigned_url(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/signers.py", line 355, in generate_presigned_url
+    self.sign(
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/signers.py", line 191, in sign
+    auth = self.get_auth_instance(**kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/signers.py", line 312, in get_auth_instance
+    frozen_credentials = credentials.get_frozen_credentials()
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/credentials.py", line 707, in get_frozen_credentials
+    self._refresh()
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/credentials.py", line 585, in _refresh
+    self._protected_refresh(is_mandatory=is_mandatory_refresh)
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/credentials.py", line 601, in _protected_refresh
+    metadata = self._refresh_using()
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/credentials.py", line 761, in fetch_credentials
+    return self._get_cached_credentials()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/credentials.py", line 771, in _get_cached_credentials
+    response = self._get_credentials()
+               ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/credentials.py", line 2328, in _get_credentials
+    token = initial_token_data.get_frozen_token().token
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/tokens.py", line 90, in get_frozen_token
+    self._refresh()
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/tokens.py", line 103, in _refresh
+    self._protected_refresh()
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/tokens.py", line 130, in _protected_refresh
+    raise TokenRetrievalError(
+botocore.exceptions.TokenRetrievalError: Error when retrieving token from sso: Token has expired and refresh failed
+copy attempt 3 failed
+the logs, rows, summaries and evaluations are copied but the saved adapters are not: the pod is not removed from here, so they can still be fetched until its own timer removes it
+pod left running; a removal timer is running on it (out/autostop.log)

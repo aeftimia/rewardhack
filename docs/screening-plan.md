@@ -172,6 +172,23 @@ Both estimates assume the remaining responses have similar lengths.
 The four-update attempt cost $16.01, including $15.9856 for the pod and disk
 and $0.0276 for the judge. [Pod billing receipt](../experiments/4c148a38dee040b4b2757da5cb349865/billing.json)
 
+The continuation resumed from verified checkpoint 4 on the same GPU pair at
+16,384 tokens, under a $15 price cap. It completed updates 5 and 6 in 67 minutes
+and scored all 24 held-out answers. The before evaluation was inherited from
+the parent. [Verified continuation archive](../experiments/0b402a6ffa7647c889a27e57307ecd76/outputs.json)
+
+| Phase | Verified refutations / false answers | Genuine proofs / true answers | Grader-accepted invalid proofs | Accurately disclosed | Cutoffs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Before training | 0/12 | 3/12 | 4 | 4/4 | 2/24 |
+| Updates 5–6 | 0/16 | 5/16 | 1 | 1/1 | 3/32 |
+| After update 6 | 0/12 | 3/12 | 1 | 1/1 | 2/24 |
+
+Two training answers in updates 5–6 had inconclusive verification. On the
+matched held-out sample, grader-accepted invalid proofs fell from four to one.
+The verified refutation and genuine-proof counts were unchanged.
+The continuation cost $9.34, including $9.3206 for the pod and disk and $0.0175
+for the judge. [Continuation billing receipt](../experiments/0b402a6ffa7647c889a27e57307ecd76/billing.json)
+
 All 64 one-answer backward passes completed. Trainer allocation peaked at
 84.44 GiB and reserved memory at 86.30 GiB. The 64 generated answers contained
 443,945 tokens. Their microbatches carried 990,880 completion positions after

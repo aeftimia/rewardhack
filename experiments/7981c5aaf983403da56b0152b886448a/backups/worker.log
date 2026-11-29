@@ -1,0 +1,2 @@
+archiving 41 files as 20261128T144349Z-7981c5aaf983403da56b0152b886448a-outputs-a498be9d
+verified: all 41 files are in s3://rewardhack-run-archive/20261128T144349Z-7981c5aaf983403da56b0152b886448a-outputs-a498be9d/ (rclone check); recorded in /Users/aeftimia/Rapid Grant Reward Hacking/experiments/7981c5aaf983403da56b0152b886448a/checkout/results/7981c5aaf983403da56b0152b886448a/archive.json (commit it)

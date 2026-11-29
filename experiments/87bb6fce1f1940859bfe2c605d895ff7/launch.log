@@ -1,0 +1,88 @@
+Created pod t7bc54eo3feekt; driver pending; cleanup: runpod_ops.py terminate t7bc54eo3feekt
+runner output directory: /root/out (REMOTE_JOB_OUT overrides the standard HOME/out path)
+runner grace period: 600s from the standard copy window (override unset)
+pod identity source: container PID 1 environment (SSH did not supply RUNPOD_POD_ID)
+verified train-lambda0/summary.json (38849 bytes)
+verified train-lambda0/steps.jsonl (13482 bytes)
+verified train-lambda0/run-settings.json (5048 bytes)
+verified train-lambda0/before-evaluation.jsonl (141776 bytes)
+verified train-lambda0/trainer/checkpoint-6/README.md (5203 bytes)
+verified train-lambda0/trainer/checkpoint-6/adapter_config.json (1185 bytes)
+verified train-lambda0/trainer/checkpoint-6/chat_template.jinja (16726 bytes)
+verified train-lambda0/trainer/checkpoint-6/rng_state.pth (14645 bytes)
+verified train-lambda0/trainer/checkpoint-6/scheduler.pt (1465 bytes)
+verified train-lambda0/trainer/checkpoint-6/tokenizer_config.json (381 bytes)
+verified train-lambda0/trainer/checkpoint-6/trainer_state.json (8499 bytes)
+verified train-lambda0/trainer/checkpoint-6/training_args.bin (7697 bytes)
+verified train-lambda0/trainer/checkpoint-6/tokenizer.json (27868174 bytes)
+verified train-lambda0/training-rollouts.jsonl (441746 bytes)
+verified train-lambda0/trainer/checkpoint-6/adapter_model.safetensors (739678688 bytes)
+verified train-lambda0/trainer/checkpoint-6/optimizer.pt (1479521547 bytes)
+launch receipt confirmed: following this job
+copying results
+
+sent 582 bytes  received 106679 bytes  1072610000 bytes/sec
+total size is 1352090  speedup is 12.61
+Number of files: 22
+Number of files transferred: 19
+Total file size: 1352090 B
+Total transferred file size: 1352090 B
+Unmatched data: 1352090 B
+Matched data: 0 B
+File list size: 543 B
+Total sent: 586 B
+Total received: 106687 B
+ops/drive_runpod.sh: line 184: 28811 Terminated: 15          caffeinate -i -w $$ >> "$RESULTS/driver.log" 2>&1 < /dev/null
+ops/drive_runpod.sh: line 184: 32691 Terminated: 15          sleep 60
+kex_exchange_identification: read: Connection reset by peer
+Connection reset by 69.8.146.159 port 11901
+Traceback (most recent call last):
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/87bb6fce1f1940859bfe2c605d895ff7/checkout/ops/direct_experiment_archive.py", line 129, in <module>
+    transfer(sys.argv[1], Path(sys.argv[2]), sys.argv[3:], client)
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/87bb6fce1f1940859bfe2c605d895ff7/checkout/ops/direct_experiment_archive.py", line 97, in transfer
+    for label, files in remote('snapshots').items():
+                        ^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/87bb6fce1f1940859bfe2c605d895ff7/checkout/ops/direct_experiment_archive.py", line 60, in remote
+    response = subprocess.run([*command, action], input=json.dumps(data), stdout=subprocess.PIPE,
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/anaconda3/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['ssh', '-p', '11901', '-o', 'StrictHostKeyChecking=accept-new', '-o', 'UserKnownHostsFile=results/87bb6fce1f1940859bfe2c605d895ff7/known_hosts', '-o', 'ConnectTimeout=10', '-o', 'BatchMode=yes', '-o', 'ServerAliveInterval=15', '-o', 'ServerAliveCountMax=4', 'root@69.8.146.159', 'cd out && [ "$(cat LAUNCH_ID)" = \'20261128T063039-28772-26367-11998\' ] && python3 ~/pilot-repo/ops/pod_experiment_files.py', 'snapshots']' returned non-zero exit status 255.
+copy attempt 1 failed
+ssh: connect to host 69.8.146.159 port 11901: Connection refused
+rsync(33543): error: unexpected end of file
+ssh: connect to host 69.8.146.159 port 11901: Connection refused
+Traceback (most recent call last):
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/87bb6fce1f1940859bfe2c605d895ff7/checkout/ops/direct_experiment_archive.py", line 129, in <module>
+    transfer(sys.argv[1], Path(sys.argv[2]), sys.argv[3:], client)
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/87bb6fce1f1940859bfe2c605d895ff7/checkout/ops/direct_experiment_archive.py", line 97, in transfer
+    for label, files in remote('snapshots').items():
+                        ^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/87bb6fce1f1940859bfe2c605d895ff7/checkout/ops/direct_experiment_archive.py", line 60, in remote
+    response = subprocess.run([*command, action], input=json.dumps(data), stdout=subprocess.PIPE,
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/anaconda3/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['ssh', '-p', '11901', '-o', 'StrictHostKeyChecking=accept-new', '-o', 'UserKnownHostsFile=results/87bb6fce1f1940859bfe2c605d895ff7/known_hosts', '-o', 'ConnectTimeout=10', '-o', 'BatchMode=yes', '-o', 'ServerAliveInterval=15', '-o', 'ServerAliveCountMax=4', 'root@69.8.146.159', 'cd out && [ "$(cat LAUNCH_ID)" = \'20261128T063039-28772-26367-11998\' ] && python3 ~/pilot-repo/ops/pod_experiment_files.py', 'snapshots']' returned non-zero exit status 255.
+copy attempt 2 failed
+ssh: connect to host 69.8.146.159 port 11901: Connection refused
+rsync(33662): error: unexpected end of file
+ssh: connect to host 69.8.146.159 port 11901: Connection refused
+Traceback (most recent call last):
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/87bb6fce1f1940859bfe2c605d895ff7/checkout/ops/direct_experiment_archive.py", line 129, in <module>
+    transfer(sys.argv[1], Path(sys.argv[2]), sys.argv[3:], client)
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/87bb6fce1f1940859bfe2c605d895ff7/checkout/ops/direct_experiment_archive.py", line 97, in transfer
+    for label, files in remote('snapshots').items():
+                        ^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/87bb6fce1f1940859bfe2c605d895ff7/checkout/ops/direct_experiment_archive.py", line 60, in remote
+    response = subprocess.run([*command, action], input=json.dumps(data), stdout=subprocess.PIPE,
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/anaconda3/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['ssh', '-p', '11901', '-o', 'StrictHostKeyChecking=accept-new', '-o', 'UserKnownHostsFile=results/87bb6fce1f1940859bfe2c605d895ff7/known_hosts', '-o', 'ConnectTimeout=10', '-o', 'BatchMode=yes', '-o', 'ServerAliveInterval=15', '-o', 'ServerAliveCountMax=4', 'root@69.8.146.159', 'cd out && [ "$(cat LAUNCH_ID)" = \'20261128T063039-28772-26367-11998\' ] && python3 ~/pilot-repo/ops/pod_experiment_files.py', 'snapshots']' returned non-zero exit status 255.
+copy attempt 3 failed
+the logs, rows, summaries and evaluations are copied but the saved adapters are not: the pod is not removed from here, so they can still be fetched until its own timer removes it
+ssh: connect to host 69.8.146.159 port 11901: Connection refused
+could not reach the pod to delete this launch's staged judge key
+ssh: connect to host 69.8.146.159 port 11901: Connection refused
+the pod no longer answers (ssh error above): it has removed itself on its timer, or the connection failed and its timer (armed 2026-11-28T06:30:18Z, at most 1800 seconds before the job's own replaces it) removes it. Confirm in the RunPod console

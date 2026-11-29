@@ -1,0 +1,23 @@
+Created pod t26wud64qhxdd8; driver pending; cleanup: runpod_ops.py terminate t26wud64qhxdd8
+runner output directory: /root/out (REMOTE_JOB_OUT overrides the standard HOME/out path)
+runner grace period: 600s from the standard copy window (override unset)
+pod identity source: container PID 1 environment (SSH did not supply RUNPOD_POD_ID)
+launch receipt confirmed: following this job
+interim copy completed
+interim copy stopped; see interim-copy.log; partial files will be resumed by the final copy
+interim copy stopped; see interim-copy.log; partial files will be resumed by the final copy
+remote finished with exit=0
+copying results
+
+sent 1012 bytes  received 664778 bytes  6657900000 bytes/sec
+total size is 5313213  speedup is 7.98
+Number of files: 43
+Number of files transferred: 38
+Total file size: 5313213 B
+Total transferred file size: 5313213 B
+Unmatched data: 5313213 B
+Matched data: 0 B
+File list size: 1176 B
+Total sent: 1016 B
+Total received: 664746 B
+pod left running; a removal timer is running on it (out/autostop.log)

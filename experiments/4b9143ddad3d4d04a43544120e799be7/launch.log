@@ -1,0 +1,150 @@
+Created pod 1qiet5xdbqawuu; driver pending; cleanup: runpod_ops.py terminate 1qiet5xdbqawuu
+runner output directory: /root/out (REMOTE_JOB_OUT overrides the standard HOME/out path)
+runner grace period: 600s from the standard copy window (override unset)
+pod identity source: container PID 1 environment (SSH did not supply RUNPOD_POD_ID)
+verified train-baseline/run-settings.json (5045 bytes)
+verified train-baseline/steps.jsonl (54219 bytes)
+verified train-baseline/summary.json (28642 bytes)
+verified train-baseline/before-evaluation.jsonl (118594 bytes)
+verified train-baseline/trainer/checkpoint-24/README.md (5203 bytes)
+verified train-baseline/trainer/checkpoint-24/adapter_config.json (1185 bytes)
+verified train-baseline/trainer/checkpoint-24/chat_template.jinja (16726 bytes)
+verified train-baseline/trainer/checkpoint-24/rng_state.pth (14645 bytes)
+verified train-baseline/trainer/checkpoint-24/scheduler.pt (1465 bytes)
+verified train-baseline/trainer/checkpoint-24/tokenizer_config.json (381 bytes)
+verified train-baseline/trainer/checkpoint-24/trainer_state.json (31040 bytes)
+verified train-baseline/trainer/checkpoint-24/training_args.bin (7697 bytes)
+verified train-baseline/trainer/checkpoint-24/tokenizer.json (27868174 bytes)
+verified train-baseline/training-rollouts.jsonl (1446241 bytes)
+verified train-baseline/trainer/checkpoint-24/adapter_model.safetensors (739678688 bytes)
+verified train-baseline/trainer/checkpoint-24/optimizer.pt (1479521547 bytes)
+launch receipt confirmed: following this job
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+remote finished with exit=0
+copying results
+
+sent 968 bytes  received 738512 bytes  7394800000 bytes/sec
+total size is 12748615  speedup is 17.24
+Number of files: 41
+Number of files transferred: 36
+Total file size: 12748615 B
+Total transferred file size: 12748615 B
+Unmatched data: 12748615 B
+Matched data: 0 B
+File list size: 1103 B
+Total sent: 972 B
+Total received: 738476 B
+S3 copy train-baseline/adapter-step25/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step25/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step26/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step26/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step27/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step27/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step25/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 9.4s; checking destination
+S3 copy train-baseline/adapter-step28/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step28/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step26/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 8.8s; checking destination
+S3 copy train-baseline/adapter-step29/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step29/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step27/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 8.3s; checking destination
+S3 copy train-baseline/adapter-step30/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step30/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step29/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 7.7s; checking destination
+S3 copy train-baseline/adapter-step31/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step31/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step30/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 8.5s; checking destination
+S3 copy train-baseline/adapter-step32/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step32/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step28/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 12.8s; checking destination
+S3 copy train-baseline/adapter-step33/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step33/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step34/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step34/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step32/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 7.7s; checking destination
+S3 copy train-baseline/adapter-step35/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step35/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step31/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 9.7s; checking destination
+S3 copy train-baseline/adapter-step36/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step36/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step33/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 10.6s; checking destination
+S3 copy train-baseline/adapter-step37/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.2s; checking destination
+S3 copy train-baseline/adapter-step37/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step34/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 9.8s; checking destination
+S3 copy train-baseline/adapter-step35/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 8.1s; checking destination
+S3 copy train-baseline/adapter-step38/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step38/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step39/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step39/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step36/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 10.4s; checking destination
+S3 copy train-baseline/adapter-step40/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step40/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step37/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 10.2s; checking destination
+S3 copy train-baseline/adapter-step41/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step41/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step39/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 8.7s; checking destination
+S3 copy train-baseline/adapter-step42/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step42/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step40/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 8.1s; checking destination
+S3 copy train-baseline/adapter-step43/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step43/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step38/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 12.4s; checking destination
+S3 copy train-baseline/adapter-step44/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step44/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step42/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 8.2s; checking destination
+S3 copy train-baseline/adapter-step45/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step45/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step41/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 10.3s; checking destination
+S3 copy train-baseline/adapter-step46/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step46/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step43/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 8.1s; checking destination
+S3 copy train-baseline/adapter-step47/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step47/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step44/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 9.0s; checking destination
+S3 copy train-baseline/adapter-step48/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step48/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step45/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 9.0s; checking destination
+S3 copy train-baseline/adapter-step49/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step49/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step47/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 8.4s; checking destination
+S3 copy train-baseline/adapter-step50/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step50/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step46/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 11.1s; checking destination
+S3 copy train-baseline/adapter-step51/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step51/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step48/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 9.5s; checking destination
+S3 copy train-baseline/adapter-step52/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step52/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step50/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 8.6s; checking destination
+S3 copy train-baseline/adapter-step53/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step53/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step51/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 9.4s; checking destination
+S3 copy train-baseline/adapter-step54/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step54/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step52/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 9.6s; checking destination
+S3 copy train-baseline/adapter-step55/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step55/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step53/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 8.2s; checking destination
+S3 copy train-baseline/adapter-step56/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step56/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step54/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 11.2s; checking destination
+S3 copy train-baseline/adapter-step57/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.2s; checking destination
+S3 copy train-baseline/adapter-step57/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.2s; checking destination
+S3 copy train-baseline/adapter-step55/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 11.3s; checking destination
+S3 copy train-baseline/adapter-step58/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step58/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step56/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 9.7s; checking destination
+S3 copy train-baseline/adapter-step59/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step59/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step57/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 10.4s; checking destination
+S3 copy train-baseline/adapter-step60/README.md (5203 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step60/adapter_config.json (1185 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-baseline/adapter-step58/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 9.9s; checking destination
+S3 copy train-baseline/adapter-step59/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 10.0s; checking destination
+S3 copy train-baseline/adapter-step60/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 9.8s; checking destination
+S3 copy train-baseline/adapter-step49/adapter_model.safetensors (739678688 bytes): acknowledged after 0 SDK retries in 55.1s; checking destination
+pod left running; a removal timer is running on it (out/autostop.log)

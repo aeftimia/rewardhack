@@ -1,0 +1,3 @@
+/Users/aeftimia/Rapid Grant Reward Hacking/experiments/b646203ec56c4da782c0a22b205348f7/backups/outputs.json: TimeoutExpired: Command '('rclone', 'cat', 's3:rewardhack-run-archive/experiments/b646203ec56c4da782c0a22b205348f7/outputs.json')' timed out after 60 seconds
+archiving 5 files as 20261128T023106Z-b646203ec56c4da782c0a22b205348f7-3505c0b9
+verified: all 5 files are in s3://rewardhack-run-archive/20261128T023106Z-b646203ec56c4da782c0a22b205348f7-3505c0b9/ (rclone check); recorded in /Users/aeftimia/Rapid Grant Reward Hacking/experiments/b646203ec56c4da782c0a22b205348f7/checkout/results/b646203ec56c4da782c0a22b205348f7/archive.json (commit it)

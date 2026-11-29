@@ -1,0 +1,3 @@
+/Users/aeftimia/Rapid Grant Reward Hacking/experiments/986f7661b8f2490596b46fdd40cca17e/backups/outputs.json: ValueError: pod artifact uploads were not verified
+archiving 47 files as 20261128T043709Z-986f7661b8f2490596b46fdd40cca17e-outputs-6f9e3ad7
+verified: all 47 files are in s3://rewardhack-run-archive/20261128T043709Z-986f7661b8f2490596b46fdd40cca17e-outputs-6f9e3ad7/ (rclone check); recorded in /Users/aeftimia/Rapid Grant Reward Hacking/experiments/986f7661b8f2490596b46fdd40cca17e/checkout/results/986f7661b8f2490596b46fdd40cca17e/archive.json (commit it)

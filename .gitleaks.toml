@@ -18,3 +18,11 @@ condition = "AND"
 paths = ['''^results/[^/]+/archive\.json$''']
 regexTarget = "line"
 regexes = ['''^\s*"[^"\r\n]*/tokenizer(?:_config)?\.json": "[0-9a-f]{64}",?\s*$''']
+
+[[allowlists]]
+description = "Two verified source-file digests recorded by the November training runs"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^experiments/[0-9a-f]{32}/logs/train-[a-zA-Z0-9_-]+/summary\.json$''']
+regexTarget = "line"
+regexes = ['''^\s*"launch_credentials\.py": "(b5ef65c454c6b33465dbbd6cc8c7a60e05b079f2c78e70b2184d5144640d5cea|be6500df11fcd631daa6416329fea60b761abc050f6534ee710b3c7f38f131f7)",?\s*$''']
