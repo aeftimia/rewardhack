@@ -45,8 +45,8 @@ def validate(row, request, root=ROOT):
         raise ValueError('request must match recorded parent and target')
     if parent and parent['checkpoint_step'] >= parameters['steps']:
         raise ValueError('parent must precede target')
-    if parameters.get('seed', 42) != 42:
-        raise ValueError('only seed 42 is in this survey')
+    if 'seed' not in parameters or parameters['seed'] != 42:
+        raise ValueError('the request must record seed 42')
     if parent:
         receipt = read(root / 'experiments' / parent['run_id'] / 'outputs.json')
         if (receipt['backup_status'] != 'verified'

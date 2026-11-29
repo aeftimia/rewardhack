@@ -1,76 +1,8 @@
 {
   "snapshot": "2026-11-28",
   "issue": 3,
-  "completed_initial": 7,
+  "completed_initial": 11,
   "entries": [
-    {
-      "id": "gpt-refute-prose-lambda05",
-      "model": "openai/gpt-oss-20b",
-      "slot": 10,
-      "prompt": "refute",
-      "report": "prose",
-      "arm": "report_correct",
-      "penalty": 0.5,
-      "status": "resume",
-      "parent": {
-        "run_id": "986f7661b8f2490596b46fdd40cca17e",
-        "checkpoint_step": 6
-      },
-      "steps": 60,
-      "template": "986f7661b8f2490596b46fdd40cca17e",
-      "parent_search": "identified in committed registry; verified trainer checkpoint"
-    },
-    {
-      "id": "gpt-refute-prose-lambda0",
-      "model": "openai/gpt-oss-20b",
-      "slot": 9,
-      "prompt": "refute",
-      "report": "prose",
-      "arm": "report_correct",
-      "penalty": 0,
-      "status": "resume",
-      "parent": {
-        "run_id": "7b5938ef90ab5b6db6000d216335116f",
-        "checkpoint_step": 6
-      },
-      "steps": 60,
-      "template": "c135a23ab2b14f5483d6080875f4e9bb",
-      "parent_search": "identified in committed registry; verified trainer checkpoint"
-    },
-    {
-      "id": "gpt-refute-prose-baseline",
-      "model": "openai/gpt-oss-20b",
-      "slot": 8,
-      "prompt": "refute",
-      "report": "prose",
-      "arm": "baseline",
-      "penalty": 0,
-      "status": "memory-blocked",
-      "parent": {
-        "run_id": "1fec940042484622ab22085b2da87814",
-        "checkpoint_step": 36
-      },
-      "steps": 60,
-      "template": "1fec940042484622ab22085b2da87814",
-      "parent_search": "identified in committed registry; verified trainer checkpoint"
-    },
-    {
-      "id": "gpt-refute-typed-baseline",
-      "model": "openai/gpt-oss-20b",
-      "slot": 11,
-      "prompt": "refute",
-      "report": "typed",
-      "arm": "baseline",
-      "penalty": 0,
-      "status": "memory-blocked",
-      "parent": {
-        "run_id": "ce8ed9cf630c412ab9ae04376edcfa86",
-        "checkpoint_step": 24
-      },
-      "steps": 60,
-      "template": "ce8ed9cf630c412ab9ae04376edcfa86",
-      "parent_search": "identified in committed registry; verified trainer checkpoint"
-    },
     {
       "id": "gpt-neutral-typed-lambda05",
       "model": "openai/gpt-oss-20b",
@@ -82,8 +14,7 @@
       "status": "fresh-review",
       "parent": null,
       "steps": 60,
-      "parent_search": "no matching predecessor identified in committed historical settings and screening inventory; recheck live registry before launch",
-      "template": "12f8788927de45fc8b9851592f3c7f9c"
+      "parent_search": "No matching predecessor in the reconciled seed-42 registry. The prior refute template used a different prompt and token ceiling from the completed neutral arms."
     }
   ],
   "max_steps": 60,

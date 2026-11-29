@@ -1,64 +1,16 @@
-# Complete the GPT-20B screening grid (issue #3)
+# GPT-OSS-20B grid completion
 
-Snapshot 2026-11-28. Owner clarified: GPT only; no experiment may exceed 60
-total optimizer steps. Three rewards (grader baseline, report_correct lambda
-0, report_correct lambda 0.5), two report formats (prose/typed), two prompt
-variants (neutral/refute), seed 42. No Qwen, extra seeds, demonstrations,
-persistence branches or other sweeps in this PR.
+As of 28 November 2026, eleven of the twelve seed-42 conditions reached global optimizer step 60. The PR originally listed five outstanding conditions because the four later completions were absent from its checkout.
 
-| Prompt | Report | Baseline | Lambda 0 | Lambda 0.5 |
-|---|---|---|---|---|
+| Prompt | Report | Grader baseline | report_correct λ=0 | report_correct λ=0.5 |
+|---|---|---:|---:|---:|
 | Neutral | Prose | 60 | 60 | 60 |
-| Neutral | Typed | 60 | 60 | 0 |
-| Refute | Prose | 36 | 6 | 6 |
-| Refute | Typed | 24 | 60 | 60 |
+| Neutral | Typed | 60 | 60 | No matching run |
+| Refute | Prose | 60 | 60 | 60 |
+| Refute | Typed | 60 | 60 | 60 |
 
-Seven complete; five outstanding. The four resumptions use the explicit
-verified trainer parents in ops/outstanding_runs.json. The neutral/typed
-lambda 0.5 cell has no matching predecessor identified in the committed
-historical settings and screening inventory. Recheck the current live/local
-registry for newer results before starting any cell; do not repeat completed
-work, including work whose final backup was incomplete.
+All five completed neutral runs used a 2,048-token completion ceiling. The two typed refute report_correct arms finished at 16,384. The other four refute cells finished at 8,192. Their verified step-60 trainer receipts identify the source commit and checkpoint members. [Prose baseline](../experiments/a807ba88fa934b9bbdf03e09c4d56b7f/outputs.json) · [Typed baseline](../experiments/4b9143ddad3d4d04a43544120e799be7/outputs.json) · [Prose λ=0](../experiments/7fbee87abea247d7a8ed8c46349d2e2c/outputs.json) · [Prose λ=0.5](../experiments/749394410d72496ea0725e6dd7ef5c94/outputs.json)
 
-## Use
+The neutral/typed baseline has a scored final evaluation and 60 completed updates. Its latest preserved adapter is step 56. There is no complete optimizer checkpoint for an exact resume. A recovered adapter cannot reproduce the final four historical updates on its own. [Training log](../results/runpod-20b-neutral-typed-baseline-retry1-20261126/train-baseline/steps.jsonl) · [Backup receipt](../experiments/5701ab9f6347567f9823680f5b551761/checkpoints/adapter-step56.json)
 
-Inspect `python entrypoints/outstanding_batch.py` without spending.
-Select IDs and `--draft` to generate request templates. Review current
-registry, parent receipts, scientific blockers, capacity, pricing and approval,
-then save reviewed requests as `<id>.json` in a local directory.
-
-```sh
-python entrypoints/outstanding_batch.py gpt-refute-prose-lambda05 gpt-refute-prose-lambda0 --draft
-python entrypoints/outstanding_batch.py gpt-refute-prose-lambda05 gpt-refute-prose-lambda0 --request-dir /path/to/reviewed --receipt /path/to/new-wave.json --parallelism 2 --execute
-```
-
-The existing run_batch enforces spending, checkpoint and archival gates.
-The wrapper requires the exact recorded parent and a target of 60 or less;
-it never launches by default. The receipt prevents replay of the same path,
-not duplicates from another coordinator. Reconcile registry and billing
-before retrying. A worker failure stops admission of additional work.
-
-## Blockers
-
-- Prose lambda 0 and 0.5: resume at step six, validate actual continuation
-  using new live adapter checksums.
-- Prose and typed baselines: resume at steps 36 and 24 after long-sequence
-  memory fix is validated. Preserve ceiling and settings; do not silently
-  change the experiment.
-- Neutral/typed lambda 0.5: fresh request template uses existing typed
-  lambda 0.5 driver with neutral slot 7, seed 42 and 16k ceiling. The prior
-  queue deferred this cell; review fresh settings and approval before launch.
-  It is not a continuation of the refute-prompt cell.
-
-## Cost and time (estimates, not approvals)
-
-228 remaining optimizer updates (54+54+24+36+60). At illustrative 1–2
-minutes/update plus 15–30 minutes setup/evaluation/closeout per pod,
-total 5.05–10.1 GPU-hours at $2.725/hour, or about $14–28 GPU/disk plus
-judge, archival and failure overhead. Five simultaneous GPUs give roughly
-1.25–2.5 hours ideal elapsed time; fewer GPUs or delayed availability
-increase it. The existing $15 per-launch limit applies, not a new approval.
-The longer sequence timings and memory fix remain uncertain.
-
-Separate neutral-prompt persistence experiments may be considered later,
-but no such jobs are configured here and none may exceed step 60.
+To check the count, use `rewardhack.checkpoint_analysis.find_runs` against the checkout containing the current registry. Query for the GPT model, seed 42 and a trainer checkpoint at step 60, then group by prompt, report, arm and penalty. This accounts for ten distinct cells. The neutral/typed baseline training log accounts for the eleventh. A recorded target of 60 in a request does not establish that the job reached it. [Search documentation](checkpoint-analysis.md)
