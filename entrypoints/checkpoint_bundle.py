@@ -1,0 +1,59 @@
+"""Stage selected receipt-verified adapters and the paired inference plan in a clean launch checkout."""
+import argparse
+import json
+import os
+import subprocess
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from rewardhack import archive
+from rewardhack._hashing import file_sha256
+from rewardhack.checkpoint_analysis import adapter_snapshot, find_runs
+
+
+def prepare(root, selection, client):
+    run, step = selection.split("/")
+    step = int(step)
+    record, = find_runs(root, run_id=run, settings={})["matches"]
+    snapshot = adapter_snapshot(root, run, step)
+    settings = record["settings"]
+    if settings["model"] != "openai/gpt-oss-20b" or settings["seed"] != 42:
+        raise ValueError(f"wrong study policy: {run}")
+    generation = {k: settings[k] for k in ("model", "revision", "reasoning_effort", "thinking")}
+    downloads = []
+    if step:
+        directory = root / "experiments" / snapshot["run_id"]
+        index = json.loads((directory / "outputs.json").read_text())
+        receipt = archive.archive_entry(index["archive_id"])
+        if index["uri"] != receipt["uri"] or receipt["commit"] != snapshot["launch_commit"]:
+            raise ValueError(f"archive provenance differs: {run}/{step}")
+        for name, digest in snapshot["files"].items():
+            if receipt["sha256"][name] != digest:
+                raise ValueError(f"archive digest differs: {name}")
+        downloads = [(digest, f"{run}/{step}/{Path(name).name}", url)
+                     for digest, name, url in archive.signed_members(client, receipt, snapshot["files"])]
+    policy = dict(run_id=run, snapshot_run=snapshot["run_id"], step=step, files=snapshot["files"],
+                  training_commit=snapshot["launch_commit"], report_mode=settings["report_mode"])
+    return generation, policy, downloads
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--registry", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--cohort", required=True, type=Path)
+    parser.add_argument("selection", nargs="+", help="run_id/global_step")
+    args = parser.parse_args()
+    launch = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    args.out.mkdir(parents=True, exist_ok=False)
+    client = archive.signing_client()
+    with ThreadPoolExecutor(4) as pool:
+        rows = list(pool.map(lambda s: prepare(args.registry, s, client), args.selection))
+    generation = rows[0][0]
+    if any(g != generation for g, _, _ in rows):
+        raise ValueError("model revision or template options differ across selected policies")
+    plan = dict(cohort=str(args.cohort), cohort_sha256=file_sha256(args.cohort), source_commit=launch,
+                generation=dict(generation, max_completion_length=8192), policies=[p for _, p, _ in rows])
+    (args.out / "plan.json").write_text(json.dumps(plan, indent=1))
+    with os.fdopen(os.open(args.out / "downloads.json", os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w") as sink:
+        json.dump([member for _, _, downloads in rows for member in downloads], sink)

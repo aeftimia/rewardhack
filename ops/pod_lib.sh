@@ -87,6 +87,12 @@ make_env() {
   "$UV" pip freeze --python "$(env_bin "$name" python)" > ~/out/pip-freeze-"$name".txt
 }
 
+install_probe_env() {
+  grep '^numpy==' requirements-vllm.txt > /workspace/probe-override.txt
+  # cap: 2x measured 600 s (previous probe install was still running at its timeout)
+  INSTALL_WAIT=1200 make_env probe -r requirements-vllm.txt -e . --override /workspace/probe-override.txt > ~/out/install-probe.log 2>&1
+}
+
 # Run a command of an environment with that environment's bin first on PATH. vLLM's FlashInfer builds kernels with the
 # environment's ninja: the 5 Nov probes failed without it, and the 26 Nov gpt-oss-120b stage was written without it
 # (review round 25), because the prefix was copied at each launch instead of stated here.

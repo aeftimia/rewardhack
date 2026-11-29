@@ -13,9 +13,7 @@ cleanup() { if [[ -n $SERVER_PID ]] && kill -0 "$SERVER_PID"; then stop_server "
 trap cleanup EXIT
 pod_self_test 1 95 2 "$ROLLOUT_PORT"
 install_uv
-grep '^numpy==' requirements-vllm.txt > /workspace/probe-override.txt
-# cap: 2x measured 600 s (previous install was still running at its timeout)
-INSTALL_WAIT=1200 make_env probe -r requirements-vllm.txt -e . --override /workspace/probe-override.txt > ~/out/install-probe.log 2>&1
+install_probe_env
 HF=$(env_bin probe hf)
 log download
 # cap: 2x measured 232 s (latest Qwen download, 27 Nov)

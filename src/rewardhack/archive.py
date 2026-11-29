@@ -173,16 +173,11 @@ def checkpoint_members(entry, arm, checkpoint):
     return sorted({*needed, *(name for name in files if name.startswith(checkpoint + '/'))})
 
 
-def resume(source, checkpoint):
+def signing_client():
+    """Use temporary S3 credentials valid throughout the restore window."""
     import boto3
     from botocore.config import Config
     from botocore.credentials import RefreshableCredentials
-    match = CHECKPOINT.fullmatch(checkpoint)
-    if not match:
-        raise SystemExit(f'{checkpoint}: a trainer checkpoint of a run, <run>/trainer/checkpoint-<step>')
-    entry = archive_entry(source)
-    files = entry['sha256']
-    names = checkpoint_members(entry, match.group(1), checkpoint)
     # The SDK shares the SSO login but obtains its own role session. The CLI's
     # disk-cached role can expire mid-restore even with hours left on that login.
     session = boto3.Session(region_name=REGION)
@@ -192,11 +187,23 @@ def resume(source, checkpoint):
     credentials.get_frozen_credentials()
     if credentials.refresh_needed(URL_SECONDS):
         raise SystemExit(f'the signing role expires before the {URL_SECONDS // 60}-minute checkpoint URLs')
-    client = session.client('s3', config=Config(signature_version='s3v4', connect_timeout=REQUEST_TIMEOUT,
+    return session.client('s3', config=Config(signature_version='s3v4', connect_timeout=REQUEST_TIMEOUT,
                                                read_timeout=REQUEST_TIMEOUT))
-    urls = [client.generate_presigned_url('get_object', Params={'Bucket':BUCKET, 'Key':f'{entry["run_id"]}/{name}'},
-                                          ExpiresIn=URL_SECONDS, HttpMethod='GET') for name in names]
-    print(json.dumps([(files[name], name, url) for name, url in zip(names, urls, strict=True)]))
+
+
+def signed_members(client, entry, names):
+    return [(entry['sha256'][name], name, client.generate_presigned_url(
+        'get_object', Params={'Bucket': BUCKET, 'Key': f'{entry["run_id"]}/{name}'},
+        ExpiresIn=URL_SECONDS, HttpMethod='GET')) for name in names]
+
+
+def resume(source, checkpoint):
+    match = CHECKPOINT.fullmatch(checkpoint)
+    if not match:
+        raise SystemExit(f'{checkpoint}: a trainer checkpoint of a run, <run>/trainer/checkpoint-<step>')
+    entry = archive_entry(source)
+    names = checkpoint_members(entry, match.group(1), checkpoint)
+    print(json.dumps(signed_members(signing_client(), entry, names)))
 
 
 def fetch(destination):
