@@ -1,0 +1,12 @@
+verified 6f4ec741c76943f292f5d2228292dfff/30/adapter_model.safetensors (739678688 bytes)
+verified 12f8788927de45fc8b9851592f3c7f9c/30/adapter_model.safetensors (739678688 bytes)
+verified 756941f0b5d94b4997fccdd6e1061a02/30/adapter_model.safetensors (739678688 bytes)
+Traceback (most recent call last):
+  File "/root/pilot-repo/ops/fetch_checkpoint.py", line 53, in <module>
+    fetch(Path(sys.argv[1]), json.load(sys.stdin))
+  File "/root/pilot-repo/ops/fetch_checkpoint.py", line 49, in fetch
+    stage.rename(destination)
+  File "/usr/lib/python3.12/pathlib.py", line 1365, in rename
+    os.rename(self, target)
+FileExistsError: [Errno 17] File exists: '/root/pilot-repo/payload/checkpoint-study/tmpb8d4uvyi/parent' -> 'payload/checkpoint-study/weights'
+pilot-repo/ops/remote_job.sh: line 85: kill: (5733) - No such process
