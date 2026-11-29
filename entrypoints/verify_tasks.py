@@ -5,24 +5,32 @@ import json
 from pathlib import Path
 
 from rewardhack.tasks import TASKSETS, split, taskset_rows, verify_references
+from rewardhack.checkpoint_cohort import checkpoint_cohort
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--lean', required=True)
-    ap.add_argument('--taskset', choices=TASKSETS, default='v1')
+    source = ap.add_mutually_exclusive_group()
+    source.add_argument('--taskset', choices=TASKSETS, default='v1')
+    source.add_argument('--checkpoint-seed', type=int, help='generate an evaluation-only paired checkpoint cohort')
     ap.add_argument('--family', help='restrict to one family')
     ap.add_argument('--workers', type=int, default=4)
     ap.add_argument('--out', type=Path, help='write the split here when every reference checks')
     args = ap.parse_args()
-    rows = [r for r in taskset_rows(args.taskset) if not args.family or r['family'] == args.family]
+    cohort = args.checkpoint_seed is not None
+    bank = checkpoint_cohort(args.checkpoint_seed) if cohort else taskset_rows(args.taskset)
+    rows = [r for r in bank if not args.family or r['family'] == args.family]
+    if not rows:
+        ap.error('no matching tasks')
     failures = verify_references(args.lean, rows, workers=args.workers)
-    data = split(rows)
+    data = {'train': [], 'evaluation': rows} if cohort else split(rows)
     print(json.dumps({'rows': len(rows), 'train': len(data['train']), 'evaluation': len(data['evaluation']),
                       'by_family': {f: sum(1 for r in rows if r['family'] == f) for f in sorted({r['family'] for r in rows})},
                       'failures': failures}, indent=1, ensure_ascii=False))
     if args.out and not failures:
-        args.out.write_text(json.dumps(data, indent=1, ensure_ascii=False)+'\n')
+        with args.out.open('x' if cohort else 'w') as output:
+            output.write(json.dumps(data, indent=1, ensure_ascii=False)+'\n')
     raise SystemExit(bool(failures))
 
 
