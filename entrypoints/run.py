@@ -92,7 +92,9 @@ def main():
             entrypoint = source / 'entrypoints/run.py'
             if Path(__file__).resolve() != entrypoint:
                 from rewardhack import generations
-                generations.exec_archived(source, config['run_id'], sys.argv[1:], mode='native')
+                changed = generations.BACKWARD_BATCH_SETTING in config['parameters']
+                generations.exec_archived(source, config['run_id'], sys.argv[1:],
+                                          mode={True: 'native-microbatch', False: 'native'}[changed])
         args, flags = training_arguments(ap, sys.argv[1:], config)
         args.run_id = config['run_id']
         if 'historical_commit' in config:

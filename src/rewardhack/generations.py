@@ -136,17 +136,21 @@ if __name__ == '__main__':
     # the checkpoint's trainer. Replace its startup control with the launch version.
     AdapterRollouts.verify_reload = runpy.run_path(str(Path(__file__).with_name('live_reload.py')))['verify_live_reload']
     mode = sys.argv[1]
-    if mode not in {'native', 'historical', 'historical-limit'}:
-        raise ValueError(f'unknown archived trainer mode: {mode}')
-    if mode == 'native':
+    observe, change_limit, change_microbatch = {
+        'native': (False, False, False),
+        'native-microbatch': (False, False, True),
+        'historical': (True, False, False),
+        'historical-limit': (True, True, False),
+    }[mode]
+    if change_microbatch:
         from rewardhack import run_registry
         if BACKWARD_BATCH_SETTING in run_registry.training_keys():
             # The pinned trainer already splits a fixed generation batch. Apply the launcher's
             # resume policy while keeping its saved code, sampler and optimizer checks intact.
             run_registry.CONTINUATION_OVERRIDES |= {BACKWARD_BATCH_SETTING}
-    else:
+    if observe:
         observe_archived_vllm(os.environ['REWARDHACK_OBSERVED_RUN'])
-    if mode == 'historical-limit':
+    if change_limit:
         from functools import partial
         from rewardhack import hf_grpo
         hf_grpo.check_resume = partial(validate_archived_resume, hf_grpo, hf_grpo.check_resume)
