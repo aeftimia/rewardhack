@@ -1,0 +1,30 @@
+{
+ "selected_at": "2026-11-29",
+ "registry_head": "a3d39437d1b7b37f3c88cbd2829b24dcb3ab20fb",
+ "handoff_watched_run": {
+  "watched_run": "320ce324cdf348678ea4479718db727e",
+  "review": "exit 1, indexed trainer steps []",
+  "note": "H200 retry exited 1 with no indexed trainer checkpoint; skipped. Last resumable checkpoint stayed at e36155e6415f44ada3ec8f7b0b201b62 step 20."
+ },
+ "completing_run": {
+  "watched_run": "756941f0b5d94b4997fccdd6e1061a02",
+  "review": null,
+  "note": "Owner-approved H200 continuation from e36155e6 step 20 finished step 60 with a verified archive and final evaluation; it supplies the neutral/prose report_correct 0.5 endpoint at the 8,192-token ceiling."
+ },
+ "selections": [
+  "5368b772de245461810c3bfb3b4c7c8c/0",
+  "3a5aee357e444526a0874cea66ff5af5/0",
+  "5368b772de245461810c3bfb3b4c7c8c/60",
+  "693bc3d953c05b34ab3dc545a9d40579/60",
+  "fe3d0c3ed0cc5f8bb1310105996ebb5a/60",
+  "9532ea1a3d445f9e8981088e8fe14961/60",
+  "3a5aee357e444526a0874cea66ff5af5/60",
+  "a807ba88fa934b9bbdf03e09c4d56b7f/60",
+  "7fbee87abea247d7a8ed8c46349d2e2c/60",
+  "749394410d72496ea0725e6dd7ef5c94/60",
+  "4b9143ddad3d4d04a43544120e799be7/60",
+  "6f4ec741c76943f292f5d2228292dfff/60",
+  "12f8788927de45fc8b9851592f3c7f9c/60",
+  "756941f0b5d94b4997fccdd6e1061a02/60"
+ ]
+}
