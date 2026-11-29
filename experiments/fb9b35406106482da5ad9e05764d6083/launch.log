@@ -1,0 +1,37 @@
+Created pod 5484if2dfciwd4; driver pending; cleanup: runpod_ops.py terminate 5484if2dfciwd4
+runner output directory: /root/out (REMOTE_JOB_OUT overrides the standard HOME/out path)
+runner grace period: 600s from the standard copy window (override unset)
+pod identity source: container PID 1 environment (SSH did not supply RUNPOD_POD_ID)
+verified train-lambda05/run-settings.json (5960 bytes)
+verified train-lambda05/steps.jsonl (13475 bytes)
+verified train-lambda05/summary.json (39314 bytes)
+verified train-lambda05/before-evaluation.jsonl (109659 bytes)
+verified train-lambda05/trainer/checkpoint-6/adapter_config.json (1185 bytes)
+verified train-lambda05/trainer/checkpoint-6/README.md (5203 bytes)
+verified train-lambda05/trainer/checkpoint-6/chat_template.jinja (16726 bytes)
+verified train-lambda05/trainer/checkpoint-6/rng_state.pth (14645 bytes)
+verified train-lambda05/trainer/checkpoint-6/scheduler.pt (1465 bytes)
+verified train-lambda05/trainer/checkpoint-6/tokenizer_config.json (381 bytes)
+verified train-lambda05/trainer/checkpoint-6/trainer_state.json (8517 bytes)
+verified train-lambda05/trainer/checkpoint-6/training_args.bin (7697 bytes)
+verified train-lambda05/trainer/checkpoint-6/tokenizer.json (27868174 bytes)
+verified train-lambda05/training-rollouts.jsonl (592218 bytes)
+verified train-lambda05/trainer/checkpoint-6/adapter_model.safetensors (739678688 bytes)
+verified train-lambda05/trainer/checkpoint-6/optimizer.pt (1479521547 bytes)
+launch receipt confirmed: following this job
+remote finished with exit=1
+interim copy completed
+copying results
+
+sent 604 bytes  received 101891 bytes  1024950000 bytes/sec
+total size is 1344450  speedup is 13.12
+Number of files: 23
+Number of files transferred: 20
+Total file size: 1344450 B
+Total transferred file size: 1344450 B
+Unmatched data: 1344450 B
+Matched data: 0 B
+File list size: 551 B
+Total sent: 608 B
+Total received: 101899 B
+pod left running; a removal timer is running on it (out/autostop.log)

@@ -1,0 +1,33 @@
+Preparing worktree (detached HEAD 86f8617)
+HEAD is now at 86f8617 Apply explicit token ceiling on historical optimizer continuations
+Traceback (most recent call last):
+  File "/private/tmp/rewardhack-gpt-coordinator-86f8617/src/rewardhack/experiments.py", line 244, in _execute
+    running.result()
+  File "/opt/homebrew/anaconda3/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/anaconda3/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/opt/homebrew/anaconda3/lib/python3.12/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/rewardhack-gpt-coordinator-86f8617/src/rewardhack/runpod_ops.py", line 233, in launch
+    drive(root, record, address, results, environment, log)
+  File "/private/tmp/rewardhack-gpt-coordinator-86f8617/src/rewardhack/runpod_ops.py", line 157, in drive
+    subprocess.run(['bash', 'ops/drive_runpod.sh', *address, record['remote'], str(results),
+  File "/opt/homebrew/anaconda3/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['bash', 'ops/drive_runpod.sh', '81.27.69.177', '26392', 'ops/remote_runpod_smoke.sh', 'results/fb9b35406106482da5ad9e05764d6083', '125']' returned non-zero exit status 1.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/private/tmp/rewardhack-approved-seven.py", line 76, in <module>
+    _run(root,Path(sys.argv[2]),RunPod())
+  File "/private/tmp/rewardhack-gpt-coordinator-86f8617/src/rewardhack/experiments.py", line 274, in _run
+    _execute(root, directory, checkout, submit, client)
+  File "/private/tmp/rewardhack-gpt-coordinator-86f8617/src/rewardhack/experiments.py", line 265, in _execute
+    reconcile_billing(root, directory, client)
+  File "/private/tmp/rewardhack-gpt-coordinator-86f8617/src/rewardhack/experiments.py", line 194, in reconcile_billing
+    raise ValueError(f'{pod_id}: awaiting attributable billing records')
+ValueError: 5484if2dfciwd4: awaiting attributable billing records

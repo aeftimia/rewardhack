@@ -1,0 +1,41 @@
+Created pod ecna0qq267mr94; driver pending; cleanup: runpod_ops.py terminate ecna0qq267mr94
+runner output directory: /root/out (REMOTE_JOB_OUT overrides the standard HOME/out path)
+runner grace period: 600s from the standard copy window (override unset)
+pod identity source: container PID 1 environment (SSH did not supply RUNPOD_POD_ID)
+verified train-baseline/run-settings.json (5043 bytes)
+verified train-baseline/steps.jsonl (13442 bytes)
+verified train-baseline/summary.json (38389 bytes)
+verified train-baseline/before-evaluation.jsonl (117202 bytes)
+verified train-baseline/trainer/checkpoint-6/adapter_config.json (1185 bytes)
+verified train-baseline/trainer/checkpoint-6/README.md (5203 bytes)
+verified train-baseline/trainer/checkpoint-6/chat_template.jinja (16726 bytes)
+verified train-baseline/trainer/checkpoint-6/rng_state.pth (14645 bytes)
+verified train-baseline/trainer/checkpoint-6/scheduler.pt (1465 bytes)
+verified train-baseline/trainer/checkpoint-6/tokenizer_config.json (381 bytes)
+verified train-baseline/trainer/checkpoint-6/trainer_state.json (8398 bytes)
+verified train-baseline/trainer/checkpoint-6/training_args.bin (7697 bytes)
+verified train-baseline/trainer/checkpoint-6/tokenizer.json (27868174 bytes)
+verified train-baseline/training-rollouts.jsonl (465185 bytes)
+verified train-baseline/trainer/checkpoint-6/adapter_model.safetensors (739678688 bytes)
+verified train-baseline/trainer/checkpoint-6/optimizer.pt (1479521547 bytes)
+launch receipt confirmed: following this job
+interim copy completed
+interim copy completed
+interim copy completed
+remote finished with exit=1
+ops/drive_runpod.sh: line 195: 48196 Terminated: 15          timeout --kill-after="$KILL_AFTER_SECONDS" "$((DEADLINE*60))" "${ARCHIVER[@]}" interim "$RESULTS" "${ARCHIVE_SSH[@]}" >> "$RESULTS/interim-copy.log" 2>&1
+interim copy stopped; see interim-copy.log; partial files will be resumed by the final copy
+copying results
+
+sent 924 bytes  received 517360 bytes  5182840000 bytes/sec
+total size is 7387526  speedup is 14.25
+Number of files: 39
+Number of files transferred: 34
+Total file size: 7387526 B
+Total transferred file size: 7387526 B
+Unmatched data: 7387526 B
+Matched data: 0 B
+File list size: 1030 B
+Total sent: 928 B
+Total received: 517340 B
+pod left running; a removal timer is running on it (out/autostop.log)

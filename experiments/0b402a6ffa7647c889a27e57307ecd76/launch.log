@@ -1,0 +1,65 @@
+Created pod qntwe23ijkrzw4; driver pending; cleanup: runpod_ops.py terminate qntwe23ijkrzw4
+runner output directory: /root/out (REMOTE_JOB_OUT overrides the standard HOME/out path)
+runner grace period: 600s from the standard copy window (override unset)
+pod identity source: container PID 1 environment (SSH did not supply RUNPOD_POD_ID)
+verified train-lambda0/run-settings.json (6123 bytes)
+verified train-lambda0/steps.jsonl (8970 bytes)
+verified train-lambda0/summary.json (29782 bytes)
+verified train-lambda0/trainer/checkpoint-4/README.md (5195 bytes)
+verified train-lambda0/trainer/checkpoint-4/adapter_config.json (1169 bytes)
+verified train-lambda0/before-evaluation.jsonl (653301 bytes)
+verified train-lambda0/trainer/checkpoint-4/chat_template.jinja (4168 bytes)
+verified train-lambda0/trainer/checkpoint-4/rng_state.pth (14645 bytes)
+verified train-lambda0/trainer/checkpoint-4/scheduler.pt (1465 bytes)
+verified train-lambda0/trainer/checkpoint-4/tokenizer_config.json (694 bytes)
+verified train-lambda0/trainer/checkpoint-4/trainer_state.json (5874 bytes)
+verified train-lambda0/trainer/checkpoint-4/tokenizer.json (11422650 bytes)
+verified train-lambda0/trainer/checkpoint-4/training_args.bin (7633 bytes)
+verified train-lambda0/training-rollouts.jsonl (1556891 bytes)
+verified train-lambda0/trainer/checkpoint-4/adapter_model.safetensors (536991984 bytes)
+verified train-lambda0/trainer/checkpoint-4/optimizer.pt (1074500451 bytes)
+launch receipt confirmed: following this job
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+remote finished with exit=0
+copying results
+
+sent 1056 bytes  received 1718266 bytes  17193220000 bytes/sec
+total size is 9568435  speedup is 5.57
+Number of files: 45
+Number of files transferred: 40
+Total file size: 9568435 B
+Total transferred file size: 9568435 B
+Unmatched data: 9568435 B
+Matched data: 0 B
+File list size: 1218 B
+Total sent: 1060 B
+Total received: 1718166 B
+S3 copy train-lambda0/adapter-step5/README.md (5195 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-lambda0/adapter-step5/adapter_config.json (1169 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-lambda0/adapter-step6/README.md (5195 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-lambda0/adapter-step6/adapter_config.json (1169 bytes): acknowledged after 0 SDK retries in 0.1s; checking destination
+S3 copy train-lambda0/adapter-step5/adapter_model.safetensors (536991984 bytes): acknowledged after 0 SDK retries in 6.8s; checking destination
+S3 copy train-lambda0/adapter-step6/adapter_model.safetensors (536991984 bytes): acknowledged after 0 SDK retries in 5.9s; checking destination
+runner output directory: /root/out (REMOTE_JOB_OUT overrides the standard HOME/out path)
+runner grace period: 600s from the standard copy window (override unset)
+pod identity source: container PID 1 environment (SSH did not supply RUNPOD_POD_ID)
+removal armed for pod qntwe23ijkrzw4; confirm it disappears in the console
+pod removed: it no longer answers

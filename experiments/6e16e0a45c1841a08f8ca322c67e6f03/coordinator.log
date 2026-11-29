@@ -1,0 +1,34 @@
+Preparing worktree (detached HEAD 86f8617)
+Updating files:  74% (1111/1494)Updating files:  75% (1121/1494)Updating files:  76% (1136/1494)Updating files:  77% (1151/1494)Updating files:  78% (1166/1494)Updating files:  79% (1181/1494)Updating files:  80% (1196/1494)Updating files:  81% (1211/1494)Updating files:  82% (1226/1494)Updating files:  83% (1241/1494)Updating files:  84% (1255/1494)Updating files:  85% (1270/1494)Updating files:  86% (1285/1494)Updating files:  87% (1300/1494)Updating files:  88% (1315/1494)Updating files:  89% (1330/1494)Updating files:  90% (1345/1494)Updating files:  91% (1360/1494)Updating files:  92% (1375/1494)Updating files:  93% (1390/1494)Updating files:  94% (1405/1494)Updating files:  95% (1420/1494)Updating files:  96% (1435/1494)Updating files:  97% (1450/1494)Updating files:  98% (1465/1494)Updating files:  99% (1480/1494)Updating files: 100% (1494/1494)Updating files: 100% (1494/1494), done.
+HEAD is now at 86f8617 Apply explicit token ceiling on historical optimizer continuations
+Traceback (most recent call last):
+  File "/private/tmp/rewardhack-gpt-coordinator-86f8617/src/rewardhack/experiments.py", line 244, in _execute
+    running.result()
+  File "/opt/homebrew/anaconda3/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/anaconda3/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/opt/homebrew/anaconda3/lib/python3.12/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/rewardhack-gpt-coordinator-86f8617/src/rewardhack/runpod_ops.py", line 233, in launch
+    drive(root, record, address, results, environment, log)
+  File "/private/tmp/rewardhack-gpt-coordinator-86f8617/src/rewardhack/runpod_ops.py", line 157, in drive
+    subprocess.run(['bash', 'ops/drive_runpod.sh', *address, record['remote'], str(results),
+  File "/opt/homebrew/anaconda3/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['bash', 'ops/drive_runpod.sh', '103.196.86.190', '10436', 'ops/remote_runpod_smoke.sh', 'results/6e16e0a45c1841a08f8ca322c67e6f03', '125']' returned non-zero exit status 1.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/private/tmp/rewardhack-approved-seven.py", line 76, in <module>
+    _run(root,Path(sys.argv[2]),RunPod())
+  File "/private/tmp/rewardhack-gpt-coordinator-86f8617/src/rewardhack/experiments.py", line 274, in _run
+    _execute(root, directory, checkout, submit, client)
+  File "/private/tmp/rewardhack-gpt-coordinator-86f8617/src/rewardhack/experiments.py", line 265, in _execute
+    reconcile_billing(root, directory, client)
+  File "/private/tmp/rewardhack-gpt-coordinator-86f8617/src/rewardhack/experiments.py", line 194, in reconcile_billing
+    raise ValueError(f'{pod_id}: awaiting attributable billing records')
+ValueError: fw6ii09umkqear: awaiting attributable billing records

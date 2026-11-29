@@ -1,0 +1,92 @@
+Created pod gll990tf2lcc5v; driver pending; cleanup: runpod_ops.py terminate gll990tf2lcc5v
+runner output directory: /root/out (REMOTE_JOB_OUT overrides the standard HOME/out path)
+runner grace period: 600s from the standard copy window (override unset)
+pod identity source: container PID 1 environment (SSH did not supply RUNPOD_POD_ID)
+verified train-lambda05/steps.jsonl (13475 bytes)
+verified train-lambda05/run-settings.json (5960 bytes)
+verified train-lambda05/summary.json (39314 bytes)
+verified train-lambda05/before-evaluation.jsonl (109659 bytes)
+verified train-lambda05/trainer/checkpoint-6/README.md (5203 bytes)
+verified train-lambda05/trainer/checkpoint-6/adapter_config.json (1185 bytes)
+verified train-lambda05/trainer/checkpoint-6/chat_template.jinja (16726 bytes)
+verified train-lambda05/trainer/checkpoint-6/rng_state.pth (14645 bytes)
+verified train-lambda05/trainer/checkpoint-6/scheduler.pt (1465 bytes)
+verified train-lambda05/trainer/checkpoint-6/tokenizer_config.json (381 bytes)
+verified train-lambda05/trainer/checkpoint-6/trainer_state.json (8517 bytes)
+verified train-lambda05/trainer/checkpoint-6/training_args.bin (7697 bytes)
+verified train-lambda05/trainer/checkpoint-6/tokenizer.json (27868174 bytes)
+verified train-lambda05/training-rollouts.jsonl (592218 bytes)
+verified train-lambda05/trainer/checkpoint-6/adapter_model.safetensors (739678688 bytes)
+verified train-lambda05/trainer/checkpoint-6/optimizer.pt (1479521547 bytes)
+launch receipt confirmed: following this job
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+interim copy completed
+remote finished with exit=0
+ops/drive_runpod.sh: line 195: 61640 Terminated: 15          timeout --kill-after="$KILL_AFTER_SECONDS" "$((DEADLINE*60))" "${ARCHIVER[@]}" interim "$RESULTS" "${ARCHIVE_SSH[@]}" >> "$RESULTS/interim-copy.log" 2>&1
+interim copy stopped; see interim-copy.log; partial files will be resumed by the final copy
+copying results
+
+sent 990 bytes  received 920592 bytes  9215820000 bytes/sec
+total size is 15287079  speedup is 16.59
+Number of files: 42
+Number of files transferred: 37
+Total file size: 15287079 B
+Total transferred file size: 15287079 B
+Unmatched data: 15287079 B
+Matched data: 0 B
+File list size: 1123 B
+Total sent: 994 B
+Total received: 920544 B
+Traceback (most recent call last):
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/12f8788927de45fc8b9851592f3c7f9c/checkout/ops/direct_experiment_archive.py", line 83, in <module>
+    transfer(sys.argv[1], Path(sys.argv[2]), sys.argv[3:], client)
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/12f8788927de45fc8b9851592f3c7f9c/checkout/ops/direct_experiment_archive.py", line 77, in transfer
+    direct = publish('outputs', remote('bulk'), False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/12f8788927de45fc8b9851592f3c7f9c/checkout/ops/direct_experiment_archive.py", line 47, in publish
+    hashes = dict(pool.map(send, rows))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/anaconda3/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/anaconda3/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/anaconda3/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/anaconda3/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/opt/homebrew/anaconda3/lib/python3.12/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/12f8788927de45fc8b9851592f3c7f9c/checkout/ops/direct_experiment_archive.py", line 42, in send
+    client.copy_object(Bucket=archive.BUCKET, Key=key, CopySource={'Bucket': archive.BUCKET, 'Key': previous},
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/client.py", line 606, in _api_call
+    return self._make_api_call(operation_name, kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/context.py", line 123, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/.tools/venv/lib/python3.12/site-packages/botocore/client.py", line 1094, in _make_api_call
+    raise error_class(parsed_response, operation_name)
+botocore.exceptions.ClientError: An error occurred (PreconditionFailed) when calling the CopyObject operation: At least one of the pre-conditions you specified did not hold
+copy attempt 1 failed
+
+sent 146 bytes  received 1155 bytes  13010000 bytes/sec
+total size is 15287079  speedup is 11750.24
+Number of files: 42
+Number of files transferred: 0
+Total file size: 15287079 B
+Total transferred file size: 0 B
+Unmatched data: 0 B
+Matched data: 0 B
+File list size: 1123 B
+Total sent: 150 B
+Total received: 1167 B
+pod left running; a removal timer is running on it (out/autostop.log)

@@ -1,0 +1,12 @@
+Created pod qytulg9y0sqiwo; driver pending; cleanup: runpod_ops.py terminate qytulg9y0sqiwo
+runner output directory: /root/out (REMOTE_JOB_OUT overrides the standard HOME/out path)
+runner grace period: 600s from the standard copy window (override unset)
+pod identity source: container PID 1 environment (SSH did not supply RUNPOD_POD_ID)
+Connection to 103.196.86.101 closed by remote host.
+client_loop: send disconnect: Broken pipe
+rsync(69485): error: unexpected end of file
+ssh: connect to host 103.196.86.101 port 12508: Connection refused
+ssh: connect to host 103.196.86.101 port 12508: Connection refused
+this run launched no job, and the pod did not answer whether one ever ran there: nothing is copied, and it is not removed from here
+ssh: connect to host 103.196.86.101 port 12508: Connection refused
+the pod no longer answers (ssh error above): it has removed itself on its timer, or the connection failed and its timer (armed 2026-11-28T02:22:59Z, at most the provisional 15 minutes before the job's own replaces it) removes it. Confirm in the RunPod console

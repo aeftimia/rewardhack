@@ -1,0 +1,87 @@
+Created pod r71ro8szgfvmwb; driver pending; cleanup: runpod_ops.py terminate r71ro8szgfvmwb
+runner output directory: /root/out (REMOTE_JOB_OUT overrides the standard HOME/out path)
+runner grace period: 600s from the standard copy window (override unset)
+pod identity source: container PID 1 environment (SSH did not supply RUNPOD_POD_ID)
+verified train-baseline/run-settings.json (5042 bytes)
+verified train-baseline/steps.jsonl (13435 bytes)
+verified train-baseline/summary.json (38781 bytes)
+verified train-baseline/before-evaluation.jsonl (128223 bytes)
+verified train-baseline/trainer/checkpoint-6/README.md (5203 bytes)
+verified train-baseline/trainer/checkpoint-6/adapter_config.json (1185 bytes)
+verified train-baseline/trainer/checkpoint-6/rng_state.pth (14645 bytes)
+verified train-baseline/trainer/checkpoint-6/chat_template.jinja (16726 bytes)
+verified train-baseline/trainer/checkpoint-6/scheduler.pt (1465 bytes)
+verified train-baseline/trainer/checkpoint-6/tokenizer_config.json (381 bytes)
+verified train-baseline/trainer/checkpoint-6/trainer_state.json (8507 bytes)
+verified train-baseline/trainer/checkpoint-6/training_args.bin (7697 bytes)
+verified train-baseline/trainer/checkpoint-6/tokenizer.json (27868174 bytes)
+verified train-baseline/training-rollouts.jsonl (460569 bytes)
+verified train-baseline/trainer/checkpoint-6/adapter_model.safetensors (739678688 bytes)
+verified train-baseline/trainer/checkpoint-6/optimizer.pt (1479521547 bytes)
+launch receipt confirmed: following this job
+interim copy completed
+interim copy completed
+interim copy completed
+remote finished with exit=1
+ops/drive_runpod.sh: line 195: 52683 Terminated: 15          timeout --kill-after="$KILL_AFTER_SECONDS" "$((DEADLINE*60))" "${ARCHIVER[@]}" interim "$RESULTS" "${ARCHIVE_SSH[@]}" >> "$RESULTS/interim-copy.log" 2>&1
+interim copy stopped; see interim-copy.log; partial files will be resumed by the final copy
+copying results
+
+sent 946 bytes  received 553280 bytes  5542260000 bytes/sec
+total size is 9295069  speedup is 16.77
+Number of files: 40
+Number of files transferred: 35
+Total file size: 9295069 B
+Total transferred file size: 9295069 B
+Unmatched data: 9295069 B
+Matched data: 0 B
+File list size: 1068 B
+Total sent: 950 B
+Total received: 553256 B
+Read from remote host 81.27.69.177: Connection reset by peer
+client_loop: send disconnect: Broken pipe
+Traceback (most recent call last):
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/1fec940042484622ab22085b2da87814/checkout/ops/direct_experiment_archive.py", line 83, in <module>
+    transfer(sys.argv[1], Path(sys.argv[2]), sys.argv[3:], client)
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/1fec940042484622ab22085b2da87814/checkout/ops/direct_experiment_archive.py", line 77, in transfer
+    direct = publish('outputs', remote('bulk'), False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/1fec940042484622ab22085b2da87814/checkout/ops/direct_experiment_archive.py", line 47, in publish
+    hashes = dict(pool.map(send, rows))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/anaconda3/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/anaconda3/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/anaconda3/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/anaconda3/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/opt/homebrew/anaconda3/lib/python3.12/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/1fec940042484622ab22085b2da87814/checkout/ops/direct_experiment_archive.py", line 40, in send
+    remote('upload', request)
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/experiments/1fec940042484622ab22085b2da87814/checkout/ops/direct_experiment_archive.py", line 24, in remote
+    response = subprocess.run([*command, action], input=json.dumps(data), stdout=subprocess.PIPE,
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/anaconda3/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['ssh', '-p', '26358', '-o', 'StrictHostKeyChecking=accept-new', '-o', 'UserKnownHostsFile=results/1fec940042484622ab22085b2da87814/known_hosts', '-o', 'ConnectTimeout=10', '-o', 'BatchMode=yes', '-o', 'ServerAliveInterval=15', '-o', 'ServerAliveCountMax=4', 'root@81.27.69.177', 'cd out && [ "$(cat LAUNCH_ID)" = \'20261128T045605-20332-18129-31587\' ] && python3 ~/pilot-repo/ops/pod_experiment_files.py', 'upload']' returned non-zero exit status 255.
+copy attempt 1 failed
+
+sent 146 bytes  received 1100 bytes  12460000 bytes/sec
+total size is 9295069  speedup is 7459.92
+Number of files: 40
+Number of files transferred: 0
+Total file size: 9295069 B
+Total transferred file size: 0 B
+Unmatched data: 0 B
+Matched data: 0 B
+File list size: 1068 B
+Total sent: 150 B
+Total received: 1112 B
+pod left running; a removal timer is running on it (out/autostop.log)

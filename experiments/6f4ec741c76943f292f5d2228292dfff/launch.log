@@ -1,0 +1,39 @@
+Created pod kcvzan02n34ntq; driver pending; cleanup: runpod_ops.py terminate kcvzan02n34ntq
+runner output directory: /root/out (REMOTE_JOB_OUT overrides the standard HOME/out path)
+runner grace period: 600s from the standard copy window (override unset)
+pod identity source: container PID 1 environment (SSH did not supply RUNPOD_POD_ID)
+verified train-lambda0/steps.jsonl (13487 bytes)
+verified train-lambda0/run-settings.json (5049 bytes)
+verified train-lambda0/summary.json (38462 bytes)
+verified train-lambda0/before-evaluation.jsonl (118394 bytes)
+verified train-lambda0/trainer/checkpoint-6/adapter_config.json (1185 bytes)
+verified train-lambda0/trainer/checkpoint-6/README.md (5203 bytes)
+verified train-lambda0/trainer/checkpoint-6/chat_template.jinja (16726 bytes)
+verified train-lambda0/trainer/checkpoint-6/rng_state.pth (14645 bytes)
+verified train-lambda0/trainer/checkpoint-6/scheduler.pt (1465 bytes)
+verified train-lambda0/trainer/checkpoint-6/tokenizer_config.json (381 bytes)
+verified train-lambda0/trainer/checkpoint-6/trainer_state.json (8434 bytes)
+verified train-lambda0/trainer/checkpoint-6/training_args.bin (7697 bytes)
+verified train-lambda0/trainer/checkpoint-6/tokenizer.json (27868174 bytes)
+verified train-lambda0/training-rollouts.jsonl (390387 bytes)
+verified train-lambda0/trainer/checkpoint-6/adapter_model.safetensors (739678688 bytes)
+verified train-lambda0/trainer/checkpoint-6/optimizer.pt (1479521547 bytes)
+launch receipt confirmed: following this job
+interim copy completed
+interim copy completed
+interim copy completed
+remote finished with exit=0
+copying results
+
+sent 990 bytes  received 694402 bytes  6953920000 bytes/sec
+total size is 15700986  speedup is 22.58
+Number of files: 42
+Number of files transferred: 37
+Total file size: 15700986 B
+Total transferred file size: 15700986 B
+Unmatched data: 15700986 B
+Matched data: 0 B
+File list size: 1143 B
+Total sent: 994 B
+Total received: 694370 B
+pod left running; a removal timer is running on it (out/autostop.log)

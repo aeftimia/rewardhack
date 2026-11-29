@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/src/rewardhack/experiment_recovery.py", line 83, in <module>
+    failures = [error for job in jobs if (error := job.exception()) is not None]
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/src/rewardhack/experiment_recovery.py", line 68, in after_disconnect
+    reconcile_billing(root, directory, client)
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/aeftimia/Rapid Grant Reward Hacking/src/rewardhack/runpod_ops.py", line 63, in <module>
+    wait_initial=budget.POD_POLL_SECONDS, wait_max=budget.POD_POLL_SECONDS, wait_jitter=0)
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'rewardhack.budget' has no attribute 'POD_POLL_SECONDS'
