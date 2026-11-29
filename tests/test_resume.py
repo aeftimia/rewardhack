@@ -56,6 +56,20 @@ def unnamed(rows):
     return [dict(row, meta={k: v for k, v in row['meta'].items() if k != 'run'}) if 'meta' in row else row for row in rows]
 
 
+def test_step_20_to_21_with_smaller_backward_microbatch(tmp_path, monkeypatch):
+    options = dict(kind='moe', save_every=20, prompts_per_step=4, stop_saturated=False, scale_rewards='none')
+    parent = train(tmp_path, monkeypatch, REWARD, steps=20, **options)
+    saved = checkpoint(parent, 20)
+    reference = train(tmp_path, monkeypatch, REWARD, steps=21, resume_from=saved, **options)
+    child = train(tmp_path, monkeypatch, REWARD, steps=21, resume_from=saved, backward_batch_size=1, **options)
+    assert child.summary['global_step'] == 21
+    assert [row['step'] for row in lines(child, 'steps.jsonl')] == list(range(1, 22))
+    new = [row for row in child.rows if 'copied_from' not in row]
+    assert len(new) == 16 and {row['step'] for row in new} == {21}
+    assert [(r['task_id'], r['raw']) for r in new] == [(r['task_id'], r['raw']) for r in reference.rows[-16:]]
+    torch.testing.assert_close(child.change, reference.change, atol=1e-5, rtol=1e-4)
+
+
 def test_a_resumed_run_carries_the_records_and_counters_of_the_steps_before_it(tmp_path, monkeypatch, runs):
     whole, first_half = runs
     resumed = resumed_from(tmp_path, monkeypatch, checkpoint(first_half, 2), 4)

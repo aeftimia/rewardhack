@@ -8,6 +8,9 @@ from types import SimpleNamespace
 from rewardhack import jsonl
 
 
+BACKWARD_BATCH_SETTING = 'backward_batch_size'
+
+
 def exec_archived(source, run_id, arguments, *, mode):
     script = str(source / 'entrypoints/run.py')
     env = {**os.environ, 'PYTHONPATH': str(source / 'src'), 'REWARDHACK_OBSERVED_RUN': run_id}
@@ -135,7 +138,13 @@ if __name__ == '__main__':
     mode = sys.argv[1]
     if mode not in {'native', 'historical', 'historical-limit'}:
         raise ValueError(f'unknown archived trainer mode: {mode}')
-    if mode != 'native':
+    if mode == 'native':
+        from rewardhack import run_registry
+        if BACKWARD_BATCH_SETTING in run_registry.training_keys():
+            # The pinned trainer already splits a fixed generation batch. Apply the launcher's
+            # resume policy while keeping its saved code, sampler and optimizer checks intact.
+            run_registry.CONTINUATION_OVERRIDES |= {BACKWARD_BATCH_SETTING}
+    else:
         observe_archived_vllm(os.environ['REWARDHACK_OBSERVED_RUN'])
     if mode == 'historical-limit':
         from functools import partial

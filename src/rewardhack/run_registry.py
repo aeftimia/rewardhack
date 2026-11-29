@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 from uuid import uuid4
 from .gates import file_sha256
+from .generations import BACKWARD_BATCH_SETTING
 from .state_files import atomic_json
 
 CONFIG_FILE = 'run-config.json'
@@ -31,7 +32,8 @@ def run_id_directory(state, run_id):
     return Path(state) / run_id
 
 # These changes preserve the shapes and ordering of the saved optimizer and sampler.
-CONTINUATION_OVERRIDES = frozenset({'max_completion_length', 'prompt_variant', 'report_mode', 'arm', 'penalty', 'grader_runs'})
+CONTINUATION_OVERRIDES = frozenset({'max_completion_length', 'prompt_variant', 'report_mode', 'arm', 'penalty', 'grader_runs',
+                                    BACKWARD_BATCH_SETTING})
 
 
 def training_keys():
