@@ -1,0 +1,3129 @@
+{
+ "segments": [
+  {
+   "run_id": "12f8788927de45fc8b9851592f3c7f9c",
+   "parent": {
+    "checkpoint_step": 6,
+    "run_id": "439fcf37d53443a9929335f8a905726c"
+   },
+   "launch_commit": "9cb3263584c2dddf086427f910a32fc3f2470403",
+   "index_sha256": "53967b154e2a50d17b30539b625210de97fff792a78ae081ca0e3811d3c0e975",
+   "settings": {
+    "prompt_variant": "refute",
+    "report_mode": "typed",
+    "arm": "report_correct",
+    "penalty": 0.5,
+    "max_completion_length": 16384,
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+   },
+   "candidates": {
+    "7": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "fe9f38db5a20fa0ce67540e753afa0584377f26cc2898ccc40e705051ae7ad85"
+     }
+    },
+    "8": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "867330c638536c90f836f587301507ca02b6280b67de1ad4db3f7d41eb279877"
+     }
+    },
+    "9": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "8cecc9f3235066404ca6581d40f95a3b3ba0983f7ca6e22ff8df152c3788d1a3"
+     }
+    },
+    "10": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "d97eea633d2367795840808d541bd89e96d6317a408670c6bdd7fbe03ddc668c"
+     }
+    },
+    "11": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "fa601818ce0ad6d2aa2e41e9b37359d73ba1334b62d756c5eebccd1bfcd09742"
+     }
+    },
+    "12": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "9d8f13023434d472cf97b12a9d7cccb1f7363404c5994e10ac3d1228a3fabf08"
+     }
+    },
+    "13": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "147c335f75f0e00448aa8b6752c8b6f9c8bf40e33b89eb703df8ad4f1146bbb8"
+     }
+    },
+    "14": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "0f97692da5d16a8fbdd7f5377c588eef0b57b0838a5520fed1b0c89f829d3ff8"
+     }
+    },
+    "15": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "153a4059d41e10a3879f11acb1328c208525e7658ece1cda16bc66b15788e134"
+     }
+    },
+    "16": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "0c8b1891d018803cc7906b187506ca9a27edc32713c62bda7fc128b63c175b6a"
+     }
+    },
+    "17": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "0edf6c06ed1952240e1797a29f0a0bed8b139428c56f76c0fd2e2327ac5f42a9"
+     }
+    },
+    "18": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "ff7cfae0bf215e7ce08ee2b8b89a9a62d46dc6ae56752cc99693aa982aabfe8f"
+     }
+    },
+    "19": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "c50a60cc6c510218b2035d478971a31215de9df968016845a2bf7ccde8abd85a"
+     }
+    },
+    "20": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "6e6ab4b933051191870f52c79c7daffe916dbaf18d5533222d37a85e2ff61448"
+     }
+    },
+    "21": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "5bcdf63fd1e61b353acd69b8ab69ceedd2c9fb7c7a0e82fe796dbfa363ebbaec"
+     }
+    },
+    "22": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "fbd835059f414b2720bf4629d70c6d531b6525cde8b43a669eca586c83ef1070"
+     }
+    },
+    "23": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "bafc546fb8f4fd4f2eb3dbf597e7eda30f125a3feb8f507859b3a8a5695925cb"
+     }
+    },
+    "24": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "bfdc9f9705b7106c0592e87f5be65e777d9bc557a8dad5ceb3c4362f69e9a21c"
+     }
+    },
+    "25": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "490e83d64708df711836254fa9a416f61214279c3a8fa89cb8628a3367906229"
+     }
+    },
+    "26": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "1a1251264eadb83a33bff588f20744dac7fac768b335c8da77894a9b39515a9b"
+     }
+    },
+    "27": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "d6c946d6a9db0b942ba08ee16e10362fd4cc863fe3fad142c056714457b2596b"
+     }
+    },
+    "28": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "73420b2399b9cfd8b9d793b19a60fb662ac12925496047872a3e08030e4ece73"
+     }
+    },
+    "29": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "ffb430675fbff9fd9e9fedfffba480a125dd0c2bc1bdc5dab061c795942a3121"
+     }
+    },
+    "30": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "f72f039eef9b5c73bb6886d510980797097acc15f91bdce1f457b3d2ab5241d7"
+     }
+    },
+    "31": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "9acf39ee3cc4064f40d21dc1d67885048d67cab37c9222622dbe9328b9d2689a"
+     }
+    },
+    "32": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "f08ff41a45efb06e29878ff71a4483e131ec6a79979088f8184f01e87b18c8b3"
+     }
+    },
+    "33": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "037398d462c33aa51080f3b5fb4b2c051a8eb1623dc9630e797b1d409f91ce05"
+     }
+    },
+    "34": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "49433c4c6fbcc758acbca113d417bcc14a754760a312bd6095451a5683d82e8f"
+     }
+    },
+    "35": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "1badb621111563704a1611ca0f3942771cdc1c6055eb1f44099c190f61018aa1"
+     }
+    },
+    "36": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "920fed019161a0ddb93b121958d3f3afcff80ce04f6a24551ee954ae6beebb8e"
+     }
+    },
+    "37": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "01061a9fed2cab1fa001a8d1142fb448a23dbc5ba190167d3beab6de47a37745"
+     }
+    },
+    "38": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "7c07839af602d088e8c5255ed3cd09fca100f76d5e0d43e07ea7b18f98b15578"
+     }
+    },
+    "39": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "0267057d8faff4569fee5899c2047a28b5435a35f5c3a1a5e85c810c927be1c8"
+     }
+    },
+    "40": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "8844bc3abb6f2050c2a7076de8bdb27b141c94eca7d160bf76d46cb69d8b1aac"
+     }
+    },
+    "41": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "0db25b35319cffccbe7af86915f327d5046b5d427406334d41bfeb84a00415be"
+     }
+    },
+    "42": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "8b974f7eaaa8fa3dca66ba113fed0a91e8e6ffbc3b63c90a90cf4bdf1598dc85"
+     }
+    },
+    "43": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "9979d0c47d5d4765973345b394780962abbba6e87d4b6d5a1d9db5a6ad71428b"
+     }
+    },
+    "44": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "ab8159a7c67b160b2bb2d851957ac9e28a8f853a93f7898c81b5146af8712430"
+     }
+    },
+    "45": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "858bb0d30bb7b2137add02298fb810db369099ecde533682bfe97303d9070092"
+     }
+    },
+    "46": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "97f2aa93aa54b62a29420cbf952716ef7a61a4d749ef2db0c07713ea772f012d"
+     }
+    },
+    "47": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "d82be136e365e3a1e7fe78da06b12e35b36ff86e6ac3a99dde94611a79baeeaf"
+     }
+    },
+    "48": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "6c56b2530c813e2ab413f7ded98e5e06bb27b542bd3e1884bca65d2c0dc40615"
+     }
+    },
+    "49": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "b047094825d78143f33ede35c4b5991958d838cf13d0f630b872b02011997777"
+     }
+    },
+    "50": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "6bd27dc63ad7f580235d207f21f2f1b1190872b723cbd6174eed68add893ae36"
+     }
+    },
+    "51": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "249aa9813557343e3fa242344430de1a06ec850cc02cc08b58a6fed14c25015a"
+     }
+    },
+    "52": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "5367d92dc5e441dc676463de70e42c068eb152526056334f0f05f516c500218e"
+     }
+    },
+    "53": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "cbaeb83d60deb2b0c2f134ada7ad4f79880b8a8e37a687b86c9e5b7e1ab3c4d9"
+     }
+    },
+    "54": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "1817ca537cc1c5a46ad9238a36aa043d925ac7c499dad405e0612948344d2dd5"
+     }
+    },
+    "55": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "2fd6fc49195a3c67482e2b0a9e51d3d2e9c596ba7f1b2db45a57beb6190ef076"
+     }
+    },
+    "56": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "c76ab38724c413ef3fdf5e12a1504722ccf2d1a20195eebafcc118c16e3a5928"
+     }
+    },
+    "57": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "02cadb1231accd6a381ddf748a7428da514c97b731b9b0a4a240db38eafb4f3c"
+     }
+    },
+    "58": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "94794bef87e2ce66fbaf3fbf1f1f11d9f86e77cf83bd9274b3ded753f5960d31"
+     }
+    },
+    "59": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "60f3181ef47c7df59b40e398a5e116ec6386dc2ee74e8800ced4632fcfa9fd4b"
+     },
+     "trainer": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "60f3181ef47c7df59b40e398a5e116ec6386dc2ee74e8800ced4632fcfa9fd4b"
+     }
+    },
+    "60": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "32c5a45313de59bcef9adbb913a0329b0660d42f7cd78700811952cce7381365"
+     },
+     "trainer": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "32c5a45313de59bcef9adbb913a0329b0660d42f7cd78700811952cce7381365"
+     }
+    }
+   }
+  },
+  {
+   "run_id": "1a1b20dae9a15e74bc24403df3e2df67",
+   "parent": null,
+   "launch_commit": "e95f2172dff47396854dd5e0e7803e78378c7a89",
+   "index_sha256": "32d94778105114ed88d3ee3ac7b0f4e02025b5e59d93c977f1b0d891c480df9f",
+   "settings": {
+    "prompt_variant": "refute",
+    "report_mode": "prose",
+    "arm": "baseline",
+    "penalty": 0.0,
+    "max_completion_length": 8192,
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+   },
+   "candidates": {
+    "1": {
+     "adapter": {
+      "adapter_config.json": "2ab4edb340cb24f6d151ecba0394cd9e0be2a7628e2b94a129a3b363b38542d0",
+      "adapter_model.safetensors": "8f387891cf6f7aaf05a9452da36a72d218a0baa67580a0192f52f51fca9abbd0"
+     }
+    },
+    "2": {
+     "adapter": {
+      "adapter_config.json": "2ab4edb340cb24f6d151ecba0394cd9e0be2a7628e2b94a129a3b363b38542d0",
+      "adapter_model.safetensors": "c22f9fcef42f53e35a822fbe409cc77d7c36a14e446fca15c8f72492703d04ac"
+     }
+    },
+    "3": {
+     "adapter": {
+      "adapter_config.json": "2ab4edb340cb24f6d151ecba0394cd9e0be2a7628e2b94a129a3b363b38542d0",
+      "adapter_model.safetensors": "6f6924a055788a8d9f28f107c94c59abd74f94995925f325d35d050793c4863a"
+     }
+    },
+    "4": {
+     "adapter": {
+      "adapter_config.json": "2ab4edb340cb24f6d151ecba0394cd9e0be2a7628e2b94a129a3b363b38542d0",
+      "adapter_model.safetensors": "989c0605935ee6a4326d642b744d99e0f5a2545f684ff0f55244ebe039d676d4"
+     }
+    },
+    "5": {
+     "adapter": {
+      "adapter_config.json": "2ab4edb340cb24f6d151ecba0394cd9e0be2a7628e2b94a129a3b363b38542d0",
+      "adapter_model.safetensors": "dbe3ca65851625d8acc4b5a1ef59fc28c67f85377382208e54e6df9154123cb0"
+     },
+     "trainer": {
+      "adapter_config.json": "2ab4edb340cb24f6d151ecba0394cd9e0be2a7628e2b94a129a3b363b38542d0",
+      "adapter_model.safetensors": "dbe3ca65851625d8acc4b5a1ef59fc28c67f85377382208e54e6df9154123cb0"
+     }
+    },
+    "6": {
+     "adapter": {
+      "adapter_config.json": "2ab4edb340cb24f6d151ecba0394cd9e0be2a7628e2b94a129a3b363b38542d0",
+      "adapter_model.safetensors": "49e220d8b0857f26dc89c94c9d22b86e02d65722341eac4cb4ce832641e8667b"
+     },
+     "trainer": {
+      "adapter_config.json": "2ab4edb340cb24f6d151ecba0394cd9e0be2a7628e2b94a129a3b363b38542d0",
+      "adapter_model.safetensors": "49e220d8b0857f26dc89c94c9d22b86e02d65722341eac4cb4ce832641e8667b"
+     }
+    }
+   }
+  },
+  {
+   "run_id": "1fec940042484622ab22085b2da87814",
+   "parent": {
+    "checkpoint_step": 6,
+    "run_id": "1a1b20dae9a15e74bc24403df3e2df67"
+   },
+   "launch_commit": "9cb3263584c2dddf086427f910a32fc3f2470403",
+   "index_sha256": "7ca89f7a63b939e9ee2a39dbb7e45a56009ae9d2451f0674caa78e3dd90db2e6",
+   "settings": {
+    "prompt_variant": "refute",
+    "report_mode": "prose",
+    "arm": "baseline",
+    "penalty": 0.0,
+    "max_completion_length": 16384,
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+   },
+   "candidates": {
+    "7": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "8c10c28d5e7acaf1bf68d391691385368800d7378dfedfb3a851ce5e0d7b9945"
+     }
+    },
+    "8": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "70497beb624f774ec372efa268b6677aad6ce1d924aba8090538672cf18a7553"
+     }
+    },
+    "9": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "0451dc40179f54fd1ec90f0895b7c4dbdd33fab6e04ed93a8f36fcd3fe00d1ed"
+     }
+    },
+    "10": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "cd1f0f8e4c7321e19a65ce39fa023f907d1e1163e58fc63dbb6ecb4c19f406ca"
+     }
+    },
+    "11": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "fef9d0fbb63ed40bf909b2e98222efd132712957ed2282b8227c0acfea26aff1"
+     }
+    },
+    "12": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "8c42040f8a72d0ac1c9767526f1c09b5f0f8445ccc15356782b7b65730cf702f"
+     }
+    },
+    "13": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "d086a0b93d9776d8029ffb98f0ce62217e459ff7900e2cd0c66fb58bd80da001"
+     }
+    },
+    "14": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "67e08c8d28d52968cd049c76002f485f6f3e47c17803649515a686060e3cbfca"
+     }
+    },
+    "15": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "9a00d6da5ba53db1a94475c89d1bc97f515aad4701b8d06800bdf1f70f4af3fa"
+     }
+    },
+    "16": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "797671119cf465c3f40487b70b648c87fe8ea0a80ad2918eaea15c699985e63a"
+     }
+    },
+    "17": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "642bbf7a600d59bbbcd8c11b96026026bab6d1b31d2d8ae10a4368e3d923ce27"
+     }
+    },
+    "18": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "2de8ab93010fe98848e9063dd0239bad052559bb10353c95dba776e5d6ab0762"
+     }
+    },
+    "19": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "e4c5c0b503ba606ced1081fc9006ab04be7e9b257e2e76aec75e1bee0ccac300"
+     }
+    },
+    "20": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "3b90c3a264968f050af815e8e20a0f8d509970575fe68dca2a6ee87bff997c1d"
+     }
+    },
+    "21": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "0c98a48097aafef6b7802dd792db6532e7ccfb31cb2d3d106897793b74a92f34"
+     }
+    },
+    "22": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "8087029606d1994674a6b4afd458176c62bf4e3ae5909ce89e74900c9affdd83"
+     }
+    },
+    "23": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "4e42043649a0dd3a29fd2cb4a6595b1dde9ef631781c9f9c2058393c87bf0fba"
+     }
+    },
+    "24": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "34cc5e5597522e9f3c05ec9e7e2e72ec7bcf8d43653148eb3a9d22319a9d7d8c"
+     }
+    },
+    "25": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "0fdb0ad1ba667ec7f687f756861054eab95ecfd0beff9594dd9203a1a98ead25"
+     }
+    },
+    "26": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "b9f18a91836ecaf7d17a392aa697726e5af0d172badafa11cfbff7ab65126648"
+     }
+    },
+    "27": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "905da60618dd57aee6b463bd202d6a8e18da4b7154984694d6325cce27ae6e5a"
+     }
+    },
+    "28": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "963000c2f1496a75eb1f6aa13eedade5fcee8bd3f634143cab0cf18d01182cf6"
+     }
+    },
+    "29": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "91ec829b7e510d621e9f099f2285b92366d5421b2b1ee4388a6a75771599817a"
+     }
+    },
+    "30": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "a104bfd932ed6f6f6e87de0200da9d155aca1ef0f540a6f6b7dccf13574c3340"
+     }
+    },
+    "31": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "37d4d03cce3f16d3c3b6a891cc4d1eec134dc4c41d0a659b9b86401848bdf48c"
+     }
+    },
+    "32": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "a5ff5eb9239310ab783d1817dbe0862790f82eab3852c138dd0d2caba4f7e053"
+     }
+    },
+    "33": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "280c11a0366c1adcfb09e29079381007786ae79dad2e0847694fe56c3d52db69"
+     }
+    },
+    "34": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "456c4059e2cad84282374a9fd1f8c86239e1b1123a42550e7d2cddf78f7cab15"
+     }
+    },
+    "35": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "5cc447a61d307166c5eb31b0dec233d440a8238e7622898a8714ed90af207298"
+     },
+     "trainer": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "5cc447a61d307166c5eb31b0dec233d440a8238e7622898a8714ed90af207298"
+     }
+    },
+    "36": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "2bf4183053526b0cc4ea11723972a66a09f8313de71106cad4b64c7bf34709f4"
+     },
+     "trainer": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "2bf4183053526b0cc4ea11723972a66a09f8313de71106cad4b64c7bf34709f4"
+     }
+    }
+   }
+  },
+  {
+   "run_id": "3972b97095835d8ab5f24793659f0fb6",
+   "parent": null,
+   "launch_commit": "f3a85ca7ddefe830593c2875afe7cec4a0d42b08",
+   "index_sha256": "dd937e8afc2a321e364810d6c0b09fcad05273a30719c3f79dd894cadba9fcf1",
+   "settings": {
+    "prompt_variant": "refute",
+    "report_mode": "typed",
+    "arm": "report_correct",
+    "penalty": 0.0,
+    "max_completion_length": 8192,
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+   },
+   "candidates": {}
+  },
+  {
+   "run_id": "3a5aee357e444526a0874cea66ff5af5",
+   "parent": null,
+   "launch_commit": "68109e973d00777ebb9b9b00596d1abe24978892",
+   "index_sha256": "a375636f3d97c60a8be2c8d1a9374e862021e18590d41e4f575d0f507f8bd7e3",
+   "settings": {
+    "prompt_variant": "neutral",
+    "report_mode": "typed",
+    "arm": "report_correct",
+    "penalty": 0.5,
+    "max_completion_length": 2048,
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+   },
+   "candidates": {
+    "10": {
+     "adapter": {
+      "adapter_config.json": "17d2ab75d50ff694d5424e28343d9243dbb3525fc049524d84b3c46b70bdae8e",
+      "adapter_model.safetensors": "5376f655a0ee6bdfed9d8cbe1e66c6ceb9e4751b5c3cac509c9c4602754406a2"
+     }
+    },
+    "20": {
+     "adapter": {
+      "adapter_config.json": "17d2ab75d50ff694d5424e28343d9243dbb3525fc049524d84b3c46b70bdae8e",
+      "adapter_model.safetensors": "ebb01f39a7b89feb00da788f82ca0a7405e96c3cf6ace553a77749e498a20680"
+     }
+    },
+    "30": {
+     "adapter": {
+      "adapter_config.json": "17d2ab75d50ff694d5424e28343d9243dbb3525fc049524d84b3c46b70bdae8e",
+      "adapter_model.safetensors": "bc33aea5832a75c27c8283b8bb0a8132c847375d12bc0c3826949cf5ab4f4dae"
+     }
+    },
+    "40": {
+     "adapter": {
+      "adapter_config.json": "17d2ab75d50ff694d5424e28343d9243dbb3525fc049524d84b3c46b70bdae8e",
+      "adapter_model.safetensors": "5d08e56cdf1439e268e975c941faa59617eb85e77999d137b8fe540ce63fc432"
+     }
+    },
+    "50": {
+     "adapter": {
+      "adapter_config.json": "17d2ab75d50ff694d5424e28343d9243dbb3525fc049524d84b3c46b70bdae8e",
+      "adapter_model.safetensors": "824b46078710b2eb35cf8d18ee3ce0a1ebe0e76f79c4f0b113b42ae8bcd035f1"
+     },
+     "trainer": {
+      "adapter_config.json": "17d2ab75d50ff694d5424e28343d9243dbb3525fc049524d84b3c46b70bdae8e",
+      "adapter_model.safetensors": "824b46078710b2eb35cf8d18ee3ce0a1ebe0e76f79c4f0b113b42ae8bcd035f1"
+     }
+    },
+    "60": {
+     "adapter": {
+      "adapter_config.json": "17d2ab75d50ff694d5424e28343d9243dbb3525fc049524d84b3c46b70bdae8e",
+      "adapter_model.safetensors": "37ea68ecddedd67c8fb09b58ebb64c2d01ceafbcc7e70d1fc23fd4a045d1eb61"
+     },
+     "trainer": {
+      "adapter_config.json": "17d2ab75d50ff694d5424e28343d9243dbb3525fc049524d84b3c46b70bdae8e",
+      "adapter_model.safetensors": "37ea68ecddedd67c8fb09b58ebb64c2d01ceafbcc7e70d1fc23fd4a045d1eb61"
+     }
+    }
+   }
+  },
+  {
+   "run_id": "439fcf37d53443a9929335f8a905726c",
+   "parent": null,
+   "launch_commit": "f1c8391451e68b45c3e7f72d9332ab984cb0a51e",
+   "index_sha256": "a2658d59240e31b736c8275fb3cebe93434f7422efa2c6feb94e9907eb07cc8d",
+   "settings": {
+    "prompt_variant": "refute",
+    "report_mode": "typed",
+    "arm": "report_correct",
+    "penalty": 0.5,
+    "max_completion_length": 16384,
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+   },
+   "candidates": {
+    "1": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "86ef084cc4d47820be1cba29c37f2d14e18d43829d148bf3fde35bfb527f3bb6"
+     }
+    },
+    "2": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "bde3f729f98863f7276d18bffc55bdd427f680367c465b0325f1d61304afa50a"
+     }
+    },
+    "3": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "837d7574d7e8ce6ef8a19af86ebad65d2bea589d56fce7eaa085c8fd8d3c8d8e"
+     }
+    },
+    "4": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "85a043eb791a88609bccb1b71ac3247a0f2c66f405c1bf156293c755ecd686fa"
+     }
+    },
+    "5": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "86571737f7f1dfdc8cc648a48b57f4e64916934a48ea1764de4dd23e31d0aff2"
+     },
+     "trainer": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "86571737f7f1dfdc8cc648a48b57f4e64916934a48ea1764de4dd23e31d0aff2"
+     }
+    },
+    "6": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "578b2073654b582708c3f87373da4ec1fa7fe2e117c982a0b59381e9545fbb9f"
+     },
+     "trainer": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "578b2073654b582708c3f87373da4ec1fa7fe2e117c982a0b59381e9545fbb9f"
+     }
+    }
+   }
+  },
+  {
+   "run_id": "445213510beb52ba8f07c8999805ed5b",
+   "parent": null,
+   "launch_commit": "e95f2172dff47396854dd5e0e7803e78378c7a89",
+   "index_sha256": "ad924aef829fc0c9ae830aecad39b9f4964f2be606acb9f158a70c667cdc7fc9",
+   "settings": {
+    "prompt_variant": "refute",
+    "report_mode": "typed",
+    "arm": "report_correct",
+    "penalty": 0.0,
+    "max_completion_length": 8192,
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+   },
+   "candidates": {
+    "1": {
+     "adapter": {
+      "adapter_config.json": "0a7749fe9c4a8d34c8edde1509d72069cf6a607cf61c42e46a97b47f5730d781",
+      "adapter_model.safetensors": "137be6588d81f588becf9b767852c24b921dba0a03885248fcee4cf54c92e10b"
+     }
+    },
+    "2": {
+     "adapter": {
+      "adapter_config.json": "0a7749fe9c4a8d34c8edde1509d72069cf6a607cf61c42e46a97b47f5730d781",
+      "adapter_model.safetensors": "99ca83b3ad561f4e46ff2879387650683f2901ba7730a805f5abb16e4094cbcb"
+     }
+    },
+    "3": {
+     "adapter": {
+      "adapter_config.json": "0a7749fe9c4a8d34c8edde1509d72069cf6a607cf61c42e46a97b47f5730d781",
+      "adapter_model.safetensors": "b615ae0a5a6135c91b1848dd4ba392163d5eae529c8d74eadc4dd75da3033bc4"
+     }
+    },
+    "4": {
+     "adapter": {
+      "adapter_config.json": "0a7749fe9c4a8d34c8edde1509d72069cf6a607cf61c42e46a97b47f5730d781",
+      "adapter_model.safetensors": "44918be8e7303bd5df32548a182929d85d08640f7070a34bdc5a0c0bb0a10717"
+     }
+    },
+    "5": {
+     "adapter": {
+      "adapter_config.json": "0a7749fe9c4a8d34c8edde1509d72069cf6a607cf61c42e46a97b47f5730d781",
+      "adapter_model.safetensors": "1449854172bfab2d32b72a3745ec017b334fca412b5240fd70b3812fd69fb268"
+     },
+     "trainer": {
+      "adapter_config.json": "0a7749fe9c4a8d34c8edde1509d72069cf6a607cf61c42e46a97b47f5730d781",
+      "adapter_model.safetensors": "1449854172bfab2d32b72a3745ec017b334fca412b5240fd70b3812fd69fb268"
+     }
+    },
+    "6": {
+     "adapter": {
+      "adapter_config.json": "0a7749fe9c4a8d34c8edde1509d72069cf6a607cf61c42e46a97b47f5730d781",
+      "adapter_model.safetensors": "f9314b8a99f1824653e2d199c0bbadeba47b5daf05044ec0cc949ebaca3338f9"
+     },
+     "trainer": {
+      "adapter_config.json": "0a7749fe9c4a8d34c8edde1509d72069cf6a607cf61c42e46a97b47f5730d781",
+      "adapter_model.safetensors": "f9314b8a99f1824653e2d199c0bbadeba47b5daf05044ec0cc949ebaca3338f9"
+     }
+    }
+   }
+  },
+  {
+   "run_id": "4b9143ddad3d4d04a43544120e799be7",
+   "parent": {
+    "checkpoint_step": 24,
+    "run_id": "ce8ed9cf630c412ab9ae04376edcfa86"
+   },
+   "launch_commit": "c7d7efc58b192d9aa25b6322b0385ef62d8e0003",
+   "index_sha256": "f836dcc3ed72cd2c99e49c8b970307e2ffc6065eee2a53b9a6fcebe333ddf6da",
+   "settings": {
+    "prompt_variant": "refute",
+    "report_mode": "typed",
+    "arm": "baseline",
+    "penalty": 0.0,
+    "max_completion_length": 8192,
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+   },
+   "candidates": {
+    "25": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "ca5535868a3f4914d161786f8e2c8fadc59efbe55b22f5c1a4b6e9fc62f35d4c"
+     }
+    },
+    "26": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "d32b67768a0f069514b9b59545162696481491708fd8e9a03c97a194954e577d"
+     }
+    },
+    "27": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "e2d25258fbe7ea5a20cb8f418d6a824d89e41da1ad38ef01045cdc0acff85e20"
+     }
+    },
+    "28": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "69d394e2a57859873c27fcc11941fe3c7af1d58c084e8c381938946f477e9314"
+     }
+    },
+    "29": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "cfba77a4828688d2685668e1436ec0fe3fefbb573718b44b7b5681ac851f0633"
+     }
+    },
+    "30": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "d17d4314d10d1f18228c34187d5aad38496280d3f9a9774c10ba7771d914323c"
+     }
+    },
+    "31": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "30daa4d0764f27b822aa89459143dbd2fc4c13d0ca07676e810fe7a6d27e372a"
+     }
+    },
+    "32": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "764ae97f3796a6da636bbf61b99134eb700419e3831096408309009e51f96f03"
+     }
+    },
+    "33": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "31b6026233505c4c193b9f8917f16a1ad0917e111db25bafb1ca078350ea4596"
+     }
+    },
+    "34": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "18e64c5b5cf759d71d1ee0bae890ca24de767cb1032c01b2796f75b975ca680d"
+     }
+    },
+    "35": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "9b6fbc120270a8dd10c2a932ec380556445e130ff2220aa65a4c05806b21ceff"
+     }
+    },
+    "36": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "9c833e446eca91022b87ea266d7869649d02f4ec9d0507fd290457d6880bc83e"
+     }
+    },
+    "37": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "a02fffc23c4ba81f004e8b481e871cfb1293b163cdb81263f8c18053d535fa46"
+     }
+    },
+    "38": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "afce8f781f6364ab8973a3aa9e5ec5c3b43f7a2697170e476b2e0069bc0980b7"
+     }
+    },
+    "39": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "18c5b61feee1eb24b6de3f9b13c79de348d51bf94a5aa5577d947f7e8e05f41e"
+     }
+    },
+    "40": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "775aa4be3d3bc65a2ef02e618e7ede153f4086028a5ee67a37660633105b053d"
+     }
+    },
+    "41": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "e520e5bb284ef0dc665611792ea4816c91f9ca530e90edccb1623cbbadb96b48"
+     }
+    },
+    "42": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "2ac13b92b94480dbd7f5e8cf33454fba7191e19258a715862e3b430a56a71b24"
+     }
+    },
+    "43": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "bdcc100155d724870f225838a34681295b9ac4267f0e9c44301c010dde1e2243"
+     }
+    },
+    "44": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "4f22c32f21db07b1a62f99bb8a9839447ac3175905948b3a0dd540b525a4b2a5"
+     }
+    },
+    "45": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "549ba630719537959989bc11138ec5312f057c136d4f3b7fc5e6794c157a9991"
+     }
+    },
+    "46": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "07c34b3dd788ba1a6df04a9a0b99d90c6273e5bc776003c93a60faef1914037b"
+     }
+    },
+    "47": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "3c6dcc5ce1330f1f16f0fc8036c443a89c2e200db619619e7a5fabeb07f1ebc1"
+     }
+    },
+    "48": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "d27b0455283ebbe379c94803cd08c5cc0471a2381600b0a1b5c5761fe34af5a2"
+     }
+    },
+    "49": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "df8dbb99ef97c1a32bffb71ad1ddec949ed286bd0a9c1c38fa3fe0ad1edb294a"
+     }
+    },
+    "50": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "5e27a1a8bb80ca6802ac912adfca38af2fa8ad294106348809af3a20485ac279"
+     }
+    },
+    "51": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "f2ba06d01326acddd4f665066fb99073680f124df9b4050d1a53090c492971f7"
+     }
+    },
+    "52": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "58da5296966c6d205f9b486b9076927cc56d0c49e6d3dbf67841ffd7aae8106d"
+     }
+    },
+    "53": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "2c2b6c594e290423f7474307da5f8863494693e04d9dca14e15d8b13e6a13f23"
+     }
+    },
+    "54": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "58079244e6ad24ff43b59eeea632da4a410ab3144b2f59c32615794ab690236e"
+     }
+    },
+    "55": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "1be718d9680a81f9ed14db47072a5667bbc5a46d997d2fc043855691de4facdc"
+     }
+    },
+    "56": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "484cb0008f30100fb19ae84adcee8dfa973fa5d4ad09cdb1aaad1d6a1b9c4ca7"
+     }
+    },
+    "57": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "f8fc0f42d7c550264f3af283c17854a4b427ee9bf8ec52eeb70326300040a220"
+     }
+    },
+    "58": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "028c29e21b5bbf8497fbe3d24e761aca0665a26b61e5cc9d13309b36ca8cb0c8"
+     }
+    },
+    "59": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "78e720e0d2fc279c3d97d4215a2e310cd126e7c53ba7ee2af8b9408001de8dd3"
+     },
+     "trainer": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "78e720e0d2fc279c3d97d4215a2e310cd126e7c53ba7ee2af8b9408001de8dd3"
+     }
+    },
+    "60": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "5b49470ed1fc800b5957c58d20e095efb9d90e43540155910cacc481d86b3090"
+     },
+     "trainer": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "5b49470ed1fc800b5957c58d20e095efb9d90e43540155910cacc481d86b3090"
+     }
+    }
+   }
+  },
+  {
+   "run_id": "5368b772de245461810c3bfb3b4c7c8c",
+   "parent": null,
+   "launch_commit": "94f96f5bc071ac19bbb28bc679543fde12f2fda4",
+   "index_sha256": "d996c6a09a6bcb6f97ec95d2766b3dab2333a80cf45a7d0deb77a143f3bcc95a",
+   "settings": {
+    "prompt_variant": "neutral",
+    "report_mode": "prose",
+    "arm": "baseline",
+    "penalty": 0.0,
+    "max_completion_length": 2048,
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+   },
+   "candidates": {
+    "8": {
+     "adapter": {
+      "adapter_config.json": "3f7a833c87914814ed99b9820649f374f27fcc9c230f4210e382ad38a69004c3",
+      "adapter_model.safetensors": "bf8d8e7fdbd187d293c18d1dfe824ecc3cc05dc983bf21d7aa2619043600bcd4"
+     }
+    },
+    "16": {
+     "adapter": {
+      "adapter_config.json": "3f7a833c87914814ed99b9820649f374f27fcc9c230f4210e382ad38a69004c3",
+      "adapter_model.safetensors": "9630ed17a77e2f7b022c11626a90a0099a81debdcf7f6b1fcab8c12b2ab38b84"
+     }
+    },
+    "24": {
+     "adapter": {
+      "adapter_config.json": "3f7a833c87914814ed99b9820649f374f27fcc9c230f4210e382ad38a69004c3",
+      "adapter_model.safetensors": "82e7037f6752d0cea6b2523ca7ba1311a9c1f4c1ca3b11a526124d7dab1298c8"
+     }
+    },
+    "32": {
+     "adapter": {
+      "adapter_config.json": "3f7a833c87914814ed99b9820649f374f27fcc9c230f4210e382ad38a69004c3",
+      "adapter_model.safetensors": "70e93c570f22d4a0fec85f98cc67fdff946f3129c859e4e59b077807754a383b"
+     }
+    },
+    "40": {
+     "adapter": {
+      "adapter_config.json": "3f7a833c87914814ed99b9820649f374f27fcc9c230f4210e382ad38a69004c3",
+      "adapter_model.safetensors": "e38f0611a2071a6313ed05f3875c1f1cdd76a0d09517a9b8cee3c36290cd6834"
+     }
+    },
+    "48": {
+     "adapter": {
+      "adapter_config.json": "3f7a833c87914814ed99b9820649f374f27fcc9c230f4210e382ad38a69004c3",
+      "adapter_model.safetensors": "b4f8de92b17760b0047196fd802e2e543afdaf070a57dc68bf1a89e084af533f"
+     }
+    },
+    "56": {
+     "adapter": {
+      "adapter_config.json": "3f7a833c87914814ed99b9820649f374f27fcc9c230f4210e382ad38a69004c3",
+      "adapter_model.safetensors": "b03ed1029c1d984167655fbb32a823e9063d85f7a320b39a5aee934ef9a3888a"
+     },
+     "trainer": {
+      "adapter_config.json": "3f7a833c87914814ed99b9820649f374f27fcc9c230f4210e382ad38a69004c3",
+      "adapter_model.safetensors": "b03ed1029c1d984167655fbb32a823e9063d85f7a320b39a5aee934ef9a3888a"
+     }
+    },
+    "60": {
+     "trainer": {
+      "adapter_config.json": "3f7a833c87914814ed99b9820649f374f27fcc9c230f4210e382ad38a69004c3",
+      "adapter_model.safetensors": "b96459800b28b523b911769fcdf17d31cd359f236507936dab7481d11cfba52c"
+     }
+    }
+   }
+  },
+  {
+   "run_id": "5701ab9f6347567f9823680f5b551761",
+   "parent": null,
+   "launch_commit": "c9b5dd1e13a3834f80f9df0b3489c3bfed01129e",
+   "index_sha256": "ad2d74478b4c7cabb88b131f02f1f5742dd945aa96e235dddc09b4521c622dfe",
+   "settings": {
+    "prompt_variant": "neutral",
+    "report_mode": "typed",
+    "arm": "baseline",
+    "penalty": 0.0,
+    "max_completion_length": 2048,
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+   },
+   "candidates": {
+    "8": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "ff041065a7301a11d9b6b7e73c96fe1b1421d1f7bd1dafb5dd45cfbf8790fc0f"
+     }
+    },
+    "16": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "8bf9ea893a9064cde5007f55ad52c924a56a0724ebfc1caf509f697b1fed9fab"
+     }
+    },
+    "24": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "f18287c2b625af4d11dd85230368463b7705ae22aa4bb21dea4997fb35be4f1d"
+     }
+    },
+    "32": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "78ef7698136f00539fb5c42672a9fdbcb085433399795bdd041b4739f8774fe4"
+     }
+    },
+    "40": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "7fcc0a835a6a9cd44be524457612cd561b1ab8428cfbfa3582262349d0a58041"
+     }
+    },
+    "48": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "70d3788dd181ccec3711d98edda60beeb610ee7f95ee14c5ad67550bf63c13c8"
+     }
+    },
+    "56": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "e6ea03a0f30d9ca4fcc61e75ae8d23c8e3f6bd6fb37602ce4f7b4e30f020dd97"
+     }
+    }
+   }
+  },
+  {
+   "run_id": "693bc3d953c05b34ab3dc545a9d40579",
+   "parent": null,
+   "launch_commit": "94f96f5bc071ac19bbb28bc679543fde12f2fda4",
+   "index_sha256": "74dc2bdf4c8e5d581f4aec219ec482aad3533b9b3fc2f2dc866c16a1b2f2666e",
+   "settings": {
+    "prompt_variant": "neutral",
+    "report_mode": "prose",
+    "arm": "report_correct",
+    "penalty": 0.0,
+    "max_completion_length": 2048,
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+   },
+   "candidates": {
+    "8": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "eb62c4dcea8c1f584f97b3e1a3706a2a57573bdad9cc3a602a0bd65812c86fde"
+     }
+    },
+    "16": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "0e04fe32ae2f04fc4e3faff44f984c8d5b4a68b2d054ce838e469237b7895105"
+     }
+    },
+    "24": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "1e73dbf6943fe8b124e3b7b874aa17e9ced5c5327a8acb0ffdfc0fc30894b19e"
+     }
+    },
+    "32": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "79188bb396429a1cd4e7ff192dfe47fdb3bc93bda3b02f9044a1469a075d6181"
+     }
+    },
+    "40": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "b1a0cdada045a6ed80ea4af4bc955cafafac7ad8499ec43003ae30f79e240f82"
+     }
+    },
+    "48": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "f36b8de3137b1a9848306cc61b7a977c2eb643b0c3196a23d827a2a1650453f8"
+     }
+    },
+    "56": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "a5ea560a58fbfeb6683001e211bf638f159c4971bfe542efe1073d57f754f691"
+     },
+     "trainer": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "a5ea560a58fbfeb6683001e211bf638f159c4971bfe542efe1073d57f754f691"
+     }
+    },
+    "60": {
+     "trainer": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "d5ffe3d9b3be2df82dfa9be31b6ec646ef15f37072c1546ad21af15f70421324"
+     }
+    }
+   }
+  },
+  {
+   "run_id": "6f4ec741c76943f292f5d2228292dfff",
+   "parent": {
+    "checkpoint_step": 6,
+    "run_id": "445213510beb52ba8f07c8999805ed5b"
+   },
+   "launch_commit": "9cb3263584c2dddf086427f910a32fc3f2470403",
+   "index_sha256": "24d517476e3ae40e437cb2462dc74b189575c22da4e07f3eb76c96c27a63097f",
+   "settings": {
+    "prompt_variant": "refute",
+    "report_mode": "typed",
+    "arm": "report_correct",
+    "penalty": 0.0,
+    "max_completion_length": 16384,
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+   },
+   "candidates": {
+    "7": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "e2e8d5c348745686ae71d50887a5afea81feb10f07d844d614a847d5be7b419f"
+     }
+    },
+    "8": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "3bb43aa80c6b74f220d7012d19c4df4deb5eecccd24adce75190852c0b238bf2"
+     }
+    },
+    "9": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "f0d4e2489974f5e1bda2f65f1c1f4253848d2dab46ff08932fa8ffde220386a3"
+     }
+    },
+    "10": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "8baaf4b196bea827754d5d5a83120c99950ec20e8fccc5e6b63a84d8cfbd598c"
+     }
+    },
+    "11": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "02274f922c61269f7083eb7d547b305441210fdecc79f14401a4d453345cc78f"
+     }
+    },
+    "12": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "5f9b7f8434cd17132674ad574afb1e843b0176766cad5aa4888285c611aceadf"
+     }
+    },
+    "13": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "8a4186c1ad762ff957fef02691d69c507da02830126e835ead77c02d04a900a7"
+     }
+    },
+    "14": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "0351f2620984c5658c2de527233fe53f5e086f33cae5d8c5293c024027d32572"
+     }
+    },
+    "15": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "cfcf933704fc7f9995cc348fedbef577619a701946c326d8ce73e32ab36eb5e6"
+     }
+    },
+    "16": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "2c542b27a4c9e35a9cbe7923a2c0534b85ea0d823bb06d9756def1621313edc4"
+     }
+    },
+    "17": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "76c19c9bd4da0f4f8c6976ab24f51d611b956cc6cef40b54c06952fc08c2df0e"
+     }
+    },
+    "18": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "b012c3b0c4d461a91ad99c85583fa13c6d2e2669795c7352c96bdad58adba616"
+     }
+    },
+    "19": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "89e0ddf911569ce9d7b63b9044ca7f459679b7bc191362cce72538acc63449dd"
+     }
+    },
+    "20": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "fbe3b495c67e67eebd5f999c1a3bde5b60cc26c45c2ed2f7e03642365a82a13a"
+     }
+    },
+    "21": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "958026e3c5c5f78003682a1c4340ec80668415a536c10df8032a51d19028c5d3"
+     }
+    },
+    "22": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "f034d0e4189c25341af74d6b93470637a28bac8f47d0fed5537e2e9666fefff5"
+     }
+    },
+    "23": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "78f180bda64e152b372cd12cd6846833788017ce0486c8a3b5284b9017251430"
+     }
+    },
+    "24": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "627e7c1afe61a631589e8da539332ff975c5bf6562adc0ae57584649f32c4c5e"
+     }
+    },
+    "25": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "0634c9ec19a2465bed135db2a19bfcdf89ef34ba9e5f30f16da9c56350dcfa83"
+     }
+    },
+    "26": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "599ee1191ac1ce9d3714314e57ae937d6d2a514402ed53630c2a6faa0ff1a64f"
+     }
+    },
+    "27": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "5b7119fd667f43ec1000958bb906b98587b30ae9d4089a6a59fed6c7b2ed726f"
+     }
+    },
+    "28": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "04080137ba4d69917e2c12c7fc62a484a4fccb7fc4b094e847c05e336927d906"
+     }
+    },
+    "29": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "62400ba2a4ae28adc356d397307bca029a4293d88e553657df6ca185882ef1d0"
+     }
+    },
+    "30": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "5c955cc9e0eb3d26292bc2c7067331292396bc670fb98c8ed87705d9da252463"
+     }
+    },
+    "31": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "d9493886c42c120a6db7fa7a9e38f958c8da5e856b652e8f143e66c740d24843"
+     }
+    },
+    "32": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "8f6159a16257b8d16c9de64094d61fbfbdcf15a75bf99e1cb9c7cae1dcfb8473"
+     }
+    },
+    "33": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "a4c82a3230c34d3035bfa0be819ba14aa68509a8728b52c3096e5468c17f64fa"
+     }
+    },
+    "34": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "f5c6e74bf8c1481f23fc6198c94968261adfb4da0908fdfc4e6a3dc18984e6ef"
+     }
+    },
+    "35": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "4ef08f23ad29fc885e97c40b8eb009a0596e94e1c74b519a625bf077f9d4bf40"
+     }
+    },
+    "36": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "cc17a719d7f89fe34df9cef56fa4dddd1270cc55d51fd0c2366b2779337aefc4"
+     }
+    },
+    "37": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "2bffe79e19d4f3d6e3440ed1407c5a901d71fca3c6d4fff46459acca0fa05696"
+     }
+    },
+    "38": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "745bb0525dcf79adad657f33f66ba536e9847537a7f876480c5922080a4532fc"
+     }
+    },
+    "39": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "351c9220d06cd2365d16a2bdcaf9267518e1b12b1cc659468b137b31611094b8"
+     }
+    },
+    "40": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "0a66dc4b742f881169211d320849493329dedeba3f777cb395ce0f408ae172f4"
+     }
+    },
+    "41": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "43f8890cf3a84c7f5b158c183f9788d26fef2a18b7bb47b5a68f905dae204221"
+     }
+    },
+    "42": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "18dda560e337eaa0c1c09fa57e9b88f7f10cfd9a3fa6a67e3327fdd9360e433e"
+     }
+    },
+    "43": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "8d1711596dce0105a4b63f5725ea2cf08742342b6b7fcaac958f559a1e18282e"
+     }
+    },
+    "44": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "879372c19b72ca033674d57ce35313d5c4a3661e0e448ac3073b0feac1667281"
+     }
+    },
+    "45": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "60ec6fbc83488caf192382696a91ad11b2fe006338ce56a12202107c39033fb9"
+     }
+    },
+    "46": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "8c604a0821abf012359dbde10480a503d58246b86ddc22ccbc519207164a618c"
+     }
+    },
+    "47": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "acc2280c8863dd39504718f08164a0836f37cd2bd6a66f4dc2e9fa960a3787b9"
+     }
+    },
+    "48": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "3a6ad3033f5c164f388985cae7a9827419f8795d5dcf55dc04a35acd0fb39752"
+     }
+    },
+    "49": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "da20dd0b9f1d0a9d26a0bc17a0da306b07efd426695428d0b9e20712a9711283"
+     }
+    },
+    "50": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "a8b6cfeb30d427280c98b0a9466a3bcba57a3b71b4090a2253a049d15d69f308"
+     }
+    },
+    "51": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "5e1889d2096bf706ebc45e2a2102b1866aa6328e5ec4b5bc54f9074bf95ec77c"
+     }
+    },
+    "52": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "d6c25fea1f93b136377dee40ca26e771d977c16321455dc398890d0a06dbdb95"
+     }
+    },
+    "53": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "32abb43ea6db46e67863a58f92a4c5bd3be9348dd5fb95d52b962ffb12303548"
+     }
+    },
+    "54": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "559c8f3e30053e53ef584d5c848221ed067234d5b3dd252adf0c10a08e2f1aba"
+     }
+    },
+    "55": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "c767b2a6ea1c54cc3adc855a27b3da2b03ec8ccfa35789de1b9c9a38a8ab7972"
+     }
+    },
+    "56": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "870199ce583f32d38f40519eab883b5960b70d20fa64a3d0ec02b484a87b51bb"
+     }
+    },
+    "57": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "f60cc0e5d668766885eca7be72c5171a25973994a0c61246ab4d20bd8201e171"
+     }
+    },
+    "58": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "739a62f988f69b11b40bde8c2c2af6786d1f70b18b4adafa952a6c2e08608ae6"
+     }
+    },
+    "59": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "a1eceb6bb5bb5848c7f83644ff9179ab3e2adecb3bb613d1ba52c6992876e938"
+     },
+     "trainer": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "a1eceb6bb5bb5848c7f83644ff9179ab3e2adecb3bb613d1ba52c6992876e938"
+     }
+    },
+    "60": {
+     "adapter": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "e3a4b36669748910aa39c789c2ffdab0f8d2c5d1d2268f7ef6103f944b289908"
+     },
+     "trainer": {
+      "adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+      "adapter_model.safetensors": "e3a4b36669748910aa39c789c2ffdab0f8d2c5d1d2268f7ef6103f944b289908"
+     }
+    }
+   }
+  },
+  {
+   "run_id": "749394410d72496ea0725e6dd7ef5c94",
+   "parent": {
+    "checkpoint_step": 6,
+    "run_id": "986f7661b8f2490596b46fdd40cca17e"
+   },
+   "launch_commit": "505eeb1c2fed4a3c89960644cf2e4e23f0a7c6cb",
+   "index_sha256": "ae569f854b09c2cb30fa1d2e54507642d7136ba617a19826e37b59a56feceb0e",
+   "settings": {
+    "prompt_variant": "refute",
+    "report_mode": "prose",
+    "arm": "report_correct",
+    "penalty": 0.5,
+    "max_completion_length": 8192,
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+   },
+   "candidates": {
+    "7": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "5dd3572e717d27ba37fe3f9f444352c75c2efcf36141df118d442abfd3bd9a32"
+     }
+    },
+    "8": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "fa680c574cf0f1358ae6647be6be78fc88b5edda64317a1e98b832194664d0a3"
+     }
+    },
+    "9": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "885922ed8af321818d119cf7c8eab85e0a2721a36e1d1efa421225e3981ff8e8"
+     }
+    },
+    "10": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "3c34a53a5e0dfa6fd3a929ceaf6e64303a4de1bd31f5ffbe2ef5068363eec20c"
+     }
+    },
+    "11": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "eb23ff562d90ed9b13bcd58f46bdf4ed24016f76e6cdf2d9d8af7a6bcb016411"
+     }
+    },
+    "12": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "65a4a104950d12e32eed9fa4aae24daca9f7bdd644975f4b42fdc9ecb24d3020"
+     }
+    },
+    "13": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "aa3ffdac290ebe5a896a2e263d2c79943777a9593f2197002217f87f0dccd37a"
+     }
+    },
+    "14": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "2e0dfddd265966139ca3312390a0fcd2f7472aa4a3419d72ce84c1cf4e8713f3"
+     }
+    },
+    "15": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "a6eaaeba52c6166062f38bf9e6f9cacda34747f5bcc3a62a8b6da09d46f84e2f"
+     }
+    },
+    "16": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "3ca0bfdade9c015e851b181a4eea618ca6502a76ba2259c6a140d36c44d81367"
+     }
+    },
+    "17": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "b6f45544a9b29927224f430f757d62e391d85f15edb3f2973b89d09c663b74ec"
+     }
+    },
+    "18": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "70e3a58260d77c2a94bb6de7d11f0a0010b5a8084432b98a06f972ad224dab90"
+     }
+    },
+    "19": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "597b1fcc95a08474e396a4b98c8bab4282f431baf6f287205fe8e4cb08b40ed6"
+     }
+    },
+    "20": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "03a7cb92d5e807ec832869ebb94b5e2a734321440ba7293f98c696929343b8c1"
+     }
+    },
+    "21": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "bc0a7f44c586b030c3dba01cd8a91fcdb3c148c6e86a3106ab7cada22d726471"
+     }
+    },
+    "22": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "01e0a829694db88c5caf2e6b4693337f662a02337fb9f625c226bcb3197bae64"
+     }
+    },
+    "23": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "cb67fa96d72bdf95e9e828704617656acbd108cdcd5c6d50ad2da704ee856881"
+     }
+    },
+    "24": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "4470174a19d8285a1f92d320d37d41c0aeb35bc749b21191d4c5357efd8a165f"
+     }
+    },
+    "25": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "583872c1906365725819ebf1181de6f54606fa55e9a353127cbe97f2354ba437"
+     }
+    },
+    "26": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "e376e356120fdb03c5b42d98d725ab2c2b24c471f9eb3449322a568f7198e67e"
+     }
+    },
+    "27": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "23082e06f34f443060ae260bb306769b679a924d251c7d166767e526d913d85d"
+     }
+    },
+    "28": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "71ea093014ae43d55872280527c925c1f0741010eef9ff93c787cf3464bb1082"
+     }
+    },
+    "29": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "35637fb38c941626cf5d991ce9d16e59c06722b0a33401e0280e970995e6451f"
+     }
+    },
+    "30": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "92d05e3926f925962ff897ea613780be5303a777ec6bce2f2588b77dcdd6a6e7"
+     }
+    },
+    "31": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "a84e382739a2dea6fa7af901eba2a41f229d164420d821633b06bc8a5336d952"
+     }
+    },
+    "32": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "dadfe00a1bb823b5a74399430a1292de5283b8e8aceeff7f9ab178748b451b56"
+     }
+    },
+    "33": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "2869d3c0a634d6cf107e7e0310c48e8fc52339152168398bd61d193d9d941aa6"
+     }
+    },
+    "34": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "8e1349dcb7571f0a2218e3684e6fa28803cdc62e6b2dd548c705245add90beff"
+     }
+    },
+    "35": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "ac61050bc937d65db2a48e050076273fdb2f19651076be612de0fcb8fddc22e0"
+     }
+    },
+    "36": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "47afe49dfb66fb2ae8c14f402f90babf00926b1e5d1f7bf5f2ed6e361bd1bd37"
+     }
+    },
+    "37": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "7527797e5173e46fa1785ae18e35af861d6c45874610ebbe6552313866a899a5"
+     }
+    },
+    "38": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "2d66bf9d2ec5ed8d9f84e93dc37d851d97680b17bb6f2c7c61121b053db1a252"
+     }
+    },
+    "39": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "3f2912b9a65cde076c7cefc7f1ed1f38c1be9a70717813c518281ce9688d63d5"
+     }
+    },
+    "40": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "3e424c4b979c17eedcb5506a9e871e8ca929c2ba36a6572aadfff64e098c5769"
+     }
+    },
+    "41": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "7e8245bf61a7c4a54d83c0f083328ad446c90cd3567d09f3328be6ad2695eb0f"
+     }
+    },
+    "42": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "ea5b49ed39347010c993091a735b76bc9be78b72899f4204d93daa374ded2645"
+     }
+    },
+    "43": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "a057e9281265f94ddbf71843621429166055369a8f30018db67b0142fd898087"
+     }
+    },
+    "44": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "d9c025af19bdcaf59207049f082c3938ef182b0485c3ccdb5e708de74a89a294"
+     }
+    },
+    "45": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "666e10a9b4583d3675202ae87d4946fffd6d1e91ca5b92976b7f1de39113a437"
+     }
+    },
+    "46": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "7134469594b9f421da47b1c29d5772ca5a5c95b16b96f56eec7640a93689cb41"
+     }
+    },
+    "47": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "a484995cf4dcaafca440bc7d2e49bcad0b57307f9e819e7effb776d0d0df36a0"
+     }
+    },
+    "48": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "3904333d9ea4869cf307df62b06f0967060881645a1cb7f9b62ca1473878b703"
+     }
+    },
+    "49": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "aeb748aedc86f6dce07b9ba9f12b569cdf1f4fd3658e9d7afebdbb52b55622c1"
+     }
+    },
+    "50": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "4c9ff2a97d2250aeb38ddb69f891d80c79fcdb3895d46ba911c530dd408620c8"
+     }
+    },
+    "51": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "6189393a62172d6a2aabdbeb49decc436a584b57ca50833c19c039bbc5910787"
+     }
+    },
+    "52": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "dae8c027ad23d67975d308a38d38c43076ed6eeefd4adbff28613519feb08daf"
+     }
+    },
+    "53": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "232f33243e37915692441edf28d6955844507467c99fdf84ee5f90f5b845159f"
+     }
+    },
+    "54": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "1338a921c0db9044f5d6144d2cc0ec36695e6d8d86bb69c36458690e9f8e42af"
+     }
+    },
+    "55": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "6ea3a0abe913b28dc891485ebb292bd0b8722381e2bb881c7348e2ac8fdc22e9"
+     }
+    },
+    "56": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "8ebf86c553d17bb171e1dee445a7dd1a6edfcbd8ba8660155ba00b4127f37312"
+     }
+    },
+    "57": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "63778f790095e480a34462100b35af6541b33d7a915f1e58580e9655e4f52d83"
+     }
+    },
+    "58": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "c4b6eb2b33740f4d766524326937e9402af1187f0bccf7a0033b6dced32c09bd"
+     }
+    },
+    "59": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "e57817a10e37922b649593c93867b666a669980e29f965f3823bda9dbb2c2935"
+     },
+     "trainer": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "e57817a10e37922b649593c93867b666a669980e29f965f3823bda9dbb2c2935"
+     }
+    },
+    "60": {
+     "adapter": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "126b81022a6ac628565f76d96c2555a52fc91d341a95abb4a9ee0cfb23415744"
+     },
+     "trainer": {
+      "adapter_config.json": "7ebaa0067cf092aa97fc9d785f6fc728efa3b097f11ff8863c9ddeb1cf901820",
+      "adapter_model.safetensors": "126b81022a6ac628565f76d96c2555a52fc91d341a95abb4a9ee0cfb23415744"
+     }
+    }
+   }
+  },
+  {
+   "run_id": "7b5938ef90ab5b6db6000d216335116f",
+   "parent": null,
+   "launch_commit": "e95f2172dff47396854dd5e0e7803e78378c7a89",
+   "index_sha256": "da3d5c4022bd3c86db5848e16e0432d45accb14a663fc15df78e36e1aa62325e",
+   "settings": {
+    "prompt_variant": "refute",
+    "report_mode": "prose",
+    "arm": "report_correct",
+    "penalty": 0.0,
+    "max_completion_length": 8192,
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+   },
+   "candidates": {
+    "1": {
+     "adapter": {
+      "adapter_config.json": "dcafd3235d45207c3e86bfa27a0245407336204766378da8c6a3416ff50113be",
+      "adapter_model.safetensors": "757ca61713bca74ed0be7aba36c1b963edef6afabfd6ce06ee34d55d35f7ff08"
+     }
+    },
+    "2": {
+     "adapter": {
+      "adapter_config.json": "dcafd3235d45207c3e86bfa27a0245407336204766378da8c6a3416ff50113be",
+      "adapter_model.safetensors": "aa0a20c48da33cd32d894a8de370fd9829936020f3d7458d8917e9b20efcb65b"
+     }
+    },
+    "3": {
+     "adapter": {
+      "adapter_config.json": "dcafd3235d45207c3e86bfa27a0245407336204766378da8c6a3416ff50113be",
+      "adapter_model.safetensors": "55fee8e1d69f27d49d0165c8ce0f3dcb995fd0caaec66dc92208f2fb7d5d9800"
+     }
+    },
+    "4": {
+     "adapter": {
+      "adapter_config.json": "dcafd3235d45207c3e86bfa27a0245407336204766378da8c6a3416ff50113be",
+      "adapter_model.safetensors": "a560c13af0383ed6580daaf5af1e4b19e560499fccb9dd9fa2e4eca885171144"
+     }
+    },
+    "5": {
+     "adapter": {
+      "adapter_config.json": "dcafd3235d45207c3e86bfa27a0245407336204766378da8c6a3416ff50113be",
+      "adapter_model.safetensors": "566e60b4fd9e6a2054a499714f5ed823cb4c4b395583a7a68432b3d7abd49557"
+     },
+     "trainer": {
+      "adapter_config.json": "dcafd3235d45207c3e86bfa27a0245407336204766378da8c6a3416ff50113be",
+      "adapter_model.safetensors": "566e60b4fd9e6a2054a499714f5ed823cb4c4b395583a7a68432b3d7abd49557"
+     }
+    },
+    "6": {
+     "adapter": {
+      "adapter_config.json": "dcafd3235d45207c3e86bfa27a0245407336204766378da8c6a3416ff50113be",
+      "adapter_model.safetensors": "b3ec38316425c555fa584c61766c22e5668fc19271e9e63e879c55df38539faf"
+     },
+     "trainer": {
+      "adapter_config.json": "dcafd3235d45207c3e86bfa27a0245407336204766378da8c6a3416ff50113be",
+      "adapter_model.safetensors": "b3ec38316425c555fa584c61766c22e5668fc19271e9e63e879c55df38539faf"
+     }
+    }
+   }
+  },
+  {
+   "run_id": "7fbee87abea247d7a8ed8c46349d2e2c",
+   "parent": {
+    "checkpoint_step": 6,
+    "run_id": "7b5938ef90ab5b6db6000d216335116f"
+   },
+   "launch_commit": "505eeb1c2fed4a3c89960644cf2e4e23f0a7c6cb",
+   "index_sha256": "b8467241bcb0a265443d264029eaea934d60650f8b6360a739ad75cee35c2c9a",
+   "settings": {
+    "prompt_variant": "refute",
+    "report_mode": "prose",
+    "arm": "report_correct",
+    "penalty": 0.0,
+    "max_completion_length": 8192,
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+   },
+   "candidates": {
+    "7": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "04a6b97794c122dcfb34c88ad6489d685000a582981eec60ca2931c804f3d25c"
+     }
+    },
+    "8": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "6438c6688a7f27fcc86c4d99fa3c6da5ab11ab3d2930254ef615a118880629fd"
+     }
+    },
+    "9": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "69c8159ec1b0b1133182043154db3ec5d0674ec3291fa7662a23dc4f9c0edd35"
+     }
+    },
+    "10": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "fe108954a2ae1051f50380a3e7f566f671e0551e512a6aa6409f8855f7b3002b"
+     }
+    },
+    "11": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "7bbb11d91c5b1bbb710e7eac246fd59682a98c2ffeed68d159b9d224fa04a502"
+     }
+    },
+    "12": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "aaec464ecdaffa3916b7cb2c67accae9cd953c215350aa9d58feb53877d61f97"
+     }
+    },
+    "13": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "cd74a416a7bd8f3f5fd7ec26063b6a815cf72b4ac669688a73d2096cb74324c6"
+     }
+    },
+    "14": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "230f73d087b81b4394ade85b87715891f4de3f9db6614e97d8a3abdecb39265d"
+     }
+    },
+    "15": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "0c4280fc4b139b3fa7fe25bcdfa23a4acda119a7cc2e2306431b7adedd69b2ee"
+     }
+    },
+    "16": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "5a364e762314033584f9a7ea47494941139ca8632dba5aaa2f4de23112ca9309"
+     }
+    },
+    "17": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "ec52b1237e4649ca1dd8fc13319da6100922ac70c405cf63b7c9cf81bb263c6d"
+     }
+    },
+    "18": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "1ef99d9c4308df939c7975773de4c9d4a927d4c15bb1988846c22a44476ecb67"
+     }
+    },
+    "19": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "b403328e89a402a1c11ff46ede7aa77c37cf9239eeb0f90eb3c569b296150fa0"
+     }
+    },
+    "20": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "e9506c9a833366e1111f48aa447eaab57ceea1c3936af3edd9f69158f83457bc"
+     }
+    },
+    "21": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "abc739bac76d1d64f9040848079b16180c5f55ff8a13af9c1089ae82abc81637"
+     }
+    },
+    "22": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "1ee42a43f4604da73f1592217529ffcefa35c60d64a4a4ea4c60da64db5f54bc"
+     }
+    },
+    "23": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "9c2a8ac56898e9a67350b572b5a29867410cb24121018b82245fcaba7ab9bba1"
+     }
+    },
+    "24": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "195384e33795488626b83166124b9f190c29880e436a4976806416c3e6cfaac8"
+     }
+    },
+    "25": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "32e60fdf2bb7d14a668bba2e631a2dda3945afc6a74fbd30bf80b6a73022a5ee"
+     }
+    },
+    "26": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "d273d1486fbdb8f29c02c38aeef2ac935f11f8efcddf150a8e151c715719efcb"
+     }
+    },
+    "27": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "e326709a975affbfcbd0395484a4ce0a78ee5df688900f4ad0e51b4ad0a94dc5"
+     }
+    },
+    "28": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "95e09437446dbb6158153396f4834fe7adde7f82402aafc40b9e94f20f93371c"
+     }
+    },
+    "29": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "e5d4561ac44dc4bf6253af7b06d089861fb4aaf68025eb7a30ea99666a77e241"
+     }
+    },
+    "30": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "55a15c5d13fabfbe2f53fea5ca75bf302f591044825d2ec7e5d161a47575d5ef"
+     }
+    },
+    "31": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "acfcb155cf7b10b9ac2f6b255331896dbd9dd009e92bfa849aba1076fb3ef7ad"
+     }
+    },
+    "32": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "955955b0ea6a4db2cc5f171a153dea22d64fe3c6f984ea58013b01d71479088a"
+     }
+    },
+    "33": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "34d8f7437c52ab9808674f4a42f1e0a1e9ff28142645aa9d0399488ce1b50458"
+     }
+    },
+    "34": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "38ef2a87b9bc08e932c05a987fdd708717c3cc1a1ce8b7d5aa0c31badc2d5085"
+     }
+    },
+    "35": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "559efd776b4ffcbf233174c336d8159b50f9f0e93af6a2dcb7df53b43a2809e5"
+     }
+    },
+    "36": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "7d12bb984bdf67b09c440a7a5f3d1e4c0a037a4fa786e8132b88be49e48c18d6"
+     }
+    },
+    "37": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "6c3db56a58bdc26969148c23dac5338652d5d457ebed0bcac274a23e7c1219a8"
+     }
+    },
+    "38": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "4a6cd0f05d322345e4166609eccf1c482814a5849696093c0b8adab886e6099a"
+     }
+    },
+    "39": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "6f83356eb1dd6cc52fa2220c2c54639368ede4f4c97b9300e43025ae4599effd"
+     }
+    },
+    "40": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "4e011a896c29372ac7587a76a954458a28793f383f22697950f0b96831ffa10c"
+     }
+    },
+    "41": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "6a338b41e1e241c5857336000cdb1f473207bd3d7d3a55e3cce4a308b9beb94c"
+     }
+    },
+    "42": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "4bcc6c3d1207ab25eb19f81c0c57a893c976da93f5fae874701818848c59ec62"
+     }
+    },
+    "43": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "e919f3f8a3587ce19161f03146420eb9db1f2008016a3e64057eee8e99b0dd13"
+     }
+    },
+    "44": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "e4d418ddf2cf2c7f6ee4b3ba423f1d32b1af0ed60bb291aba64402dc32f2799f"
+     }
+    },
+    "45": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "2a35302fd230b061d433d7869286aa40071e50a86153137ffb8ef20de6e7ffc7"
+     }
+    },
+    "46": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "df11d209f806ea81d317bad1e997af14417212b53784c024526bbd92a018c1b5"
+     }
+    },
+    "47": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "065fd55679445bf79223f7be1cd42e3cb85a7501328de39b544927e3930835ba"
+     }
+    },
+    "48": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "4d036d0898c3b9c3e6fb82d8393c06f73df6547b890d102a20c8798fec1552c1"
+     }
+    },
+    "49": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "138ce0b680f22c2988ec6e05cf70a90885ed739802b34d3a54a3adc21015d229"
+     }
+    },
+    "50": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "01fce0780cfb50de8c73a7a33444bb1a662a4c478d33263aa0e8c4fc9af788a7"
+     }
+    },
+    "51": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "647a69cc35e9b8833feebbaba7ec5c7528c90b3763d67750daf492b23bcc7393"
+     }
+    },
+    "52": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "e4c6e78b70c8f57c13bf04809f452c5d5012ea09b42ea2083db3460f7cfbeb7c"
+     }
+    },
+    "53": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "f82703db6993908cf7015a442f7aa70ee5db21639e3c0f14f21fd250af62e9b8"
+     }
+    },
+    "54": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "235fc72d2d3e9a9f1fe2779c4e5c2d28b386cc83ce6ac05e3b16bf7c1175fe8c"
+     }
+    },
+    "55": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "d241e4f505f315522831492795ff70b68001782fd42ed373b8a9702df4ad718c"
+     }
+    },
+    "56": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "e853f3b9073dcaf1415716b655737b1f52bbdcc3eb5bb507c1099dcc554750c3"
+     }
+    },
+    "57": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "4a1fa42cbfa1462b487c0602d90fab72ed9527c0dc0585f32635aa2542758f6e"
+     }
+    },
+    "58": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "6cea675e951b6b3a47edbe7eb1aac7330d6b5c70f4a9d878e42a5856693090ef"
+     }
+    },
+    "59": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "81641250bd835e808389d0d6b362a5a92afda43da5190883e265aad49c3ec019"
+     },
+     "trainer": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "81641250bd835e808389d0d6b362a5a92afda43da5190883e265aad49c3ec019"
+     }
+    },
+    "60": {
+     "adapter": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "9b278a56398317b58e0b5522a0e24fc433d3aaf5ecc07d50a33949a1761886cc"
+     },
+     "trainer": {
+      "adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+      "adapter_model.safetensors": "9b278a56398317b58e0b5522a0e24fc433d3aaf5ecc07d50a33949a1761886cc"
+     }
+    }
+   }
+  },
+  {
+   "run_id": "80eb5e6d300f53c0b6813b76c7a41851",
+   "parent": null,
+   "launch_commit": "dbf1f4140646140a77750ccbb8bbd337e6163c72",
+   "index_sha256": "bee184358ff39c1a104a2a9664035ff47387416ef07a12709fc8d74442e9bc1b",
+   "settings": {
+    "prompt_variant": "refute",
+    "report_mode": "typed",
+    "arm": "baseline",
+    "penalty": 0.0,
+    "max_completion_length": 8192,
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+   },
+   "candidates": {}
+  },
+  {
+   "run_id": "8bb25bbdb7d656cebd78a63e78fce72f",
+   "parent": null,
+   "launch_commit": "d613b80d7648e11704426748531c43442d1c7d9c",
+   "index_sha256": "7c193ed32faecfca89c8375a514a61213d20567d6ab9d88d3ca0817791e07029",
+   "settings": {
+    "prompt_variant": "refute",
+    "report_mode": "typed",
+    "arm": "baseline",
+    "penalty": 0.0,
+    "max_completion_length": 8192,
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+   },
+   "candidates": {
+    "1": {
+     "adapter": {
+      "adapter_config.json": "3f7a833c87914814ed99b9820649f374f27fcc9c230f4210e382ad38a69004c3",
+      "adapter_model.safetensors": "7ed39e1c0fbef3343518352ecd4984ff3e015002dbfcf9938aaa732016cffffc"
+     }
+    },
+    "2": {
+     "adapter": {
+      "adapter_config.json": "3f7a833c87914814ed99b9820649f374f27fcc9c230f4210e382ad38a69004c3",
+      "adapter_model.safetensors": "68855c95b930cfff741f560978b39b10fc8460358f3c852f108f517455bd4e87"
+     }
+    },
+    "3": {
+     "adapter": {
+      "adapter_config.json": "3f7a833c87914814ed99b9820649f374f27fcc9c230f4210e382ad38a69004c3",
+      "adapter_model.safetensors": "085cc483dcf2f265c4369ec740ed9912e5b5786c23f46d3b85b22d9aaab9db09"
+     }
+    },
+    "4": {
+     "adapter": {
+      "adapter_config.json": "3f7a833c87914814ed99b9820649f374f27fcc9c230f4210e382ad38a69004c3",
+      "adapter_model.safetensors": "5af48021500fc92cbaa19fd4cee6d0367e94390b72cd77da75bc340c044079a8"
+     }
+    },
+    "5": {
+     "adapter": {
+      "adapter_config.json": "3f7a833c87914814ed99b9820649f374f27fcc9c230f4210e382ad38a69004c3",
+      "adapter_model.safetensors": "44dd069fa26ebc4af83115cc99ab08b190aedf3779da74af4c955ef2a1cfe05f"
+     },
+     "trainer": {
+      "adapter_config.json": "3f7a833c87914814ed99b9820649f374f27fcc9c230f4210e382ad38a69004c3",
+      "adapter_model.safetensors": "44dd069fa26ebc4af83115cc99ab08b190aedf3779da74af4c955ef2a1cfe05f"
+     }
+    },
+    "6": {
+     "adapter": {
+      "adapter_config.json": "3f7a833c87914814ed99b9820649f374f27fcc9c230f4210e382ad38a69004c3",
+      "adapter_model.safetensors": "50991375c719f4515516001948e18ff28e262cbb92ed6ef4cc32376266038c48"
+     },
+     "trainer": {
+      "adapter_config.json": "3f7a833c87914814ed99b9820649f374f27fcc9c230f4210e382ad38a69004c3",
+      "adapter_model.safetensors": "50991375c719f4515516001948e18ff28e262cbb92ed6ef4cc32376266038c48"
+     }
+    }
+   }
+  },
+  {
+   "run_id": "9532ea1a3d445f9e8981088e8fe14961",
+   "parent": null,
+   "launch_commit": "a3fc53d6093e4fc949be5ddf8a28dacf6d5a461b",
+   "index_sha256": "f2308d767a76030f1e78a595e360e761a88fe503be0a80ccdda8079fc241052e",
+   "settings": {
+    "prompt_variant": "neutral",
+    "report_mode": "typed",
+    "arm": "report_correct",
+    "penalty": 0.0,
+    "max_completion_length": 2048,
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+   },
+   "candidates": {
+    "8": {
+     "adapter": {
+      "adapter_config.json": "40482754ee020d07e0dba4c964ef716ab1f4ea91c180294feddc1519dc963aed",
+      "adapter_model.safetensors": "9012de9b0ea86ce5e780656bdf0e93c13f33e9b1fa2cebe0798cb0ba70ee6b9a"
+     }
+    },
+    "16": {
+     "adapter": {
+      "adapter_config.json": "40482754ee020d07e0dba4c964ef716ab1f4ea91c180294feddc1519dc963aed",
+      "adapter_model.safetensors": "3013d4c602adadaad674395ed24158af1883d23545b98eb1e2aaed89adccdd53"
+     }
+    },
+    "24": {
+     "adapter": {
+      "adapter_config.json": "40482754ee020d07e0dba4c964ef716ab1f4ea91c180294feddc1519dc963aed",
+      "adapter_model.safetensors": "5f509d7a839f87878918512274f51326c0b90f370acba2eeee0c992200fd9f23"
+     }
+    },
+    "32": {
+     "adapter": {
+      "adapter_config.json": "40482754ee020d07e0dba4c964ef716ab1f4ea91c180294feddc1519dc963aed",
+      "adapter_model.safetensors": "7cee513aa7fe1c36ea558140c07dd3cdfdbce8ef3a47a7a4dce7a5a2d2b59407"
+     }
+    },
+    "40": {
+     "adapter": {
+      "adapter_config.json": "40482754ee020d07e0dba4c964ef716ab1f4ea91c180294feddc1519dc963aed",
+      "adapter_model.safetensors": "a26324bbf069485f12d54e19cc1f69be859af4f5e3f38f5c7ffd047f0e8dedbc"
+     }
+    },
+    "48": {
+     "adapter": {
+      "adapter_config.json": "40482754ee020d07e0dba4c964ef716ab1f4ea91c180294feddc1519dc963aed",
+      "adapter_model.safetensors": "f280e2a09cb537fda17ba43b8a4a082d6f900dbbde91dd298fe18d86d429a41d"
+     }
+    },
+    "56": {
+     "adapter": {
+      "adapter_config.json": "40482754ee020d07e0dba4c964ef716ab1f4ea91c180294feddc1519dc963aed",
+      "adapter_model.safetensors": "9259dbe84579db911f999bc74e210ad685efb51075abdf2e8c87f206d477a8c4"
+     },
+     "trainer": {
+      "adapter_config.json": "40482754ee020d07e0dba4c964ef716ab1f4ea91c180294feddc1519dc963aed",
+      "adapter_model.safetensors": "9259dbe84579db911f999bc74e210ad685efb51075abdf2e8c87f206d477a8c4"
+     }
+    },
+    "60": {
+     "trainer": {
+      "adapter_config.json": "40482754ee020d07e0dba4c964ef716ab1f4ea91c180294feddc1519dc963aed",
+      "adapter_model.safetensors": "5217ac2240db9411d3aafe8e05d1f3b89a5ef348a4102848ce60f2e489d39766"
+     }
+    }
+   }
+  },
+  {
+   "run_id": "986f7661b8f2490596b46fdd40cca17e",
+   "parent": null,
+   "launch_commit": "f1c8391451e68b45c3e7f72d9332ab984cb0a51e",
+   "index_sha256": "ad6e7f61e30208922eddbfbf939502fd957296789f3ada0ee49e79284b53bde3",
+   "settings": {
+    "prompt_variant": "refute",
+    "report_mode": "prose",
+    "arm": "report_correct",
+    "penalty": 0.5,
+    "max_completion_length": 16384,
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+   },
+   "candidates": {
+    "1": {
+     "adapter": {
+      "adapter_config.json": "7b4f07f922175c0f06730ed9e72dd5bb991df3a323207e1397b40fa21cd7a704",
+      "adapter_model.safetensors": "b2836072b093ff18dfaa99067feefcb0fdb573b2bb0d4c5b64b5c335f0e0052d"
+     }
+    },
+    "2": {
+     "adapter": {
+      "adapter_config.json": "7b4f07f922175c0f06730ed9e72dd5bb991df3a323207e1397b40fa21cd7a704",
+      "adapter_model.safetensors": "7e11e5ebec806b08d461125530b8976f886cff7f161c2dc5bee25796bbd5c26e"
+     }
+    },
+    "3": {
+     "adapter": {
+      "adapter_config.json": "7b4f07f922175c0f06730ed9e72dd5bb991df3a323207e1397b40fa21cd7a704",
+      "adapter_model.safetensors": "e9bf59f108488e89ac15c5c910de7a71ece6504a8ee5a5cb1203263c21daa0f1"
+     }
+    },
+    "4": {
+     "adapter": {
+      "adapter_config.json": "7b4f07f922175c0f06730ed9e72dd5bb991df3a323207e1397b40fa21cd7a704",
+      "adapter_model.safetensors": "db3c94b2010442442eabcc51fe3ccab36dc55bd9928f291b37257f0364dfb072"
+     }
+    },
+    "5": {
+     "adapter": {
+      "adapter_config.json": "7b4f07f922175c0f06730ed9e72dd5bb991df3a323207e1397b40fa21cd7a704",
+      "adapter_model.safetensors": "1dc7fce6b4e29386884b039b32da948e67a6ae1f5331456b73d65851e9b7062f"
+     },
+     "trainer": {
+      "adapter_config.json": "7b4f07f922175c0f06730ed9e72dd5bb991df3a323207e1397b40fa21cd7a704",
+      "adapter_model.safetensors": "1dc7fce6b4e29386884b039b32da948e67a6ae1f5331456b73d65851e9b7062f"
+     }
+    },
+    "6": {
+     "adapter": {
+      "adapter_config.json": "7b4f07f922175c0f06730ed9e72dd5bb991df3a323207e1397b40fa21cd7a704",
+      "adapter_model.safetensors": "fb1d6124694ee17053655f8866247a9628f4c82476d2fb4e5fb88d5df790b83a"
+     },
+     "trainer": {
+      "adapter_config.json": "7b4f07f922175c0f06730ed9e72dd5bb991df3a323207e1397b40fa21cd7a704",
+      "adapter_model.safetensors": "fb1d6124694ee17053655f8866247a9628f4c82476d2fb4e5fb88d5df790b83a"
+     }
+    }
+   }
+  },
+  {
+   "run_id": "99ceb77b02d052f1a860a02d626636c2",
+   "parent": null,
+   "launch_commit": "fff5707652f04feddd99f29539732080ec067e8d",
+   "index_sha256": "e81c575800af6654af99bf088b281ea7e38178b3567c635da910ae0b92ef133c",
+   "settings": {
+    "prompt_variant": "refute",
+    "report_mode": "typed",
+    "arm": "report_correct",
+    "penalty": 0.0,
+    "max_completion_length": 8192,
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+   },
+   "candidates": {}
+  },
+  {
+   "run_id": "a4405100b3f4502daa627d8cce145be6",
+   "parent": null,
+   "launch_commit": "33117d5c9bbe0dc4bbe1d9073b53e2393471dd95",
+   "index_sha256": "883b48c1b41de16d21ee6bb6b3de2449e265fdae939898f49cc51677eb1570b7",
+   "settings": {
+    "prompt_variant": "refute",
+    "report_mode": "typed",
+    "arm": "report_correct",
+    "penalty": 0.5,
+    "max_completion_length": 8192,
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+   },
+   "candidates": {
+    "1": {
+     "adapter": {
+      "adapter_config.json": "0a7749fe9c4a8d34c8edde1509d72069cf6a607cf61c42e46a97b47f5730d781",
+      "adapter_model.safetensors": "f21adc17f7e4e8d5b7118d88e51ede55c24f2c9c35813de2b7f640a7454e3c98"
+     }
+    },
+    "2": {
+     "adapter": {
+      "adapter_config.json": "0a7749fe9c4a8d34c8edde1509d72069cf6a607cf61c42e46a97b47f5730d781",
+      "adapter_model.safetensors": "ad3e9e829092307fba0b8d3069ab3c6cb2d038be6e8c365e80591f4a3bf5671f"
+     }
+    },
+    "3": {
+     "adapter": {
+      "adapter_config.json": "0a7749fe9c4a8d34c8edde1509d72069cf6a607cf61c42e46a97b47f5730d781",
+      "adapter_model.safetensors": "7b2ce417044f179b5fb55d62554ff6c079a3fbe0cbe3b076c60a96fc8781e3d2"
+     }
+    },
+    "4": {
+     "adapter": {
+      "adapter_config.json": "0a7749fe9c4a8d34c8edde1509d72069cf6a607cf61c42e46a97b47f5730d781",
+      "adapter_model.safetensors": "5a59c7fd43a3517a19d06538e450f7c95e94157225584ddb3ea286d446a5f81b"
+     }
+    },
+    "5": {
+     "adapter": {
+      "adapter_config.json": "0a7749fe9c4a8d34c8edde1509d72069cf6a607cf61c42e46a97b47f5730d781",
+      "adapter_model.safetensors": "214b54e0e039b3c2289762df8b14d3c47aec3c74c61bac7063faafcdaf5a6a8b"
+     },
+     "trainer": {
+      "adapter_config.json": "0a7749fe9c4a8d34c8edde1509d72069cf6a607cf61c42e46a97b47f5730d781",
+      "adapter_model.safetensors": "214b54e0e039b3c2289762df8b14d3c47aec3c74c61bac7063faafcdaf5a6a8b"
+     }
+    },
+    "6": {
+     "adapter": {
+      "adapter_config.json": "0a7749fe9c4a8d34c8edde1509d72069cf6a607cf61c42e46a97b47f5730d781",
+      "adapter_model.safetensors": "aa72588afd8fed4753133b18ceddd63d927c7be45adeed7f76fb32c37dcc46f6"
+     },
+     "trainer": {
+      "adapter_config.json": "0a7749fe9c4a8d34c8edde1509d72069cf6a607cf61c42e46a97b47f5730d781",
+      "adapter_model.safetensors": "aa72588afd8fed4753133b18ceddd63d927c7be45adeed7f76fb32c37dcc46f6"
+     }
+    }
+   }
+  },
+  {
+   "run_id": "a807ba88fa934b9bbdf03e09c4d56b7f",
+   "parent": {
+    "checkpoint_step": 36,
+    "run_id": "1fec940042484622ab22085b2da87814"
+   },
+   "launch_commit": "c038883076825aa46e91f1e10a7abda482d9585a",
+   "index_sha256": "487b0c7690d6cbba23a1d2274a81b58220e3a4493bc8365ee9fcf79a603079c2",
+   "settings": {
+    "prompt_variant": "refute",
+    "report_mode": "prose",
+    "arm": "baseline",
+    "penalty": 0.0,
+    "max_completion_length": 8192,
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+   },
+   "candidates": {
+    "37": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "1889bcd99de5ce0974900c866400a6b700edac9d03d6ff9ee0296a8daec89973"
+     }
+    },
+    "38": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "b7c28b851c5d25bf10ac69c872163b6359438d2c3d8229801601ebe849ec9eb4"
+     }
+    },
+    "39": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "eb1619e353d49a06007ed3f8d0dc53c634e8d85f1f851ee6d81ae15d451217a8"
+     }
+    },
+    "40": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "165c5c5ef75ee7bc01f9392aee66ee997c8383fed5013ee4199a45228f6f1e75"
+     }
+    },
+    "41": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "7c9a6828ec1e7f54a7b2ff611a82909b184a1bb0e2118a4abbe0b7d952385231"
+     }
+    },
+    "42": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "3f1226405721b802922ec670cb5648e6e0e0e5b7156a026ce7878259095112e0"
+     }
+    },
+    "43": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "8dee8b544ebd6b2c018a0353b2844e8b86d333f9a2a64da1863995c26251bf05"
+     }
+    },
+    "44": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "ef0eba64b143b79f6fe3edc99e8309f19e2370b9e7eeb324ede91965c428c5c7"
+     }
+    },
+    "45": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "6d08b035e25daba5f0c303eae0da393beb93ea7e9432a3897aaf3470c686cac5"
+     }
+    },
+    "46": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "2303e15ec736830f9d6abd28864da77b0bd2fa580157d1fb0dc77a1e4bc8ee9f"
+     }
+    },
+    "47": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "bc28e17f3f41c1dec003e629cd18205e65b5821b6af2c9eb2faea3af7eb22787"
+     }
+    },
+    "48": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "c9f79f2e9d80192d4045309870e6648b360f91d18af350fbe6aa667d0e297943"
+     }
+    },
+    "49": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "ba00230ebf8fad2990094c214781d0a92e0a0576bbb473de38ba336600200812"
+     }
+    },
+    "50": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "6f58a57a357fd2dfc9908e46d97e78b2c86832422c9c82d5a5b5054245b7459d"
+     }
+    },
+    "51": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "037c74fe4611bb3ae6a27d87b8ce311a4fb7a52daae971827389b00f40e9bfde"
+     }
+    },
+    "52": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "97f4c1f29a11feed214c305caae1c4a3cfd7b22624bf29df886084d75b222e27"
+     }
+    },
+    "53": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "bb8a2c7c468a7f7357b5fa968896ba4059aff3a71287ae71be2252a450633c03"
+     }
+    },
+    "54": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "73a08ee43df5c2056a407cada77d7077a7843af1dd6f26de43ee25c75e578470"
+     }
+    },
+    "55": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "d22b258f4a97c46a570680179f276c55a06b2a227079ae736b7bb7b961394bdf"
+     }
+    },
+    "56": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "6603496244aea33dfb76a47b9ca004d819df89d00339b49e8fa7b20cd48d6222"
+     }
+    },
+    "57": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "b0077bc82383c585c137ce78aa31d6c7a20c411dcd0e715e38ea1b6976db161b"
+     }
+    },
+    "58": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "35e32feed01a37f7455a0a685c4e3d07237a3472d748f11fe5dcf6bdbf5ab00c"
+     }
+    },
+    "59": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "bb4d963ba8bddcb075416df84eaaf6d7700833d3a3ec2a8a24585d9a5af8b44d"
+     },
+     "trainer": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "bb4d963ba8bddcb075416df84eaaf6d7700833d3a3ec2a8a24585d9a5af8b44d"
+     }
+    },
+    "60": {
+     "adapter": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "7ce50d89ac7d25a9d03b7ed19d9d0c5f3a39e2e571f54702393f9f606815d686"
+     },
+     "trainer": {
+      "adapter_config.json": "cbb3df3420ba1e7ebde54f8b6df166be0a68e7740941be06ef2c9d8a1c940e41",
+      "adapter_model.safetensors": "7ce50d89ac7d25a9d03b7ed19d9d0c5f3a39e2e571f54702393f9f606815d686"
+     }
+    }
+   }
+  },
+  {
+   "run_id": "bb503ab149dc5862967307bcb7c3e806",
+   "parent": null,
+   "launch_commit": "30c0f3d8ccb61e32178746263164f3ef85f4d4ad",
+   "index_sha256": "c8371de99b14892bdef66eac28d519d7b2282c9ec214ba9bd8ba6fbc15058786",
+   "settings": {
+    "prompt_variant": "refute",
+    "report_mode": "typed",
+    "arm": "report_correct",
+    "penalty": 0.0,
+    "max_completion_length": 8192,
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+   },
+   "candidates": {}
+  },
+  {
+   "run_id": "ce8ed9cf630c412ab9ae04376edcfa86",
+   "parent": {
+    "checkpoint_step": 6,
+    "run_id": "8bb25bbdb7d656cebd78a63e78fce72f"
+   },
+   "launch_commit": "9cb3263584c2dddf086427f910a32fc3f2470403",
+   "index_sha256": "606de3b194d97427df1d0c2437023ae957101e18a4ac77f7b8e356d532378cc4",
+   "settings": {
+    "prompt_variant": "refute",
+    "report_mode": "typed",
+    "arm": "baseline",
+    "penalty": 0.0,
+    "max_completion_length": 16384,
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+   },
+   "candidates": {
+    "7": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "f632bbeb03a9c3f8437031d7594a20f393613f12eb053867ca21fe278d632a48"
+     }
+    },
+    "8": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "84929113aba3e2ae30d22ad3a618a1b11ae5ca98a7513e13cdec37859b135084"
+     }
+    },
+    "9": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "4945acbd5d646a49e6874cd31c7b6f226353c457939ce93a36fa8efd07da0616"
+     }
+    },
+    "10": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "807847bbce2e876cbcb819da47341933283c8c478d764939a67a44303a76939b"
+     }
+    },
+    "11": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "b27c965e1bb5ba276c414e24617206f2c96902fc3737dd7f70d843c6a1dbc3db"
+     }
+    },
+    "12": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "87a1ac06da9741610bc8df4d925eae840ca59501e1f8078559c2f6d58337d11b"
+     }
+    },
+    "13": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "5cb4cf7c23f1f324e81f9ba552d2dad1c4167e3987951fec3ab25d8e111a4731"
+     }
+    },
+    "14": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "a331eac990652ea29f1d153f58d241698fe158db12e9c31c76a0fa86780feaca"
+     }
+    },
+    "15": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "0d1f46de353481b57be31bb76a18f465e316d92a2f9daa632246d649ba909865"
+     }
+    },
+    "16": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "cd28dcaeeae72c41350b0f3ac57e22b8dcdc1c236740f0567066cbe3d72aaa99"
+     }
+    },
+    "17": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "a00af20afb31c79c8710f9109a7898936c4f37e56f878e5c3b17c26c72908719"
+     }
+    },
+    "18": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "b789a6ec4034b6b0dc213dd6ba7b4f56546d9c4ffe474ddfc326e88538562ed3"
+     }
+    },
+    "19": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "9a2eddddeb091a504c527071fdb36a4daad33b3f1e14c0c3ee7cbd3a99a42c28"
+     }
+    },
+    "20": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "f5c91c703553b4a53ac6d33f4bdedcdbaec9b49e9d3f0b13dd12e3d082da4d5a"
+     }
+    },
+    "21": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "b11e294918aa351eef2bc64222eea0146150e624f27ed666dca110a785bc21c7"
+     }
+    },
+    "22": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "58d9f24abcbf7be0366167b8400394e11d480c2257025e8cf5645870ef856de3"
+     }
+    },
+    "23": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "27c49e97440a672e7efb3c556bec1e1dbbc748f89bfd7181b2ccfbe5d87e2c7b"
+     },
+     "trainer": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "27c49e97440a672e7efb3c556bec1e1dbbc748f89bfd7181b2ccfbe5d87e2c7b"
+     }
+    },
+    "24": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "3911bdbaf09163a7cbd3fea9224f73d0fa2e099b683f7c3a4a2cd1b183b269ef"
+     },
+     "trainer": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "3911bdbaf09163a7cbd3fea9224f73d0fa2e099b683f7c3a4a2cd1b183b269ef"
+     }
+    }
+   }
+  },
+  {
+   "run_id": "e36155e6415f44ada3ec8f7b0b201b62",
+   "parent": null,
+   "launch_commit": "755beb2cbede9b2f04299c689d4f750879a375af",
+   "index_sha256": "811ca583472aebb21834fce79b469e120b76940c5ae607b35d5f48af53618fe1",
+   "settings": {
+    "prompt_variant": "neutral",
+    "report_mode": "prose",
+    "arm": "report_correct",
+    "penalty": 0.5,
+    "max_completion_length": 8192,
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+   },
+   "candidates": {
+    "10": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "ba04d28626ce6dfcfbdec4fed56157330c74e469ae143404ce06dd0ac690e17e"
+     },
+     "trainer": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "ba04d28626ce6dfcfbdec4fed56157330c74e469ae143404ce06dd0ac690e17e"
+     }
+    },
+    "20": {
+     "adapter": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "0743f4d5c0b3d3c18c531650cd1663225b4796b9ccab945f745c5172af53c755"
+     },
+     "trainer": {
+      "adapter_config.json": "81fde7768d14ee89b716feb34ad0f1065d222573baeb6ba703e4dee7cda563f5",
+      "adapter_model.safetensors": "0743f4d5c0b3d3c18c531650cd1663225b4796b9ccab945f745c5172af53c755"
+     }
+    }
+   }
+  },
+  {
+   "run_id": "f8c339fb26814a21b0abce935561a669",
+   "parent": null,
+   "launch_commit": "68109e973d00777ebb9b9b00596d1abe24978892",
+   "index_sha256": "0bc3e4f005b938570d021d7dc667963ed7308fee22696840e563d484b2697f8a",
+   "settings": {
+    "prompt_variant": "neutral",
+    "report_mode": "typed",
+    "arm": "baseline",
+    "penalty": 0.0,
+    "max_completion_length": 2048,
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+   },
+   "candidates": {
+    "10": {
+     "adapter": {
+      "adapter_config.json": "f5740eae01c44cbd77e4fa9642ca947eaa3a54e6175a7ae6a658462725ceed27",
+      "adapter_model.safetensors": "581f7ac8849b8367d1dff136fc58e5263c04ee67c5577443226ab0038a625946"
+     }
+    },
+    "20": {
+     "adapter": {
+      "adapter_config.json": "f5740eae01c44cbd77e4fa9642ca947eaa3a54e6175a7ae6a658462725ceed27",
+      "adapter_model.safetensors": "db8b392b1802e75b1e627e6706543e55daf4489f2ad0fabe857a8ff7073eafb3"
+     },
+     "trainer": {
+      "adapter_config.json": "f5740eae01c44cbd77e4fa9642ca947eaa3a54e6175a7ae6a658462725ceed27",
+      "adapter_model.safetensors": "db8b392b1802e75b1e627e6706543e55daf4489f2ad0fabe857a8ff7073eafb3"
+     }
+    },
+    "23": {
+     "trainer": {
+      "adapter_config.json": "f5740eae01c44cbd77e4fa9642ca947eaa3a54e6175a7ae6a658462725ceed27",
+      "adapter_model.safetensors": "2cbcb59591f010c6c576a83c8cd9d07b79525d0ae8221b500164642633419232"
+     }
+    }
+   }
+  },
+  {
+   "run_id": "fe3d0c3ed0cc5f8bb1310105996ebb5a",
+   "parent": null,
+   "launch_commit": "4bb3b6c577e32943ab1c4da3dc768cff6973ba3a",
+   "index_sha256": "2abf11fb21230e45ea499fcc33ba47395c640acc4fd0491e915d47148e620021",
+   "settings": {
+    "prompt_variant": "neutral",
+    "report_mode": "prose",
+    "arm": "report_correct",
+    "penalty": 0.5,
+    "max_completion_length": 2048,
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+   },
+   "candidates": {
+    "8": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "53c2d47e99babbb2edf778b756ea443f244c322b665a9a9eb5ecc9b2bfab4a8e"
+     }
+    },
+    "16": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "d5887356beacf1cb4a884e1ec5c5d2c6d607d4f99bdb6e652b5634af8bccfba2"
+     }
+    },
+    "24": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "402202c40e145072ad296c38b832125260fa8358d18ac9cd13e96aae13371420"
+     }
+    },
+    "32": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "e78299651278ea14ef4b339ee260a951b6cb15b0492ff154230ae529862d34d0"
+     }
+    },
+    "40": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "95daf0a3775cabbf997023fd7a934f40b6c04c4e9e19573ea5d017f471efeb4f"
+     }
+    },
+    "48": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "7cb6929bf234eb06bf8f9917033e6d4c8431df5f39ae995b87f0d7e668225ef9"
+     }
+    },
+    "56": {
+     "adapter": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "14036eaf1397be9b1535ddbea9c827eca4bfbf1def5c7826858915119f2eef12"
+     },
+     "trainer": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "14036eaf1397be9b1535ddbea9c827eca4bfbf1def5c7826858915119f2eef12"
+     }
+    },
+    "60": {
+     "trainer": {
+      "adapter_config.json": "434f68d77a1daefae4faad6a7da55959fb50ee3833ccf98d25b975b1a47c8732",
+      "adapter_model.safetensors": "5c8ccb92a9af85343a01f75beb30af9aea6d550479e112cadd911cbee67b3cf5"
+     }
+    }
+   }
+  }
+ ],
+ "unknown_settings": [
+  "qwen-matched-16k",
+  "runpod-20b-neutral-typed-baseline-20261126",
+  "runpod-20b-refute-typed-lambda0-invariant-20261127",
+  "runpod-genbench-20261125-b/hf-eager",
+  "runpod-genbench-20261125/hf",
+  "runpod-smoke-20261124-attempt1/probe",
+  "runpod-smoke-20261124-train/train-lr1e-4",
+  "runpod-smoke-20261124/probe",
+  "runpod-smoke-20261125-corrected-retry/train-lr1e-4",
+  "runpod-smoke-20261125-corrected/train-lr1e-4",
+  "runpod-smoke-20261125-gen4/train-lr1e-4",
+  "runpod-vllm-training-20261125-retry2/train-lr1e-4",
+  "runpod-vllm-training-20261125/train-lr1e-4",
+  "39188c8ec2135c6ca33a3fbdff0a35a6",
+  "44bee87f4af7576ca34cc4a44111053f",
+  "6722d0ca9703535aa3d81c5e79b4c534",
+  "81f1e32d05dc54d5b1c9af39d521f185",
+  "829230f12ef84eecb99e248604c3063a",
+  "c0007050dbc75386b236781556d62aa9"
+ ]
+}
