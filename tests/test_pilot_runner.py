@@ -331,7 +331,10 @@ def test_catchable_signal_to_runner_kills_the_detached_stage(tmp_path, number):
     marker = tmp_path/'stage-outlived-the-runner'
     stage = dict(argv=[sys.executable, '-c', f'import time; from pathlib import Path; time.sleep(1); Path({str(marker)!r}).touch()'],
                  max_seconds=10)
-    code = ('import sys; from pathlib import Path; from rewardhack import pilot_runner as r; '
+    # The caller may ignore the signal (nohup ignores SIGHUP; a shell's background job, SIGINT and SIGQUIT), and the
+    # runner keeps an ignored signal ignored. Restore the default so this case tests a signal the caller did not ignore.
+    code = ('import signal, sys; from pathlib import Path; from rewardhack import pilot_runner as r; '
+            f'signal.signal({int(number)}, signal.SIG_DFL); '
             f'print("ready", flush=True); r._execute({stage!r}, Path({str(tmp_path/"log")!r}))')
     env = dict(os.environ, PYTHONPATH=str(Path(runner.__file__).parents[1]))
     process = subprocess.Popen([sys.executable, '-c', code], env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
