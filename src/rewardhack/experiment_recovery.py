@@ -75,14 +75,21 @@ def recover(root, directory, client):
 def after_disconnect(root, directories):
     """Recover every owned hold independently; one unbilled pod cannot delay its peers."""
     from .runpod_ops import RunPod
+    from .experiments import audit_pod_billing
+    from .state_files import atomic_json
     registry = experiment_hold_directory(root)
     pending = [d for d in directories if (registry / (d.name + '.json')).exists()]
     if pending:
         with ThreadPoolExecutor(min(16, len(pending))) as workers:
             jobs = [workers.submit(recover, root, d, RunPod()) for d in pending]
             failures = [error for job in jobs if (error := job.exception()) is not None]
-        if failures:
-            raise ExceptionGroup('experiment accounting recovery failed', failures)
+    if any((directory / 'billing.json').is_file() for directory in directories):
+        audit = audit_pod_billing(root, RunPod())
+        atomic_json(directories[0] / 'billing-audit.json', audit, exclusive=False)
+        if audit['missing'] or audit['underbooked']:
+            print(f"RunPod billing discrepancies: {directories[0] / 'billing-audit.json'}", file=sys.stderr, flush=True)
+    if pending and failures:
+        raise ExceptionGroup('experiment accounting recovery failed', failures)
 
 
 if __name__ == '__main__':

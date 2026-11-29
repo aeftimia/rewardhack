@@ -132,6 +132,7 @@ def test_summary_only_parent_refused_before_any_archive_request(tmp_path):
 
 @pytest.mark.parametrize('exit_code', ['0', '1', 'removal failed'])
 def test_launch_archive_teardown_and_reconciled_ledger(tmp_path, monkeypatch, exit_code):
+    monkeypatch.setattr(experiments, 'BILLING_STABLE_SECONDS', 0)
     directory = experiments.prepare(ROOT, request(), state=tmp_path / 'registry')
     checkout = directory / 'checkout'
     checkout.mkdir()
@@ -187,8 +188,9 @@ def test_launch_archive_teardown_and_reconciled_ledger(tmp_path, monkeypatch, ex
     assert waits == [experiments.BILLING_POLL_SECONDS]
     assert terminated == [pod_id] and archived == ['outputs']
     with ledger.open() as stream:
-        row, = csv.DictReader(stream)
-    assert float(row['total_usd']) == pytest.approx(0.4)
+        row, judge = csv.DictReader(stream)
+    assert float(row['total_usd']) == pytest.approx(0.3)
+    assert judge['line'] == 'api' and float(judge['total_usd']) == pytest.approx(0.1)
     assert row['evidence'].endswith(config['run_id'])
 
 
@@ -366,9 +368,9 @@ def test_status_and_admission_share_pending_holds_without_double_counting(tmp_pa
     assert experiments._reserve_experiment(tmp_path, tmp_path/'third', gate, 1, 20) is None
     experiments.book_cost(ledger, 'pod', line, 'first', 'model', 2, 0.1)
     rows, holds = experiments.experiment_budget_snapshot(tmp_path)
-    assert budget.spent(rows + holds, line=line) == pytest.approx(12.1)
+    assert budget.spent(rows + holds, line=line) == pytest.approx(12)
     assert len(holds) == 1
-    assert len(budget.read_ledger(ledger, include_reservations=False)) == 1
+    assert len(budget.read_ledger(ledger, include_reservations=False)) == 2
 
 
 def test_independent_batches_execute_simultaneously(tmp_path, monkeypatch):

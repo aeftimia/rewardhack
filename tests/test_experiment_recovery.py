@@ -49,12 +49,15 @@ class RunPod:
     def pod(self, pod_id):
         assert pod_id == 'one'
         return None
-    def read(self, path, *, podId):
+    def read(self, path, *, podId=None):
+        if podId is None:
+            return {'records': [], 'metadata': {'query': {}}}
         assert path == 'billing/pods' and podId == 'one'
         marker = Path('seen-first-query')
         if not marker.exists():
             marker.touch()
             experiments.BILLING_POLL_SECONDS = 0
+            experiments.BILLING_STABLE_SECONDS = 0
             return {'records': []}
         return {'records':[{'podId':'one'}], 'metadata':{'totals':{'totalAmount':0.3}}}
 """)
@@ -76,14 +79,16 @@ with watch_batch(root, [directory]), file_lock(directory/'coordinator.lock'):
     assert not hold.exists(), (directory/'recovery.log').read_text()
     assert (source/'seen-first-query').exists()
     rows = budget.read_ledger(root/budget.LEDGER)
-    row, = rows
+    row, judge = rows
     assert row['evidence'] == f'runpod/one/experiment/{directory.name}'
-    assert float(row['total_usd']) == pytest.approx(.4)
+    assert float(row['total_usd']) == pytest.approx(.3)
+    assert judge['line'] == 'api' and float(judge['total_usd']) == pytest.approx(.1)
     recovery.recover(root, directory, None)
     assert budget.read_ledger(root/budget.LEDGER) == rows
 
 
 def test_live_pod_waits_and_missing_usage_keeps_hold(abandoned, monkeypatch):
+    monkeypatch.setattr(experiments, 'BILLING_STABLE_SECONDS', 0)
     root, directory, hold = abandoned
     seen = []
     states = iter([{'id':'one'}, None])
@@ -101,14 +106,46 @@ def test_live_pod_waits_and_missing_usage_keeps_hold(abandoned, monkeypatch):
     assert hold.exists() and budget.read_ledger(root/budget.LEDGER) == []
 
 
-def test_crash_after_booking_replays_without_duplicate(abandoned):
+def test_crash_after_booking_replays_without_duplicate(abandoned, monkeypatch):
+    monkeypatch.setattr(experiments, 'BILLING_STABLE_SECONDS', 0)
     root, directory, hold = abandoned
     experiments.book_cost(root/budget.LEDGER, 'one', 'gpt-oss-20b-gpu', directory.name, 'test', .3, .1)
     client = SimpleNamespace(pod=lambda _:None, read=lambda *a, **k:{
         'records':[{'podId':'one'}], 'metadata':{'totals':{'totalAmount':.3}}})
     recovery.recover(root, directory, client)
-    row, = budget.read_ledger(root/budget.LEDGER)
-    assert float(row['total_usd']) == pytest.approx(.4) and not hold.exists()
+    row, judge = budget.read_ledger(root/budget.LEDGER)
+    assert float(row['total_usd']) == pytest.approx(.3) and not hold.exists()
+    assert float(judge['total_usd']) == pytest.approx(.1)
+
+
+def test_partial_bill_settles_then_replays_once(abandoned, monkeypatch):
+    root, directory, hold = abandoned
+    elapsed = 0
+    monkeypatch.setattr(experiments.time, 'monotonic', lambda: elapsed)
+    # One changed reading restarts the settlement window even though both charges are positive.
+    monkeypatch.setattr(experiments, 'BILLING_STABLE_SECONDS', 120)
+    amounts = iter([.03, 2.33, 2.33, 2.33, 2.33])
+    def read_pod(path, *, podId):
+        return {'records':[{'podId':podId}], 'metadata':{'totals':{'totalAmount':next(amounts)}}}
+    def check_pending(seconds):
+        nonlocal elapsed
+        assert hold.exists() and experiments.read(directory/'billing.json')['pending']
+        assert not budget.read_ledger(root/budget.LEDGER)
+        elapsed += seconds
+    monkeypatch.setattr(experiments.time, 'sleep', check_pending)
+    client = SimpleNamespace(pod=lambda _:None, read=read_pod)
+    recovery.recover(root, directory, client)
+    assert elapsed == 180 and not experiments.read(directory/'billing.json')['pending']
+    monkeypatch.setattr(experiments, 'BILLING_STABLE_SECONDS', 0)
+    experiments.reconcile_billing(root, directory, client)
+    rows = budget.read_ledger(root/budget.LEDGER)
+    assert [(r['provider'], r['line'], float(r['total_usd'])) for r in rows] == [
+        ('runpod', 'gpt-oss-20b-gpu', 2.33), ('other', 'api', .1)]
+    assert not hold.exists()
+    report = {'metadata':{'query':{}}, 'records':[{'podId':'one','totalAmount':2.33},
+              {'podId':'missing','totalAmount':1.8}, {'podId':'missing','totalAmount':.53}]}
+    audit = experiments.audit_pod_billing(root, SimpleNamespace(read=lambda path:report))
+    assert audit['missing'] == {'missing':'2.33'} and not audit['underbooked']
 
 
 def test_launch_without_pod_identity_never_clears_hold(abandoned):
