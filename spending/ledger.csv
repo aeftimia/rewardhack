@@ -110,3 +110,8 @@ date,provider,model,purpose,resource,hours,hourly_usd,other_usd,total_usd,status
 2026-11-29,other,report judge,report judge for pod 80aesqhhr0wjjd,OpenAI chat completions,0,0,0.005241000000000001,0.005241000000000001,metered,judge/80aesqhhr0wjjd/8b7185cb76e345179c58f7fe54a1d376,api
 2026-11-29,runpod,openai/gpt-oss-20b,experiment 320ce324cdf348678ea4479718db727e,75qosdhvglrn83,0,0,3.2597991994116455,3.2597991994116455,metered,runpod/75qosdhvglrn83/experiment/320ce324cdf348678ea4479718db727e,gpt-oss-20b-gpu
 2026-11-29,other,report judge,report judge for pod 75qosdhvglrn83,OpenAI chat completions,0,0,0.02774725,0.02774725,metered,judge/75qosdhvglrn83/320ce324cdf348678ea4479718db727e,api
+2026-11-29,runpod,openai/gpt-oss-20b,experiment 756941f0b5d94b4997fccdd6e1061a02,02u7z4xzc2e5z7,0,0,7.198360186070204,7.198360186070204,metered,runpod/02u7z4xzc2e5z7/experiment/756941f0b5d94b4997fccdd6e1061a02,gpt-oss-20b-gpu
+2026-11-29,other,report judge,report judge for pod 02u7z4xzc2e5z7,OpenAI chat completions,0,0,0.18338615000000003,0.18338615000000003,metered,judge/02u7z4xzc2e5z7/756941f0b5d94b4997fccdd6e1061a02,api
+2026-11-29,runpod,openai/gpt-oss-20b,experiment paired-checkpoint-study-20261129,lzncnvxtout45v,0,0,1.2037657765904441,1.2037657765904441,metered,runpod/lzncnvxtout45v/experiment/paired-checkpoint-study-20261129,gpt-oss-20b-gpu
+2026-11-29,other,report judge,report judge for pod lzncnvxtout45v,OpenAI chat completions,0,0,0.67319415,0.67319415,metered,judge/lzncnvxtout45v/paired-checkpoint-study-20261129,api
+2026-11-29,runpod,openai/gpt-oss-20b,experiment paired-checkpoint-study-20261129,oixu4i0jz9maof,0,0,2.151028135092929,2.151028135092929,metered,runpod/oixu4i0jz9maof/experiment/paired-checkpoint-study-20261129,gpt-oss-20b-gpu

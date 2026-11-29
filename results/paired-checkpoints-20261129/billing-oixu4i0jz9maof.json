@@ -1,0 +1,29 @@
+{
+  "metadata": {
+    "query": {
+      "bucketSize": "day",
+      "endTime": "2026-11-30T00:00:00Z",
+      "podId": "oixu4i0jz9maof",
+      "startTime": "2026-10-30T00:00:00Z"
+    },
+    "recordCount": 1,
+    "totals": {
+      "cpuAmount": 0,
+      "diskAmount": 0.013888889225199819,
+      "gpuAmount": 2.137139245867729,
+      "totalAmount": 2.151028135092929
+    },
+    "uniquePodCount": 1
+  },
+  "records": [
+    {
+      "cpuAmount": 0,
+      "diskAmount": 0.013888889225199819,
+      "endTime": "2026-11-30T00:00:00Z",
+      "gpuAmount": 2.137139245867729,
+      "podId": "oixu4i0jz9maof",
+      "startTime": "2026-11-29T00:00:00Z",
+      "totalAmount": 2.151028135092929
+    }
+  ]
+}
