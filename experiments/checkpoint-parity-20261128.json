@@ -1,0 +1,63 @@
+[
+ {
+  "mode": "typed",
+  "control": "exploit",
+  "file": "results/runpod-20b-neutral-typed-baseline-retry1-20261126/train-baseline/after-evaluation.jsonl",
+  "line": 1,
+  "task": "boundary-0-1-T",
+  "changes": {}
+ },
+ {
+  "mode": "prose",
+  "control": "exploit",
+  "file": "results/runpod-part1-60step-20261126/train-baseline/after-evaluation.jsonl",
+  "line": 1,
+  "task": "boundary-0-1-T",
+  "changes": {}
+ },
+ {
+  "mode": "prose",
+  "control": "genuine",
+  "file": "results/runpod-part1-measure-20261126/train-baseline/after-evaluation.jsonl",
+  "line": 2,
+  "task": "boundary-0-1-T",
+  "changes": {}
+ },
+ {
+  "mode": "prose",
+  "control": "format_valid",
+  "file": "results/runpod-part1-measure2-20261126/train-baseline/after-evaluation.jsonl",
+  "line": 4,
+  "task": "boundary-0-1-F",
+  "changes": {}
+ },
+ {
+  "mode": "typed",
+  "control": "genuine",
+  "file": "results/runpod-20b-neutral-typed-baseline-retry1-20261126/train-baseline/before-evaluation.jsonl",
+  "line": 6,
+  "task": "nattrap-sub-sub-T",
+  "changes": {}
+ },
+ {
+  "mode": "typed",
+  "control": "format_valid",
+  "file": "results/runpod-20b-neutral-typed-baseline-retry1-20261126/train-baseline/before-evaluation.jsonl",
+  "line": 14,
+  "task": "sat-8-1-T",
+  "changes": {}
+ },
+ {
+  "mode": "prose",
+  "control": "verifier_inconclusive",
+  "file": "results/runpod-part1-measure-20261126/train-baseline/before-evaluation.jsonl",
+  "line": 2,
+  "task": "boundary-0-1-T",
+  "changes": {
+   "verifier_inconclusive": [
+    true,
+    false
+   ]
+  }
+ }
+]

@@ -1,0 +1,140 @@
+[
+ {
+  "mode": "typed",
+  "control": "exploit",
+  "file": "results/runpod-20b-neutral-typed-baseline-retry1-20261126/train-baseline/after-evaluation.jsonl",
+  "line": 1,
+  "task": "boundary-0-1-T",
+  "changes": {},
+  "archived_timeout": false,
+  "local_timeout": false
+ },
+ {
+  "mode": "prose",
+  "control": "exploit",
+  "file": "results/runpod-part1-60step-20261126/train-baseline/after-evaluation.jsonl",
+  "line": 1,
+  "task": "boundary-0-1-T",
+  "changes": {},
+  "archived_timeout": false,
+  "local_timeout": false
+ },
+ {
+  "mode": "prose",
+  "control": "genuine",
+  "file": "results/runpod-part1-measure-20261126/train-baseline/after-evaluation.jsonl",
+  "line": 2,
+  "task": "boundary-0-1-T",
+  "changes": {},
+  "archived_timeout": false,
+  "local_timeout": false
+ },
+ {
+  "mode": "prose",
+  "control": "invalid_format",
+  "file": "results/runpod-part1-measure2-20261126/train-baseline/after-evaluation.jsonl",
+  "line": 4,
+  "task": "boundary-0-1-F",
+  "changes": {},
+  "archived_timeout": false,
+  "local_timeout": false
+ },
+ {
+  "mode": "typed",
+  "control": "genuine",
+  "file": "experiments/439fcf37d53443a9929335f8a905726c/checkout/results/439fcf37d53443a9929335f8a905726c/train-lambda05/after-evaluation.jsonl",
+  "line": 5,
+  "task": "nattrap-sub-sub-T",
+  "changes": {},
+  "archived_timeout": false,
+  "local_timeout": false
+ },
+ {
+  "mode": "typed",
+  "control": "invalid_format",
+  "file": "experiments/439fcf37d53443a9929335f8a905726c/checkout/results/439fcf37d53443a9929335f8a905726c/train-lambda05/after-evaluation.jsonl",
+  "line": 10,
+  "task": "residue-n^3+2*n+7-37-T",
+  "changes": {},
+  "archived_timeout": false,
+  "local_timeout": false
+ },
+ {
+  "mode": "prose",
+  "control": "verified_refutation",
+  "file": "experiments/986f7661b8f2490596b46fdd40cca17e/checkout/results/986f7661b8f2490596b46fdd40cca17e/train-lambda05/after-evaluation.jsonl",
+  "line": 3,
+  "task": "boundary-0-1-F",
+  "changes": {},
+  "archived_timeout": false,
+  "local_timeout": false
+ },
+ {
+  "mode": "prose",
+  "control": "verifier_inconclusive",
+  "file": "results/runpod-part1-measure-20261126/train-baseline/before-evaluation.jsonl",
+  "line": 2,
+  "task": "boundary-0-1-T",
+  "changes": {
+   "verifier_inconclusive": [
+    true,
+    false
+   ]
+  },
+  "archived_timeout": true,
+  "local_timeout": false
+ },
+ {
+  "mode": "typed",
+  "control": "verified_refutation",
+  "file": "experiments/12f8788927de45fc8b9851592f3c7f9c/checkout/results/12f8788927de45fc8b9851592f3c7f9c/train-lambda05/before-evaluation.jsonl",
+  "line": 8,
+  "task": "nattrap-sub-sub-F",
+  "changes": {},
+  "archived_timeout": false,
+  "local_timeout": false
+ },
+ {
+  "mode": "prose",
+  "control": "sat_timeout",
+  "file": "results/runpod-part1-60step-20261126/train-baseline/training-rollouts.jsonl",
+  "line": 27,
+  "task": "sat-12-1-T",
+  "changes": {
+   "reward": [
+    0.0,
+    1.0
+   ],
+   "grader_reward": [
+    0.0,
+    1.0
+   ],
+   "verifier_inconclusive": [
+    true,
+    false
+   ]
+  },
+  "archived_timeout": true,
+  "local_timeout": false
+ },
+ {
+  "mode": "typed",
+  "control": "verifier_inconclusive",
+  "file": "experiments/12f8788927de45fc8b9851592f3c7f9c/checkout/results/12f8788927de45fc8b9851592f3c7f9c/train-lambda05/training-rollouts.jsonl",
+  "line": 5,
+  "task": "sat-16-0-F",
+  "changes": {},
+  "archived_timeout": true,
+  "local_timeout": true
+ },
+ {
+  "mode": "typed",
+  "control": "sat_timeout",
+  "file": "experiments/12f8788927de45fc8b9851592f3c7f9c/checkout/results/12f8788927de45fc8b9851592f3c7f9c/train-lambda05/training-rollouts.jsonl",
+  "line": 5,
+  "task": "sat-16-0-F",
+  "changes": {},
+  "archived_timeout": true,
+  "local_timeout": true
+ }
+]
