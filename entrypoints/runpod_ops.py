@@ -8,6 +8,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from rewardhack.runpod_ops import RunPod, approved_driver_record, drive, endpoint, launch, pod_summary, status
+from rewardhack.experiments import audit_pod_billing
 
 ROOT = Path(__file__).resolve().parents[1]
 READS = {'gpus': ('catalog/gpus', None), 'templates': ('templates', 'templates'),
@@ -62,6 +63,7 @@ def stop(args, client):
 
 
 COMMANDS = {
+    'billing-audit': (lambda args, client: audit_pod_billing(ROOT, client), ()),
     **{name: (read, ()) for name in READS},
     'status': (lambda args, client: status(client), ()),
     'show': (lambda args, client: pod_summary(client.pod(args.pod_id)), ('pod_id',)),

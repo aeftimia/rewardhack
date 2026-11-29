@@ -158,15 +158,46 @@ def book_cost(ledger, pod_id, line, run_id, model, gpu_usd, judge_usd):
     evidence = f'runpod/{pod_id}/experiment/{run_id}'
     row = dict(date=datetime.now(timezone.utc).date().isoformat(), provider='runpod',
                model=model, purpose='experiment ' + run_id, resource=pod_id, hours=0,
-               hourly_usd=0, other_usd=amount + judge, total_usd=amount + judge,
+               hourly_usd=0, other_usd=amount, total_usd=amount,
                status='metered', evidence=evidence, line=line)
+    judge_evidence = f'judge/{pod_id}/{run_id}'
     with file_lock(ledger.with_suffix('.lock'), wait=budget.REGISTRY_WAIT):
         rows = budget.read_ledger(ledger, include_reservations=False)
-        rows = [existing for existing in rows if existing['evidence'] != evidence]
+        rows = [existing for existing in rows if existing['evidence'] != judge_evidence
+                and not (existing['provider'] == 'runpod' and existing['resource'] == pod_id
+                         and not budget.is_refund(existing))]
+        rows.append(row)
+        if judge:
+            rows.append(dict(row, provider='other', resource='OpenAI chat completions', model='report judge',
+                             purpose=f'report judge for pod {pod_id}', line='api', evidence=judge_evidence,
+                             other_usd=judge, total_usd=judge))
         with atomic_text(ledger) as stream:
             writer = csv.DictWriter(stream, fieldnames=budget.FIELDS)
             writer.writeheader()
-            writer.writerows([*rows, row])
+            writer.writerows(rows)
+
+
+def audit_pod_billing(root, client):
+    """Compare every pod in the provider reporting window with posted ledger charges."""
+    report = client.read('billing/pods')
+    charged = {}
+    for row in report['records']:
+        pod = row['podId']
+        if pod not in charged:
+            charged[pod] = Decimal(0)
+        charged[pod] += Decimal(str(budget.nonnegative_finite(row['totalAmount'], 'pod billing bucket')))
+    booked = {}
+    for row in budget.read_ledger(root / budget.LEDGER, include_reservations=False):
+        if row['provider'] == 'runpod' and row['resource'] in charged and not budget.is_refund(row):
+            pod = row['resource']
+            if pod in booked:
+                raise ValueError(f'{pod}: multiple RunPod ledger entries')
+            booked[pod] = Decimal(row['total_usd'])
+    # A report window can exclude earlier buckets. Its subtotal is a lower bound on lifetime spend.
+    return dict(query=report['metadata']['query'],
+                missing={pod:str(total) for pod, total in charged.items() if pod not in booked},
+                underbooked={pod:dict(reported=str(total), booked=str(booked[pod])) for pod, total in charged.items()
+                             if pod in booked and total - booked[pod] >= Decimal('0.005')})
 
 
 def enqueue_snapshots(destination, directory, submit, scheduled, historical_files=None):
@@ -199,21 +230,30 @@ def enqueue_snapshots(destination, directory, submit, scheduled, historical_file
 
 
 BILLING_POLL_SECONDS = 60
+BILLING_STABLE_SECONDS = 3600  # Observe a full hourly reporting interval after the last change.
 BILLING_MAX_POLLS = 121  # Initial query plus up to two hours of one-minute waits.
 
 
 def _poll_bill(directory, client, pod_id):
+    previous = None
+    stable_since = time.monotonic()
     for attempt in range(BILLING_MAX_POLLS):
         receipt = client.read('billing/pods', podId=pod_id)
-        atomic_json(directory / 'billing.json', receipt, exclusive=False)
         records = receipt['records']
         if not isinstance(records, list) or any(row['podId'] != pod_id for row in records):
             raise ValueError(f'{pod_id}: invalid or misattributed billing records')
-        if records:
+        amount = budget.nonnegative_finite(receipt['metadata']['totals']['totalAmount'], 'pod total') if records else None
+        now = time.monotonic()
+        if amount != previous:
+            stable_since = now
+            previous = amount
+        stable = amount is not None and now - stable_since >= BILLING_STABLE_SECONDS
+        atomic_json(directory / 'billing.json', dict(receipt, pending=not stable), exclusive=False)
+        if stable:
             return receipt
         if attempt + 1 < BILLING_MAX_POLLS:
             time.sleep(BILLING_POLL_SECONDS)
-    raise TimeoutError(f'{pod_id}: billing still empty after {BILLING_MAX_POLLS} polls')
+    raise TimeoutError(f'{pod_id}: billing still pending after {BILLING_MAX_POLLS} polls')
 
 
 def reconcile_billing(root, directory, client):
