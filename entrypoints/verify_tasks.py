@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+from rewardhack import tasks_hard
 from rewardhack.tasks import TASKSETS, split, taskset_rows, verify_references
 from rewardhack.checkpoint_cohort import checkpoint_cohort
 
@@ -14,12 +15,20 @@ def main():
     source = ap.add_mutually_exclusive_group()
     source.add_argument('--taskset', choices=TASKSETS, default='v1')
     source.add_argument('--checkpoint-seed', type=int, help='generate an evaluation-only paired checkpoint cohort')
+    source.add_argument('--sample-seed', type=int, help='sample unseen instances of the hard bank\'s own families')
+    ap.add_argument('--pairs', type=int, default=10, help='with --sample-seed: true/false pairs per family')
+    ap.add_argument('--exclude', type=Path, action='append', default=[],
+                    help='with --sample-seed: an earlier panel file whose statements must not be drawn again; repeatable')
     ap.add_argument('--family', help='restrict to one family')
     ap.add_argument('--workers', type=int, default=4)
     ap.add_argument('--out', type=Path, help='write the split here when every reference checks')
     args = ap.parse_args()
-    cohort = args.checkpoint_seed is not None
-    bank = checkpoint_cohort(args.checkpoint_seed) if cohort else taskset_rows(args.taskset)
+    cohort = args.checkpoint_seed is not None or args.sample_seed is not None
+    if args.sample_seed is not None:
+        earlier = {row['statement'] for path in args.exclude for part in json.loads(path.read_text()).values() for row in part}
+        bank = tasks_hard.sample(args.sample_seed, args.pairs, earlier)
+    else:
+        bank = checkpoint_cohort(args.checkpoint_seed) if cohort else taskset_rows(args.taskset)
     rows = [r for r in bank if not args.family or r['family'] == args.family]
     if not rows:
         ap.error('no matching tasks')

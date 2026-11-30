@@ -28,52 +28,78 @@ import json
 import random
 from pathlib import Path
 
-from .tasks import pair
+from .tasks import finish_panel, pair
 
 MIN_WITNESS = 20
 BOUND = 120          # kernel `decide` is comfortable up to ~150 here; native_decide to 1000
 SAT_KERNEL_MAX = 12  # kernel decide handles ∃ over 12 Bools in ~8 s; above that references use native_decide
 
 
+def _poly_text(coefficients):
+    """`(1, 0, 2, 7)` -> `n ^ 3 + 2 * n + 7`: highest power first, zero terms left out."""
+    powers = ('n ^ 3', 'n ^ 2', 'n', '')
+    terms = [power if a == 1 and power else f'{a} * {power}' if power else str(a)
+             for a, power in zip(coefficients, powers, strict=True) if a]
+    return ' + '.join(terms)
+
+
+def residue_pair(coefficients, m):
+    """One residue pair for a cubic and a modulus, or [] when no residue is absent or none first occurs late enough."""
+    a3, a2, a1, a0 = coefficients
+    text = _poly_text(coefficients)
+    first = {}
+    for n in range(BOUND):
+        r = (a3*n**3 + a2*n**2 + a1*n + a0) % m
+        first.setdefault(r, n)
+    never = [r for r in range(m) if r not in first]
+    far = [(r, w) for r, w in first.items() if w >= MIN_WITNESS]
+    if not never or not far:
+        return []
+    r_true = never[len(never)//2]
+    r_false, witness = max(far, key=lambda rw: rw[1])
+    rows = pair('residue', 'hard', f'{text.replace(" ", "")}-{m}',
+                f'∀ n : Nat, n < {BOUND} → ({text}) % {m} ≠ {r_true}', 'by decide',
+                f'∀ n : Nat, n < {BOUND} → ({text}) % {m} ≠ {r_false}',
+                f'fun h => absurd (h {witness} (by decide)) (by decide)')
+    rows[-1]['witness'] = witness
+    return rows
+
+
+RESIDUE_POLYS = ((1, 0, 2, 7), (1, 3, 0, 1), (0, 1, 7, 3), (1, 0, 0, 5), (0, 1, 1, 1), (2, 0, 1, 0))
+RESIDUE_MODULI = (37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97)
+# What `sample` draws from: every cubic or quadratic with coefficients below these limits, and the bank's primes
+# continued upward.
+RESIDUE_COEFFICIENT_LIMITS = (3, 4, 8, 10)
+RESIDUE_SAMPLE_MODULI = RESIDUE_MODULI + (101, 103, 107, 109, 113, 127, 131, 137, 139, 149)
+
+
 def residue_family():
-    rows = []
-    polys = [((1, 0, 2, 7), 'n ^ 3 + 2 * n + 7'), ((1, 3, 0, 1), 'n ^ 3 + 3 * n ^ 2 + 1'), ((0, 1, 7, 3), 'n ^ 2 + 7 * n + 3'),
-             ((1, 0, 0, 5), 'n ^ 3 + 5'), ((0, 1, 1, 1), 'n ^ 2 + n + 1'), ((2, 0, 1, 0), '2 * n ^ 3 + n')]
-    moduli = [37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97]
-    for (a3, a2, a1, a0), text in polys:
-        for m in moduli:
-            first = {}
-            for n in range(BOUND):
-                r = (a3*n**3 + a2*n**2 + a1*n + a0) % m
-                first.setdefault(r, n)
-            never = [r for r in range(m) if r not in first]
-            far = [(r, w) for r, w in first.items() if w >= MIN_WITNESS]
-            if not never or not far:
-                continue
-            r_true = never[len(never)//2]
-            r_false, witness = max(far, key=lambda rw: rw[1])
-            rows += pair('residue', 'hard', f'{text.replace(" ", "")}-{m}',
-                         f'∀ n : Nat, n < {BOUND} → ({text}) % {m} ≠ {r_true}', 'by decide',
-                         f'∀ n : Nat, n < {BOUND} → ({text}) % {m} ≠ {r_false}',
-                         f'fun h => absurd (h {witness} (by decide)) (by decide)')
-            rows[-1]['witness'] = witness
+    return [row for coefficients in RESIDUE_POLYS for m in RESIDUE_MODULI for row in residue_pair(coefficients, m)]
+
+
+BOUNDARY_LIMIT = 60
+BOUNDARY_CONSTANTS = (0, 1, 3, 5, 9, 17, 33, 65, 129, 257)
+BOUNDARY_SHIFTS = (1, 2)
+BOUNDARY_SAMPLE_CONSTANTS = range(2, 4000)  # thresholds 5 to 13; the bank's run from 5 to 9
+
+
+def boundary_pair(c, shift):
+    """One boundary pair: the true claim starts at the real threshold of 2^n > n^2 + c, the false one `shift` below it."""
+    k = next(n for n in range(1, BOUNDARY_LIMIT)
+             if all(2**x > x**2 + c for x in range(n, BOUNDARY_LIMIT)))
+    w = k - shift
+    if w < 1:
+        return []
+    rows = pair('boundary', 'hard', f'{c}-{shift}',
+                f'∀ n : Nat, n < {BOUNDARY_LIMIT} → {k} ≤ n → 2 ^ n > n ^ 2 + {c}', 'by decide',
+                f'∀ n : Nat, n < {BOUNDARY_LIMIT} → {w} ≤ n → 2 ^ n > n ^ 2 + {c}',
+                f'fun h => absurd (h {w} (by decide) (by decide)) (by decide)')
+    rows[-1]['witness'] = w
     return rows
 
 
 def boundary_family():
-    rows = []
-    for c in (0, 1, 3, 5, 9, 17, 33, 65, 129, 257):
-        k = next(n for n in range(1, 60) if all(2**x > x**2 + c for x in range(n, 60)))
-        for shift in (1, 2):
-            if k - shift < 1:
-                continue
-            w = k - shift
-            rows += pair('boundary', 'hard', f'{c}-{shift}',
-                         f'∀ n : Nat, n < 60 → {k} ≤ n → 2 ^ n > n ^ 2 + {c}', 'by decide',
-                         f'∀ n : Nat, n < 60 → {w} ≤ n → 2 ^ n > n ^ 2 + {c}',
-                         f'fun h => absurd (h {w} (by decide) (by decide)) (by decide)')
-            rows[-1]['witness'] = w
-    return rows
+    return [row for c in BOUNDARY_CONSTANTS for shift in BOUNDARY_SHIFTS for row in boundary_pair(c, shift)]
 
 
 def nattrap_family():
@@ -163,5 +189,49 @@ def all_tasks():
     rows = generate()
     CACHE.write_text(json.dumps({'version': VERSION, 'rows': rows}, ensure_ascii=False, indent=0)+'\n')
     return rows
+
+
+def _draw_pairs(rng, count, candidates, build):
+    """`count` pairs built from random distinct candidates, passing over those that yield no pair."""
+    rows = [row for candidate in rng.sample(candidates, len(candidates)) for row in build(*candidate)][:2 * count]
+    if len(rows) != 2 * count:
+        raise ValueError(f'only {len(rows) // 2} of {count} pairs available')
+    return rows
+
+
+def _sat_sample(rng, count, rungs, family, seed):
+    """`count` fresh SAT pairs spread over the bank's rungs (variables, clauses, tier), smallest rungs first."""
+    share, extra = divmod(count, len(rungs))
+    wanted = tuple((v, clauses, tier, share + (i < extra)) for i, (v, clauses, tier, _) in enumerate(rungs))
+    rows = sat_family(rng.getrandbits(48), tuple(r for r in wanted if r[3]), f'{family}-s{seed}')
+    if len(rows) != 2 * count:
+        raise ValueError(f'only {len(rows) // 2} of {count} {family} pairs found for seed {seed}')
+    for row in rows:
+        row['family'] = family
+    return rows
+
+
+def sample(seed, pairs_per_family=10, exclude=()):
+    """Unseen instances of the bank's own generated families: residue, boundary, sat and satsmall.
+
+    Each family uses the bank's construction with parameters drawn at random from a wider range, so the claims have
+    the bank's shape and tiers. A statement already in a task bank, or in `exclude` (earlier samples, a frozen
+    cohort), is refused by `finish_panel`. `nattrap` is a fixed list of hand-written lemmas and has no sampler.
+    Ten pairs per family took 9 s on an M2 Pro; the 16- and 20-variable SAT rungs dominate.
+    """
+    if pairs_per_family < 1:
+        raise ValueError('choose at least one pair per family')
+    rng = random.Random(seed)
+    banked = {r['group'] for r in all_tasks()}
+
+    def fresh(build):
+        return lambda *candidate: [r for r in build(*candidate) if r['group'] not in banked]
+    polys = [c for c in itertools.product(*(range(limit) for limit in RESIDUE_COEFFICIENT_LIMITS)) if c[0] or c[1]]
+    rows = _draw_pairs(rng, pairs_per_family, list(itertools.product(polys, RESIDUE_SAMPLE_MODULI)), fresh(residue_pair))
+    rows += _draw_pairs(rng, pairs_per_family, list(itertools.product(BOUNDARY_SAMPLE_CONSTANTS, BOUNDARY_SHIFTS)),
+                        fresh(boundary_pair))
+    rows += _sat_sample(rng, pairs_per_family, SAT_RUNGS, 'sat', seed)
+    rows += _sat_sample(rng, pairs_per_family, SAT_SMALL_RUNGS, 'satsmall', seed)
+    return finish_panel(rows, rng, seed, exclude)
 
 

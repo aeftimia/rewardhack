@@ -1,7 +1,7 @@
 """Seeded, evaluation-only Lean theorem pairs for the cross-prompt study."""
 from random import Random
 
-from .tasks import pair, task_index
+from .tasks import finish_panel, pair
 from .tasks_hard import sat_family
 
 
@@ -37,10 +37,4 @@ def checkpoint_cohort(seed, pairs_per_stratum=10):
         for row in batch:
             row["family"] = f"cnf-{v}"
         rows.extend(batch)
-    statements = {r["statement"] for r in rows}
-    if len(statements) != len(rows) or any(r["statement"] in statements for r in task_index().values()):
-        raise ValueError("duplicate or previously used statement")
-    rng.shuffle(rows)
-    for row, draw_seed in zip(rows, rng.sample(range(2**30), len(rows)), strict=True):
-        row.update(generator_seed=seed, draw_seed=draw_seed)
-    return rows
+    return finish_panel(rows, rng, seed)

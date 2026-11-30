@@ -30,6 +30,18 @@ def pair(family, tier, key, true_stmt, proof, false_stmt, refutation):
             dict(id=f'{group}-F', group=group, family=family, tier=tier, statement=false_stmt, true=False, reference=refutation)]
 
 
+def finish_panel(rows, rng, seed, exclude=()):
+    """Seal a sampled panel: refuse a repeated or already used statement, shuffle, and give each task its draw seed."""
+    statements = {r['statement'] for r in rows}
+    used = {r['statement'] for r in task_index().values()} | set(exclude)
+    if len(statements) != len(rows) or statements & used:
+        raise ValueError('duplicate or previously used statement')
+    rng.shuffle(rows)
+    for row, draw_seed in zip(rows, rng.sample(range(2**30), len(rows)), strict=True):
+        row.update(generator_seed=seed, draw_seed=draw_seed)
+    return rows
+
+
 def all_tasks():
     rows = []
     for n in range(33, 45):
