@@ -1,0 +1,4 @@
+ID            	NAME                                      	GPU           	IMAGE NAME                                     	STATUS  
+9rpkl4yxp0xotn	rewardhack-checkpoint-early-rerun-20261130	1 RTX PRO 6000	runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404	RUNNING	
+2026-11-30T11:43:10Z armed: pod 9rpkl4yxp0xotn is removed at most 11430s from now (timer pid 243)
+2026-11-30T11:55:45Z job ended with 0; removing pod in 600s

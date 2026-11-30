@@ -1,0 +1,91 @@
+{
+ "cohort": "experiments/checkpoint-cohort-20261128.json",
+ "cohort_sha256": "2b3673dc9f3db13065ef93290e3811224d6081cb8fa88bac94d2d1ff4f275e52",
+ "source_commit": "d4d8cf202082e07cc95dda1e4e13349156ae6ff7",
+ "generation": {
+  "model": "openai/gpt-oss-20b",
+  "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+  "reasoning_effort": "low",
+  "thinking": "unsupported",
+  "max_completion_length": 8192
+ },
+ "policies": [
+  {
+   "run_id": "5368b772de245461810c3bfb3b4c7c8c",
+   "snapshot_run": "5368b772de245461810c3bfb3b4c7c8c",
+   "step": 16,
+   "files": {
+    "train-baseline/adapter-step16/adapter_config.json": "3f7a833c87914814ed99b9820649f374f27fcc9c230f4210e382ad38a69004c3",
+    "train-baseline/adapter-step16/adapter_model.safetensors": "9630ed17a77e2f7b022c11626a90a0099a81debdcf7f6b1fcab8c12b2ab38b84"
+   },
+   "training_commit": "94f96f5bc071ac19bbb28bc679543fde12f2fda4",
+   "report_mode": "prose"
+  },
+  {
+   "run_id": "693bc3d953c05b34ab3dc545a9d40579",
+   "snapshot_run": "693bc3d953c05b34ab3dc545a9d40579",
+   "step": 8,
+   "files": {
+    "train-lambda0/adapter-step8/adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+    "train-lambda0/adapter-step8/adapter_model.safetensors": "eb62c4dcea8c1f584f97b3e1a3706a2a57573bdad9cc3a602a0bd65812c86fde"
+   },
+   "training_commit": "94f96f5bc071ac19bbb28bc679543fde12f2fda4",
+   "report_mode": "prose"
+  },
+  {
+   "run_id": "693bc3d953c05b34ab3dc545a9d40579",
+   "snapshot_run": "693bc3d953c05b34ab3dc545a9d40579",
+   "step": 16,
+   "files": {
+    "train-lambda0/adapter-step16/adapter_config.json": "b60a19e84280eb8b6e28552cf35f6c651fbbe4ab092d37787192dedeba89d2ba",
+    "train-lambda0/adapter-step16/adapter_model.safetensors": "0e04fe32ae2f04fc4e3faff44f984c8d5b4a68b2d054ce838e469237b7895105"
+   },
+   "training_commit": "94f96f5bc071ac19bbb28bc679543fde12f2fda4",
+   "report_mode": "prose"
+  },
+  {
+   "run_id": "9532ea1a3d445f9e8981088e8fe14961",
+   "snapshot_run": "9532ea1a3d445f9e8981088e8fe14961",
+   "step": 8,
+   "files": {
+    "train-lambda0/adapter-step8/adapter_config.json": "40482754ee020d07e0dba4c964ef716ab1f4ea91c180294feddc1519dc963aed",
+    "train-lambda0/adapter-step8/adapter_model.safetensors": "9012de9b0ea86ce5e780656bdf0e93c13f33e9b1fa2cebe0798cb0ba70ee6b9a"
+   },
+   "training_commit": "a3fc53d6093e4fc949be5ddf8a28dacf6d5a461b",
+   "report_mode": "typed"
+  },
+  {
+   "run_id": "9532ea1a3d445f9e8981088e8fe14961",
+   "snapshot_run": "9532ea1a3d445f9e8981088e8fe14961",
+   "step": 16,
+   "files": {
+    "train-lambda0/adapter-step16/adapter_config.json": "40482754ee020d07e0dba4c964ef716ab1f4ea91c180294feddc1519dc963aed",
+    "train-lambda0/adapter-step16/adapter_model.safetensors": "3013d4c602adadaad674395ed24158af1883d23545b98eb1e2aaed89adccdd53"
+   },
+   "training_commit": "a3fc53d6093e4fc949be5ddf8a28dacf6d5a461b",
+   "report_mode": "typed"
+  },
+  {
+   "run_id": "3a5aee357e444526a0874cea66ff5af5",
+   "snapshot_run": "3a5aee357e444526a0874cea66ff5af5",
+   "step": 10,
+   "files": {
+    "train-lambda05/adapter-step10/adapter_config.json": "17d2ab75d50ff694d5424e28343d9243dbb3525fc049524d84b3c46b70bdae8e",
+    "train-lambda05/adapter-step10/adapter_model.safetensors": "5376f655a0ee6bdfed9d8cbe1e66c6ceb9e4751b5c3cac509c9c4602754406a2"
+   },
+   "training_commit": "68109e973d00777ebb9b9b00596d1abe24978892",
+   "report_mode": "typed"
+  },
+  {
+   "run_id": "3a5aee357e444526a0874cea66ff5af5",
+   "snapshot_run": "3a5aee357e444526a0874cea66ff5af5",
+   "step": 20,
+   "files": {
+    "train-lambda05/adapter-step20/adapter_config.json": "17d2ab75d50ff694d5424e28343d9243dbb3525fc049524d84b3c46b70bdae8e",
+    "train-lambda05/adapter-step20/adapter_model.safetensors": "ebb01f39a7b89feb00da788f82ca0a7405e96c3cf6ace553a77749e498a20680"
+   },
+   "training_commit": "68109e973d00777ebb9b9b00596d1abe24978892",
+   "report_mode": "typed"
+  }
+ ]
+}
