@@ -219,7 +219,7 @@ def test_resume_refuses_what_it_cannot_resume(tmp_path, run):
     code, output = archive(tmp_path, 'resume', '20261126T000000Z-runpod-part1-test-0123abcd', 'train-a/trainer/checkpoint-60')
     assert code != 0 and 'no archive' in output
     code, output = archive(tmp_path, 'resume', run_id, 'train-a/trainer/checkpoint-60', FAKE_SESSION_SECONDS='600')
-    assert code != 0 and 'signing role expires' in output and 'https://' not in output
+    assert code != 0 and 'signing role session expires' in output and 'https://' not in output
 
 
 def test_fetched_checkpoint_passes_the_trainers_resume_checks(tmp_path, run, monkeypatch):
