@@ -1,5 +1,6 @@
 import json
 from collections import Counter
+from pathlib import Path
 
 import pytest
 
@@ -25,6 +26,15 @@ def test_sample_is_seeded_balanced_and_unseen():
     bank_tiers = {(r['family'], r['tier']) for r in bank.values()}
     assert {(r['family'], r['tier']) for r in rows} <= bank_tiers
     assert {r['statement'] for r in tasks_hard.sample(8, 3)} != {r['statement'] for r in rows}
+
+
+def test_frozen_panel_replays_and_avoids_the_checkpoint_cohort():
+    root = Path(__file__).resolve().parents[1]
+    frozen = json.loads((root / 'experiments/hard-sample-20261130.json').read_text())
+    cohort = json.loads((root / 'experiments/checkpoint-cohort-20261128.json').read_text())['evaluation']
+    rows = tasks_hard.sample(20261130, 13, {r['statement'] for r in cohort})
+    assert frozen == {'train': [], 'evaluation': rows}
+    assert set(Counter((r['family'], r['true']) for r in rows).values()) == {13}
 
 
 def test_sample_refuses_an_excluded_statement():
