@@ -166,3 +166,70 @@ def test_verified_roundtrip_without_local_weights(tmp_path, monkeypatch, modules
     else:
         fetcher.fetch(restored, rows)
         assert (restored / name).read_bytes() == payload and not (restored / 'previous').exists()
+
+
+def test_pod_saves_results_through_a_signed_link_and_the_laptop_recovers_them(tmp_path, monkeypatch):
+    """The laptop-independent backup: the pod PUTs a packed copy, and recovery unpacks the final one in preference."""
+    import tarfile
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'ops'))
+    import pod_results_upload as pod
+    from rewardhack import archive
+    bucket = {}
+
+    class Transport:
+        def __init__(self, host, timeout):
+            assert host == 'bucket.s3.amazonaws.com' and timeout == pod.SOCKET_TIMEOUT
+            self.body = bytearray()
+        def putrequest(self, method, path):
+            assert method == 'PUT'
+            self.key = path.split('?')[0].lstrip('/')
+        def putheader(self, key, value): self.length = int(value)
+        def endheaders(self): pass
+        def send(self, data): self.body.extend(data)
+        def close(self): pass
+        def getresponse(self):
+            assert len(self.body) == self.length
+            bucket[self.key] = bytes(self.body)
+            return SimpleNamespace(status=200)
+
+    monkeypatch.setattr(pod.http.client, 'HTTPSConnection', Transport)
+
+    class S3:
+        def generate_presigned_url(self, operation, Params, ExpiresIn, HttpMethod):
+            assert (operation, HttpMethod, ExpiresIn) == ('put_object', 'PUT', 3600)
+            return f"https://bucket.s3.amazonaws.com/{Params['Key']}?X-Amz-Signature=secret"
+
+    record, links = archive.signed_pod_uploads(S3(), 3600)
+    assert record['keys'].keys() == links['urls'].keys() == set(archive.POD_UPLOADS)
+    assert 'secret' not in json.dumps(record) and record['expires_at'] == links['expires_at']
+    out = tmp_path / 'out'
+    (out / 'inference').mkdir(parents=True)
+    packed = tmp_path / 'results.tar.gz'
+    for name, text in (('partial', 'eleven conditions'), ('final', 'all conditions')):
+        (out / 'inference/conditions.jsonl').write_text(text)
+        with tarfile.open(packed, 'w:gz') as bundle:
+            bundle.add(out / 'inference', arcname='inference')
+        assert pod.put(packed, links, name) == packed.stat().st_size
+    with pytest.raises(ValueError, match='expired'):
+        pod.put(packed, dict(links, expires_at=int(time.time()) - 1), 'final')
+    with pytest.raises(ValueError, match='destination'):
+        pod.put(packed, dict(links, urls={'final': 'https://example.com/x'}), 'final')
+
+    def rclone(*command, timeout):
+        assert command[0] == 'rclone'
+        prefix = f's3:{archive.BUCKET}/'
+        if command[1] == 'lsf':
+            folder = command[2].removeprefix(prefix)
+            return '\n'.join(key.removeprefix(folder) for key in bucket if key.startswith(folder))
+        assert command[1] == 'copyto'
+        Path(command[3]).write_bytes(bucket[command[2].removeprefix(prefix)])
+        return ''
+    monkeypatch.setattr(archive, 'run', rclone)
+    assert archive.fetch_pod_upload(record, tmp_path / 'recovered') == 'final'
+    assert (tmp_path / 'recovered/inference/conditions.jsonl').read_text() == 'all conditions'
+    del bucket[record['keys']['final']]
+    assert archive.fetch_pod_upload(record, tmp_path / 'recovered-partial') == 'partial'
+    assert (tmp_path / 'recovered-partial/inference/conditions.jsonl').read_text() == 'eleven conditions'
+    bucket.clear()
+    with pytest.raises(SystemExit, match='saved nothing'):
+        archive.fetch_pod_upload(record, tmp_path / 'nothing')

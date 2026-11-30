@@ -173,8 +173,8 @@ def checkpoint_members(entry, arm, checkpoint):
     return sorted({*needed, *(name for name in files if name.startswith(checkpoint + '/'))})
 
 
-def signing_client():
-    """Use temporary S3 credentials valid throughout the restore window."""
+def signing_client(seconds):
+    """Use temporary S3 credentials valid for `seconds`, the longest life of any URL the caller will sign."""
     import boto3
     from botocore.config import Config
     from botocore.credentials import RefreshableCredentials
@@ -185,8 +185,9 @@ def signing_client():
     if not isinstance(credentials, RefreshableCredentials):
         raise SystemExit('checkpoint signing requires temporary role credentials with a verifiable expiration')
     credentials.get_frozen_credentials()
-    if credentials.refresh_needed(URL_SECONDS):
-        raise SystemExit(f'the signing role expires before the {URL_SECONDS // 60}-minute checkpoint URLs')
+    if credentials.refresh_needed(seconds):
+        raise SystemExit(f'the signing role session expires before the {seconds // 60}-minute URLs it would sign: a URL dies '
+                         'with its session, whose length is the permission set\'s session duration (at most 12 hours)')
     return session.client('s3', config=Config(signature_version='s3v4', connect_timeout=REQUEST_TIMEOUT,
                                                read_timeout=REQUEST_TIMEOUT))
 
@@ -197,13 +198,49 @@ def signed_members(client, entry, names):
         ExpiresIn=URL_SECONDS, HttpMethod='GET')) for name in names]
 
 
+POD_UPLOADS = ('final', 'partial')  # the finished results, else the newest periodic copy
+
+
+def signed_pod_uploads(client, seconds):
+    """Two write-only URLs under a fresh prefix, for a pod to save its results without this machine.
+
+    Returns the public record (keys and expiry, for the plan) and the private one (the URLs, for the pod alone).
+    Standard storage: the periodic copy is overwritten every few minutes, which Standard-IA bills as early deletion.
+    """
+    prefix = f'pod-uploads/{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}-{secrets.token_hex(4)}'
+    keys = {name: f'{prefix}/results-{name}.tar.gz' for name in POD_UPLOADS}
+    expires_at = int(datetime.now(timezone.utc).timestamp()) + seconds
+    urls = {name: client.generate_presigned_url('put_object', Params={'Bucket': BUCKET, 'Key': key},
+                                                ExpiresIn=seconds, HttpMethod='PUT') for name, key in keys.items()}
+    return dict(keys=keys, expires_at=expires_at), dict(urls=urls, expires_at=expires_at)
+
+
+def fetch_pod_upload(record, destination):
+    """Download and unpack what a pod saved by itself: its final results, else its newest periodic copy."""
+    import tarfile
+    destination = Path(destination)
+    destination.mkdir(parents=True, exist_ok=False)
+    listed = run('rclone', 'lsf', f's3:{BUCKET}/{PurePosixPath(record["keys"]["final"]).parent}/', timeout=REQUEST_TIMEOUT).split()
+    for name in POD_UPLOADS:
+        key = record['keys'][name]
+        if PurePosixPath(key).name not in listed:
+            continue
+        with tempfile.TemporaryDirectory() as scratch:
+            packed = Path(scratch)/'results.tar.gz'
+            run('rclone', 'copyto', f's3:{BUCKET}/{key}', str(packed), timeout=FETCH_TIMEOUT)
+            with tarfile.open(packed, 'r:gz') as bundle:
+                bundle.extractall(destination, filter='data')
+        return name
+    raise SystemExit(f'the pod saved nothing under {record["keys"]["final"]}')
+
+
 def resume(source, checkpoint):
     match = CHECKPOINT.fullmatch(checkpoint)
     if not match:
         raise SystemExit(f'{checkpoint}: a trainer checkpoint of a run, <run>/trainer/checkpoint-<step>')
     entry = archive_entry(source)
     names = checkpoint_members(entry, match.group(1), checkpoint)
-    print(json.dumps(signed_members(signing_client(), entry, names)))
+    print(json.dumps(signed_members(signing_client(URL_SECONDS), entry, names)))
 
 
 def fetch(destination):

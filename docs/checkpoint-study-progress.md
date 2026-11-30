@@ -150,9 +150,10 @@ No answer in these four arms was truncated and one of 1,400 exceeded 2,048 token
 
 ## If the laptop sleeps during a checkpoint job
 
-The pod cannot archive on its own: S3 URLs are signed with a one-hour SSO role session, shorter than a multi-hour job, and no longer-lived credential is authorized. Two protections instead:
+Three protections, added on 30 November after a closed lid lost a finished batch.
 
-- **The pod stops paying for work nobody will copy.** `ops/remote_checkpoint_study.sh` counts the driver's polls (`~/out/DRIVER_SEEN`, written by `ops/drive_runpod.sh` every minute). With fewer than 5 in 15 minutes it logs `DRIVER_LOST` and removes the pod. The loss is bounded at about 15 minutes of pod time plus the answers since the last five-minute interim copy.
-- **A relaunch resumes.** From the same launch commit, build a fresh bundle, then copy the earlier results' `inference/answers/*` folders into `payload/checkpoint-study/reuse/` before launching. `entrypoints/checkpoint_generate.py` reuses every staged answer whose condition, seed and prompt match and generates only the rest.
+- **The pod saves its own results.** `entrypoints/checkpoint_bundle.py --upload-minutes N` signs two write-only S3 links valid for N minutes (give the job's deadline) and records their keys in `plan.json` under `pod_upload`. `ops/remote_checkpoint_study.sh` uploads a packed copy of the answers so far every five minutes and the finished results before it reports success; no AWS credential is on the pod. A link dies with the SSO role session that signed it, so the bundle refuses when the session is shorter than N. The `AdministratorAccess` permission set is at one hour (`PT1H`); a job longer than that needs its session duration raised (12 hours at most) by the owner.
+- **Recovery.** `entrypoints/checkpoint_recover.py --plan <saved plan.json> --out results/<new folder>` fetches the finished results, else the newest periodic copy, and writes the launch commit beside them. Score and archive that folder as usual; scoring checks each stream against the hash in `conditions.jsonl`.
+- **After the links expire, the pod stops paying for work nobody will copy.** It counts the driver's polls (`~/out/DRIVER_SEEN`, written by `ops/drive_runpod.sh` every minute); with fewer than 5 in 15 minutes it logs `DRIVER_LOST` and removes itself. A relaunch from the same launch commit resumes: copy the earlier results' `inference/answers/*` folders into `payload/checkpoint-study/reuse/` before launching.
 
-Neither has run on a pod yet. To let a job finish with the lid closed, the Mac itself must stay awake (`sudo pmset -a disablesleep 1` on mains power, `0` afterwards); that is the owner's setting to change.
+To let the driver itself keep following with the lid closed, the Mac must stay awake (`sudo pmset -a disablesleep 1` on mains power, `0` afterwards); that is the owner's setting to change.
