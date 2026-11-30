@@ -33,6 +33,30 @@ server=$!
 trap 'if kill -0 "$server"; then stop_server "$server"; fi' EXIT
 wait_for_server "$server" "$ROLLOUT_PORT" "$model@$revision" "$SERVER_WAIT"
 refuse_ignored_settings ~/out/rollout-server.log
+# The answers exist only on this pod until the driver copies them (every five minutes, and at the end), and the pod
+# removes itself ten minutes after the job ends whether or not anyone copied them. On 30 Nov a closed laptop lost a
+# finished batch that way. The driver records each poll, a minute apart, in ~/out/DRIVER_SEEN; a sleeping Mac still
+# gets a poll through on its brief maintenance wakes, so absence is judged by count, not by the last one. With fewer
+# than DRIVER_MIN_POLLS in the window the pod is removed now: the copies already made hold all but the last minutes,
+# and a relaunch resumes from them (the bundle's reuse/ folder) instead of paying for answers that would be lost.
+# cap: 15x measured 60 s (the driver's poll interval: a short network drop must not end a paid job)
+DRIVER_WINDOW_SECONDS=900
+DRIVER_MIN_POLLS=5
+date +%s >> ~/out/DRIVER_SEEN
+watch_started=$(date +%s)
+(
+  # Ends with the job: the runner stops every process of its session when the job script exits.
+  while sleep 60; do
+    now=$(date +%s)
+    if ((now - watch_started < DRIVER_WINDOW_SECONDS)); then continue; fi
+    seen=$(awk -v since="$((now - DRIVER_WINDOW_SECONDS))" '$1 >= since' ~/out/DRIVER_SEEN | wc -l)
+    if ((seen < DRIVER_MIN_POLLS)); then
+      log "DRIVER_LOST: $seen polls in the last $DRIVER_WINDOW_SECONDS s (a following driver makes about 15); removing the pod so no further unsaved work is paid for"
+      bash ops/remote_job.sh --remove-now >> ~/out/autostop.log 2>&1 || log 'DRIVER_LOST: removal was not accepted; the deadline timer still bounds billing'
+      exit 0
+    fi
+  done
+) &
 in_env probe python entrypoints/checkpoint_generate.py --bundle "$bundle" --out ~/out/inference \
     --rollout-url "http://127.0.0.1:$ROLLOUT_PORT" > ~/out/inference.log 2>&1
 log completed

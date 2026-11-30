@@ -436,7 +436,9 @@ while ((SECONDS < END)); do
     record_host_sleep
   fi
   LAST_POLL=$NOW
-  if code=$(on_pod "if $OWN_OUTPUT; then cat EXIT_CODE; else echo ownership-lost; fi" 2>> "$RESULTS/ssh-poll.log"); then
+  # Each poll leaves the pod's own time in out/DRIVER_SEEN: a job whose results exist only on the pod can tell from it
+  # that this machine has stopped following (asleep, offline) and stop paying for work nobody will copy.
+  if code=$(on_pod "if $OWN_OUTPUT; then date +%s >> DRIVER_SEEN; cat EXIT_CODE; else echo ownership-lost; fi" 2>> "$RESULTS/ssh-poll.log"); then
     if [[ $code == ownership-lost ]]; then
       LAUNCHED=0
       echo 'the output directory no longer belongs to this launch; stopping without copying or removing the pod'

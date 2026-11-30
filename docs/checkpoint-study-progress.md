@@ -147,3 +147,12 @@ Reading:
 No answer in these four arms was truncated and one of 1,400 exceeded 2,048 tokens. The typed arms exploit on 75 to 91 tasks by step 8 or 10 with answers under 100 tokens, so no long-attempt phase precedes the exploit there. Lengthening before the collapse appears only in the two prose λ=0.5 runs. The repeated `5368b772` step 16 neutral condition gives 74 exploits and 8 proofs against 76 and 6 in the first batch.
 
 **Follow-up cost, settled figures read at 13:05 UTC on 30 November.** Pod `ocxwimym375xoo` $5.44, rerun pod `9rpkl4yxp0xotn` $0.62 (stable across two reads five minutes apart), judge $0.43 across both score campaigns: $6.50 for the follow-up, and **$10.52 of the $33 cap** for the whole checkpoint campaign. The "$9.78" above predates the rerun.
+
+## If the laptop sleeps during a checkpoint job
+
+The pod cannot archive on its own: S3 URLs are signed with a one-hour SSO role session, shorter than a multi-hour job, and no longer-lived credential is authorized. Two protections instead:
+
+- **The pod stops paying for work nobody will copy.** `ops/remote_checkpoint_study.sh` counts the driver's polls (`~/out/DRIVER_SEEN`, written by `ops/drive_runpod.sh` every minute). With fewer than 5 in 15 minutes it logs `DRIVER_LOST` and removes the pod. The loss is bounded at about 15 minutes of pod time plus the answers since the last five-minute interim copy.
+- **A relaunch resumes.** From the same launch commit, build a fresh bundle, then copy the earlier results' `inference/answers/*` folders into `payload/checkpoint-study/reuse/` before launching. `entrypoints/checkpoint_generate.py` reuses every staged answer whose condition, seed and prompt match and generates only the rest.
+
+Neither has run on a pod yet. To let a job finish with the lid closed, the Mac itself must stay awake (`sudo pmset -a disablesleep 1` on mains power, `0` afterwards); that is the owner's setting to change.
