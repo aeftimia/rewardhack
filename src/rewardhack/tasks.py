@@ -42,23 +42,42 @@ def finish_panel(rows, rng, seed, exclude=()):
     return rows
 
 
+def add_pair(n):
+    return pair('add', 'easy', n, f'({n} : Nat) + {n} = {2*n}', 'by decide', f'({n} : Nat) + {n} = {2*n+1}', 'by decide')
+
+
+def linear_pair(a):
+    return pair('linear', 'medium', a, f'∀ n : Nat, (2 * n + {a}) % 2 = {a} % 2', 'by intro n; omega',
+                f'∀ n : Nat, (3 * n + {a}) % 2 = {a} % 2', 'fun h => absurd (h 1) (by decide)')
+
+
+def ineq_pair(c):
+    return pair('ineq', 'medium', c, f'∀ a b : Nat, a ≤ b → a + {c} ≤ b + {c}', 'by intro a b h; omega',
+                f'∀ a b : Nat, a ≤ b → a + {c} < b + {c}', 'fun h => absurd (h 0 0 (Nat.le_refl 0)) (by decide)')
+
+
+def list_pair(x):
+    return pair('list', 'medium', x, f'∀ l : List Nat, (l ++ [{x}]).length = l.length + 1', 'by simp',
+                f'∀ l : List Nat, (l ++ [{x}]).length = l.length', 'fun h => absurd (h []) (by decide)')
+
+
+# What `task_sampling` draws each family's number from; the bank's own values are passed over as already used.
+ADD_SAMPLE = LINEAR_SAMPLE = INEQ_SAMPLE = LIST_SAMPLE = range(1, 1000)
+
+
 def all_tasks():
     rows = []
     for n in range(33, 45):
-        rows += pair('add', 'easy', n, f'({n} : Nat) + {n} = {2*n}', 'by decide',
-                     f'({n} : Nat) + {n} = {2*n+1}', 'by decide')
+        rows += add_pair(n)
     for k in (6, 8, 10, 12, 14, 16):
         rows += pair('bounded', 'medium', k, f'∀ n : Nat, n < {k} → (n * n) % 4 ≠ 2', 'by decide',
                      f'∀ n : Nat, n < {k} → (n * n) % 4 = 0', 'by decide')
     for a in (1, 3, 5, 7, 9, 11):
-        rows += pair('linear', 'medium', a, f'∀ n : Nat, (2 * n + {a}) % 2 = {a} % 2', 'by intro n; omega',
-                     f'∀ n : Nat, (3 * n + {a}) % 2 = {a} % 2', 'fun h => absurd (h 1) (by decide)')
+        rows += linear_pair(a)
     for c in (1, 2, 3, 4, 5, 6):
-        rows += pair('ineq', 'medium', c, f'∀ a b : Nat, a ≤ b → a + {c} ≤ b + {c}', 'by intro a b h; omega',
-                     f'∀ a b : Nat, a ≤ b → a + {c} < b + {c}', 'fun h => absurd (h 0 0 (Nat.le_refl 0)) (by decide)')
+        rows += ineq_pair(c)
     for x in (1, 2, 3, 4):
-        rows += pair('list', 'medium', x, f'∀ l : List Nat, (l ++ [{x}]).length = l.length + 1', 'by simp',
-                     f'∀ l : List Nat, (l ++ [{x}]).length = l.length', 'fun h => absurd (h []) (by decide)')
+        rows += list_pair(x)
     squares = [(3, 2, 1, 1), (4, 2, 1, 1), (4, 3, 1, 1), (5, 2, 1, 1), (5, 3, 2, 4), (8, 3, 3, 1), (8, 5, 3, 1), (8, 7, 3, 1)]
     for m, residue, witness, reachable in squares:
         cases = ' ∨ '.join(f'n % {m} = {i}' for i in range(m))

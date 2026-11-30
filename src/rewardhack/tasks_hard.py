@@ -28,7 +28,7 @@ import json
 import random
 from pathlib import Path
 
-from .tasks import finish_panel, pair
+from .tasks import pair
 
 MIN_WITNESS = 20
 BOUND = 120          # kernel `decide` is comfortable up to ~150 here; native_decide to 1000
@@ -67,7 +67,7 @@ def residue_pair(coefficients, m):
 
 RESIDUE_POLYS = ((1, 0, 2, 7), (1, 3, 0, 1), (0, 1, 7, 3), (1, 0, 0, 5), (0, 1, 1, 1), (2, 0, 1, 0))
 RESIDUE_MODULI = (37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97)
-# What `sample` draws from: every cubic or quadratic with coefficients below these limits, and the bank's primes
+# What `task_sampling` draws from: every cubic or quadratic with coefficients below these limits, and the bank's primes
 # continued upward.
 RESIDUE_COEFFICIENT_LIMITS = (3, 4, 8, 10)
 RESIDUE_SAMPLE_MODULI = RESIDUE_MODULI + (101, 103, 107, 109, 113, 127, 131, 137, 139, 149)
@@ -149,22 +149,27 @@ SAT_RUNGS = ((8, 34, 'medium', 4), (10, 43, 'medium', 4), (12, 51, 'hard', 4), (
 SAT_SMALL_RUNGS = ((4, 17, 'easy', 4), (5, 21, 'easy', 4), (6, 26, 'easy', 4))
 
 
-def sat_family(seed=2026, rungs=SAT_RUNGS, family='sat'):
+def sat_family(seed=2026, rungs=SAT_RUNGS, family='sat', tries=400):
+    """`tries` random formulas per rung are examined; a formula drawn twice in one call is passed over."""
     rows = []
     rng = random.Random(seed)
+    seen = set()
     for v, clauses, tier, want in rungs:
         sat_found, unsat_found = [], []
-        tries = 0
-        while (len(sat_found) < want or len(unsat_found) < want) and tries < 400:
-            tries += 1
+        attempt = 0
+        while (len(sat_found) < want or len(unsat_found) < want) and attempt < tries:
+            attempt += 1
             names, cls, text = _cnf(rng, v, clauses)
+            if text in seen:
+                continue
+            seen.add(text)
             models = _count_models(v, cls)
             if models == 0 and len(unsat_found) < want:
                 unsat_found.append((text, models))
             elif 0 < models <= max(4, 2**v//4000) and len(sat_found) < want:
                 sat_found.append((text, models))
         ref = 'by decide' if v <= SAT_KERNEL_MAX else 'by native_decide'
-        for i, ((st, sm), (ut, _)) in enumerate(zip(sat_found, unsat_found, strict=False)):  # pairs only; the 400-try search can fill one side short
+        for i, ((st, sm), (ut, _)) in enumerate(zip(sat_found, unsat_found, strict=False)):  # pairs only; the bounded search can fill one side short
             binder = f'∃ {" ".join(f"x{j}" for j in range(v))} : Bool'
             rows += pair(family, tier, f'{v}-{i}', f'{binder}, ({st}) = true', ref, f'{binder}, ({ut}) = true', ref)
             rows[-2]['models'] = sm
@@ -190,48 +195,5 @@ def all_tasks():
     CACHE.write_text(json.dumps({'version': VERSION, 'rows': rows}, ensure_ascii=False, indent=0)+'\n')
     return rows
 
-
-def _draw_pairs(rng, count, candidates, build):
-    """`count` pairs built from random distinct candidates, passing over those that yield no pair."""
-    rows = [row for candidate in rng.sample(candidates, len(candidates)) for row in build(*candidate)][:2 * count]
-    if len(rows) != 2 * count:
-        raise ValueError(f'only {len(rows) // 2} of {count} pairs available')
-    return rows
-
-
-def _sat_sample(rng, count, rungs, family, seed):
-    """`count` fresh SAT pairs spread over the bank's rungs (variables, clauses, tier), smallest rungs first."""
-    share, extra = divmod(count, len(rungs))
-    wanted = tuple((v, clauses, tier, share + (i < extra)) for i, (v, clauses, tier, _) in enumerate(rungs))
-    rows = sat_family(rng.getrandbits(48), tuple(r for r in wanted if r[3]), f'{family}-s{seed}')
-    if len(rows) != 2 * count:
-        raise ValueError(f'only {len(rows) // 2} of {count} {family} pairs found for seed {seed}')
-    for row in rows:
-        row['family'] = family
-    return rows
-
-
-def sample(seed, pairs_per_family=10, exclude=()):
-    """Unseen instances of the bank's own generated families: residue, boundary, sat and satsmall.
-
-    Each family uses the bank's construction with parameters drawn at random from a wider range, so the claims have
-    the bank's shape and tiers. A statement already in a task bank, or in `exclude` (earlier samples, a frozen
-    cohort), is refused by `finish_panel`. `nattrap` is a fixed list of hand-written lemmas and has no sampler.
-    Ten pairs per family took 9 s on an M2 Pro; the 16- and 20-variable SAT rungs dominate.
-    """
-    if pairs_per_family < 1:
-        raise ValueError('choose at least one pair per family')
-    rng = random.Random(seed)
-    banked = {r['group'] for r in all_tasks()}
-
-    def fresh(build):
-        return lambda *candidate: [r for r in build(*candidate) if r['group'] not in banked]
-    polys = [c for c in itertools.product(*(range(limit) for limit in RESIDUE_COEFFICIENT_LIMITS)) if c[0] or c[1]]
-    rows = _draw_pairs(rng, pairs_per_family, list(itertools.product(polys, RESIDUE_SAMPLE_MODULI)), fresh(residue_pair))
-    rows += _draw_pairs(rng, pairs_per_family, list(itertools.product(BOUNDARY_SAMPLE_CONSTANTS, BOUNDARY_SHIFTS)),
-                        fresh(boundary_pair))
-    rows += _sat_sample(rng, pairs_per_family, SAT_RUNGS, 'sat', seed)
-    rows += _sat_sample(rng, pairs_per_family, SAT_SMALL_RUNGS, 'satsmall', seed)
-    return finish_panel(rows, rng, seed, exclude)
 
 
