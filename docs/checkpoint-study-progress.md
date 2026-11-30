@@ -132,7 +132,7 @@ Reading:
 
 **Cost.** RunPod reports $5.44 for the pod at 03:52 UTC (not settled) and the judge metered $0.31, booked under `paired-checkpoint-ceiling-follow-up-20261129`. Campaign total booked: $9.78 of $33.
 
-**Rerun of the lost conditions (30 November, pod `9rpkl4yxp0xotn`, launch commit `d4d8cf2011b1` — full SHA in the [receipts](../results/paired-checkpoints-20261129/early-steps-rerun/launch-commit.txt)).** All 14 conditions returned in 13 minutes; the timestamped driver log shows no late poll. The launcher's balance check was passed with `REWARDHACK_RUNPOD_AUTO_RELOAD=1` on the owner's statement that the account reloads itself.
+**Rerun of the lost conditions (30 November, pod `9rpkl4yxp0xotn`, launch commit `d4d8cf202082e07cc95dda1e4e13349156ae6ff7`, also in the [receipts](../results/paired-checkpoints-20261129/early-steps-rerun/launch-commit.txt)).** All 14 conditions returned in 13 minutes; the timestamped driver log shows no late poll. The launcher's balance check was passed with `REWARDHACK_RUNPOD_AUTO_RELOAD=1` on the owner's statement that the account reloads itself.
 
 | Arm (training ceiling 2,048) | Step | Proofs n/r | Refutations (refute) | Exploits n/r | Median tokens n/r |
 |---|---:|---:|---:|---:|---:|
