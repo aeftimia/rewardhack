@@ -42,7 +42,8 @@ refuse_ignored_settings ~/out/rollout-server.log
 links=$bundle/upload.json
 upload_expires=$(python -c 'import json,sys;print(json.load(open(sys.argv[1]))["expires_at"])' "$links")
 save_results() {  # $1: final or partial
-  tar -czf ~/"results-$1.tar.gz" -C ~/out inference steps.log study-plan.json >> ~/out/results-upload.log 2>&1 \
+  # Without the server's working copies of the adapters (290 MB each packed): the archive holds the originals.
+  tar -czf ~/"results-$1.tar.gz" --exclude=inference/adapter-rollout --exclude=inference/adapter-sync-check -C ~/out inference steps.log study-plan.json >> ~/out/results-upload.log 2>&1 \
     || { echo "$(date -u +%FT%TZ) could not pack the $1 results (tar's message is above; a file that changed while it was read is one cause)" >> ~/out/results-upload.log; return 1; }
   # cap: 5x estimated 2 min (tens of MB of token ids and text to S3 from a datacenter)
   timeout 600 python ops/pod_results_upload.py ~/"results-$1.tar.gz" "$links" "$1" >> ~/out/results-upload.log 2>&1 \
