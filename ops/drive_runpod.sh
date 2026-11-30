@@ -199,7 +199,18 @@ stop_interim() {
   else echo 'interim copy stopped; see interim-copy.log; partial files will be resumed by the final copy'; fi
   INTERIM_PID=''
 }
-say() { echo "$*" >> "$RESULTS/driver.log"; echo "$*"; }
+# The log's copy carries the time: on 30 Nov a lost batch could not be placed against the laptop's sleep without it.
+say() { echo "$(date -u +%FT%TZ) $*" >> "$RESULTS/driver.log"; echo "$*"; }
+# What this machine's own sleep log says, kept beside the results when a copy fails or a poll comes late: a closed lid
+# sleeps a Mac whatever caffeinate holds, and the pod removes itself a grace period after its job ends.
+record_host_sleep() {
+  if command -v pmset > /dev/null; then
+    # cap: 5x estimated 6 s (pmset printing its power log)
+    if ! timeout 30 pmset -g log 2>> "$RESULTS/driver.log" | grep -E ' (Sleep|Wake|DarkWake) ' | tail -n 40 > "$RESULTS/host-sleep.log"; then
+      say 'could not read this machine'"'"'s sleep log (pmset)'
+    else say "this machine's recent sleep and wake events are in host-sleep.log"; fi
+  else say 'no pmset on this machine: its sleep history is not recorded here'; fi
+}
 # The results are only on the pod until this machine copies them, and the pod removes itself a grace period after the job ends:
 # a laptop that goes to sleep in between loses them. macOS: hold off idle sleep for as long as this script lives (closing the lid
 # still sleeps it). Elsewhere there is nothing here to do that, and the log says so.
@@ -260,7 +271,7 @@ finish() {
     fi
     say "copy attempt $attempt failed"; sleep 10
   done
-  if [[ $SMALL_COPIED == 0 ]]; then say 'FINAL COPY FAILED three times: the results are only on the pod, so it is not removed from here'
+  if [[ $SMALL_COPIED == 0 ]]; then say 'FINAL COPY FAILED three times: the results are only on the pod, so it is not removed from here'; record_host_sleep
   elif [[ $COPIED == 0 ]]; then say 'the logs, rows, summaries and evaluations are copied but the saved adapters are not: the pod is not removed from here, so they can still be fetched until its own timer removes it'
   elif [[ $CHECKPOINTS == 0 ]]; then
     for attempt in 1 2 3; do
@@ -414,8 +425,17 @@ say 'launch receipt confirmed: following this job'
 if [[ -n ${SMOKE_EXPERIMENT+set} ]]; then touch "$RESULTS.direct-required"; fi
 date -u +%FT%TZ > "$RESULTS/started-at.txt"
 END=$((SECONDS+DEADLINE*60+90))  # the remote timeout is DEADLINE; the extra time is for it to write EXIT_CODE
+LAST_POLL=$(date +%s)
 while ((SECONDS < END)); do
   sleep 60
+  # One round is the pause and at most one bounded SSH call. A longer gap means this machine was not running, and a
+  # job that ended meanwhile has used that much of the pod's grace period.
+  NOW=$(date +%s)
+  if ((NOW - LAST_POLL > 60 + 2 * ARM_SECONDS)); then
+    say "LATE POLL: $((NOW - LAST_POLL)) s since the last one instead of about 60: this machine was asleep or suspended, and the pod removes itself a grace period after its job ends"
+    record_host_sleep
+  fi
+  LAST_POLL=$NOW
   if code=$(on_pod "if $OWN_OUTPUT; then cat EXIT_CODE; else echo ownership-lost; fi" 2>> "$RESULTS/ssh-poll.log"); then
     if [[ $code == ownership-lost ]]; then
       LAUNCHED=0
@@ -423,7 +443,7 @@ while ((SECONDS < END)); do
       exit 1
     fi
     [[ $code =~ ^[0-9]+$ && $code -le 255 ]] || { echo 'invalid remote exit status'; exit 1; }
-    echo "remote finished with exit=$code"
+    say "remote finished with exit=$code"
     exit "$code"
   fi
   if [[ -n $INTERIM_PID ]] && ! kill -0 "$INTERIM_PID" 2>> "$RESULTS/interim-copy.log"; then stop_interim; fi
