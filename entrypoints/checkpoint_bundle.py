@@ -17,7 +17,8 @@ def prepare(root, selection, client):
     record, = find_runs(root, run_id=run, settings={})["matches"]
     snapshot = adapter_snapshot(root, run, step)
     settings = record["settings"]
-    if settings["model"] != "openai/gpt-oss-20b" or settings["seed"] != 42:
+    # The pod script serves whichever pinned training model the plan names; one bundle holds one model.
+    if settings["seed"] != 42:
         raise ValueError(f"wrong study policy: {run}")
     generation = {k: settings[k] for k in ("model", "revision", "reasoning_effort", "thinking")}
     downloads = []
@@ -27,7 +28,7 @@ def prepare(root, selection, client):
         receipt = archive.archive_entry(index["archive_id"])
         if index["uri"] != receipt["uri"] or receipt["commit"] != snapshot["launch_commit"]:
             raise ValueError(f"archive provenance differs: {run}/{step}")
-        if step == 60:
+        if step == settings["steps"]:  # the run's endpoint: 60 for the GPT grid, 6 for the Qwen benchmark
             if index["exit_code"] != 0 or not index["outputs"]["after"]:
                 raise ValueError(f"missing successful endpoint evaluation: {run}")
             for name, expected in index["outputs"]["after"].items():

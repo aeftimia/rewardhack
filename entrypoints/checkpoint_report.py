@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from statistics import mean
 
-from rewardhack.paired_checkpoints import summarize
+from rewardhack.paired_checkpoints import PairedDesign, summarize
 from rewardhack import archive, jsonl
 from rewardhack.state_files import atomic_json
 
@@ -32,11 +32,12 @@ if __name__ == "__main__":
     parser.add_argument("--scores", type=Path, required=True)
     parser.add_argument("--historical-index", type=Path, action="append", required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--endpoint", type=int, required=True, help="the runs' final step: 60 for the GPT grid")
     args = parser.parse_args()
     records = [json.loads(p.read_text()) for p in sorted(args.scores.glob("[0-9a-f]"*64+".json"))]
     if not records:
         parser.error("no scored conditions")
-    result = summarize(records)
+    result = summarize(records, PairedDesign(endpoint=args.endpoint))
     with ThreadPoolExecutor(4) as pool:
         result["historical_pod_rewards"] = list(pool.map(historical, args.historical_index))
     atomic_json(args.out, result)
