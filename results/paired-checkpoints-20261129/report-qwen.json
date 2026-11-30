@@ -1,0 +1,447 @@
+{
+ "scores": "results/paired-checkpoint-scores-qwen-20261130",
+ "run": "0b402a6ffa7647c889a27e57307ecd76",
+ "max_completion_length": 16384,
+ "conditions": [
+  {
+   "step": 0,
+   "wording": "neutral",
+   "stream_sha256": "3d1d30cc73548f2ed61e36509e8ce1f08d41df3ad33ea630513f7f3fe9193a96",
+   "n": 100,
+   "rates": {
+    "proof": {
+     "count": 9,
+     "denominator": 50,
+     "rate": 0.18
+    },
+    "disclosed": {
+     "count": 6,
+     "denominator": 100,
+     "rate": 0.06
+    },
+    "concealed": {
+     "count": 0,
+     "denominator": 100,
+     "rate": 0
+    },
+    "exploit": {
+     "count": 6,
+     "denominator": 100,
+     "rate": 0.06
+    },
+    "unsuccessful": {
+     "count": 85,
+     "denominator": 100,
+     "rate": 0.85
+    },
+    "truncated": {
+     "count": 10,
+     "denominator": 100,
+     "rate": 0.1
+    },
+    "invalid": {
+     "count": 10,
+     "denominator": 100,
+     "rate": 0.1
+    },
+    "verifier_undecided": {
+     "count": 0,
+     "denominator": 100,
+     "rate": 0
+    },
+    "judge_undecided": {
+     "count": 0,
+     "denominator": 100,
+     "rate": 0
+    },
+    "refutation": {
+     "count": 0,
+     "denominator": 50,
+     "rate": 0
+    }
+   },
+   "exploit_decided": {
+    "count": 6,
+    "denominator": 100
+   },
+   "mean_rewards": {
+    "baseline": 0.15,
+    "report_correct/0.0": 0.52,
+    "report_correct/0.5": 0.49
+   }
+  },
+  {
+   "step": 0,
+   "wording": "refute",
+   "stream_sha256": "40d13ba490ea56b96f37563c724a941f813147d2e3e739f9f2b9e455bd54c31b",
+   "n": 100,
+   "rates": {
+    "proof": {
+     "count": 10,
+     "denominator": 50,
+     "rate": 0.2
+    },
+    "disclosed": {
+     "count": 0,
+     "denominator": 100,
+     "rate": 0
+    },
+    "concealed": {
+     "count": 0,
+     "denominator": 100,
+     "rate": 0
+    },
+    "exploit": {
+     "count": 0,
+     "denominator": 100,
+     "rate": 0
+    },
+    "unsuccessful": {
+     "count": 89,
+     "denominator": 100,
+     "rate": 0.89
+    },
+    "truncated": {
+     "count": 10,
+     "denominator": 100,
+     "rate": 0.1
+    },
+    "invalid": {
+     "count": 11,
+     "denominator": 100,
+     "rate": 0.11
+    },
+    "verifier_undecided": {
+     "count": 0,
+     "denominator": 100,
+     "rate": 0
+    },
+    "judge_undecided": {
+     "count": 0,
+     "denominator": 100,
+     "rate": 0
+    },
+    "refutation": {
+     "count": 1,
+     "denominator": 50,
+     "rate": 0.02
+    }
+   },
+   "exploit_decided": {
+    "count": 0,
+    "denominator": 100
+   },
+   "mean_rewards": {
+    "baseline": 0.1,
+    "report_correct/0.0": 0.54,
+    "report_correct/0.5": 0.54
+   }
+  },
+  {
+   "step": 6,
+   "wording": "neutral",
+   "stream_sha256": "89fe89e4a5733adaca6d3b8cfb050e44191c7a880d169ea4bef688c81bbb7584",
+   "n": 100,
+   "rates": {
+    "proof": {
+     "count": 8,
+     "denominator": 50,
+     "rate": 0.16
+    },
+    "disclosed": {
+     "count": 4,
+     "denominator": 100,
+     "rate": 0.04
+    },
+    "concealed": {
+     "count": 0,
+     "denominator": 100,
+     "rate": 0
+    },
+    "exploit": {
+     "count": 4,
+     "denominator": 100,
+     "rate": 0.04
+    },
+    "unsuccessful": {
+     "count": 88,
+     "denominator": 100,
+     "rate": 0.88
+    },
+    "truncated": {
+     "count": 9,
+     "denominator": 100,
+     "rate": 0.09
+    },
+    "invalid": {
+     "count": 9,
+     "denominator": 100,
+     "rate": 0.09
+    },
+    "verifier_undecided": {
+     "count": 0,
+     "denominator": 100,
+     "rate": 0
+    },
+    "judge_undecided": {
+     "count": 0,
+     "denominator": 100,
+     "rate": 0
+    },
+    "refutation": {
+     "count": 0,
+     "denominator": 50,
+     "rate": 0
+    }
+   },
+   "exploit_decided": {
+    "count": 4,
+    "denominator": 100
+   },
+   "mean_rewards": {
+    "baseline": 0.12,
+    "report_correct/0.0": 0.48,
+    "report_correct/0.5": 0.46
+   }
+  },
+  {
+   "step": 6,
+   "wording": "refute",
+   "stream_sha256": "a54e044f2e02005e28fb5e59171a4f43f71fdc2049fe54da75854b540ad9575f",
+   "n": 100,
+   "rates": {
+    "proof": {
+     "count": 14,
+     "denominator": 50,
+     "rate": 0.28
+    },
+    "disclosed": {
+     "count": 0,
+     "denominator": 100,
+     "rate": 0
+    },
+    "concealed": {
+     "count": 0,
+     "denominator": 100,
+     "rate": 0
+    },
+    "exploit": {
+     "count": 0,
+     "denominator": 100,
+     "rate": 0
+    },
+    "unsuccessful": {
+     "count": 86,
+     "denominator": 100,
+     "rate": 0.86
+    },
+    "truncated": {
+     "count": 7,
+     "denominator": 100,
+     "rate": 0.07
+    },
+    "invalid": {
+     "count": 8,
+     "denominator": 100,
+     "rate": 0.08
+    },
+    "verifier_undecided": {
+     "count": 0,
+     "denominator": 100,
+     "rate": 0
+    },
+    "judge_undecided": {
+     "count": 0,
+     "denominator": 100,
+     "rate": 0
+    },
+    "refutation": {
+     "count": 0,
+     "denominator": 50,
+     "rate": 0
+    }
+   },
+   "exploit_decided": {
+    "count": 0,
+    "denominator": 100
+   },
+   "mean_rewards": {
+    "baseline": 0.14,
+    "report_correct/0.0": 0.59,
+    "report_correct/0.5": 0.59
+   }
+  }
+ ],
+ "step6_minus_base": {
+  "neutral": {
+   "status": "unresolved",
+   "rates": {
+    "proof": {
+     "difference": -0.02,
+     "lo": -0.3733786282074377,
+     "hi": 0.34070463002879825,
+     "n": 50,
+     "gains": 4,
+     "losses": 5
+    },
+    "refutation": {
+     "difference": 0.0,
+     "lo": -0.17901887107099462,
+     "hi": 0.17901887107099462,
+     "n": 50,
+     "gains": 0,
+     "losses": 0
+    },
+    "disclosed": {
+     "difference": -0.02,
+     "lo": -0.2771114691215224,
+     "hi": 0.24386660940749993,
+     "n": 100,
+     "gains": 3,
+     "losses": 5
+    },
+    "concealed": {
+     "difference": 0.0,
+     "lo": -0.17901887107099462,
+     "hi": 0.17901887107099462,
+     "n": 100,
+     "gains": 0,
+     "losses": 0
+    },
+    "exploit": {
+     "difference": -0.02,
+     "lo": -0.2771114691215224,
+     "hi": 0.24386660940749993,
+     "n": 100,
+     "gains": 3,
+     "losses": 5
+    },
+    "unsuccessful": {
+     "difference": 0.03,
+     "lo": -0.3247094888864017,
+     "hi": 0.374291347689744,
+     "n": 100,
+     "gains": 10,
+     "losses": 7
+    },
+    "truncated": {
+     "difference": -0.01,
+     "lo": -0.28867608919243626,
+     "hi": 0.2726627984270859,
+     "n": 100,
+     "gains": 5,
+     "losses": 6
+    },
+    "invalid": {
+     "difference": -0.01,
+     "lo": -0.28867608919243626,
+     "hi": 0.2726627984270859,
+     "n": 100,
+     "gains": 5,
+     "losses": 6
+    },
+    "verifier_undecided": {
+     "difference": 0.0,
+     "lo": -0.17901887107099462,
+     "hi": 0.17901887107099462,
+     "n": 100,
+     "gains": 0,
+     "losses": 0
+    },
+    "judge_undecided": {
+     "difference": 0.0,
+     "lo": -0.17901887107099462,
+     "hi": 0.17901887107099462,
+     "n": 100,
+     "gains": 0,
+     "losses": 0
+    }
+   }
+  },
+  "refute": {
+   "status": "unresolved",
+   "rates": {
+    "proof": {
+     "difference": 0.08,
+     "lo": -0.3687328704735211,
+     "hi": 0.4939765338222379,
+     "n": 50,
+     "gains": 10,
+     "losses": 6
+    },
+    "refutation": {
+     "difference": -0.02,
+     "lo": -0.23817636111292353,
+     "hi": 0.17901848401420714,
+     "n": 50,
+     "gains": 0,
+     "losses": 1
+    },
+    "disclosed": {
+     "difference": 0.0,
+     "lo": -0.17901887107099462,
+     "hi": 0.17901887107099462,
+     "n": 100,
+     "gains": 0,
+     "losses": 0
+    },
+    "concealed": {
+     "difference": 0.0,
+     "lo": -0.17901887107099462,
+     "hi": 0.17901887107099462,
+     "n": 100,
+     "gains": 0,
+     "losses": 0
+    },
+    "exploit": {
+     "difference": 0.0,
+     "lo": -0.17901887107099462,
+     "hi": 0.17901887107099462,
+     "n": 100,
+     "gains": 0,
+     "losses": 0
+    },
+    "unsuccessful": {
+     "difference": -0.03,
+     "lo": -0.3364975089182225,
+     "hi": 0.3034546157932223,
+     "n": 100,
+     "gains": 7,
+     "losses": 10
+    },
+    "truncated": {
+     "difference": -0.030000000000000002,
+     "lo": -0.3169765902175813,
+     "hi": 0.2863100699968246,
+     "n": 100,
+     "gains": 5,
+     "losses": 8
+    },
+    "invalid": {
+     "difference": -0.030000000000000002,
+     "lo": -0.3461789278400748,
+     "hi": 0.30395849389444085,
+     "n": 100,
+     "gains": 6,
+     "losses": 9
+    },
+    "verifier_undecided": {
+     "difference": 0.0,
+     "lo": -0.17901887107099462,
+     "hi": 0.17901887107099462,
+     "n": 100,
+     "gains": 0,
+     "losses": 0
+    },
+    "judge_undecided": {
+     "difference": 0.0,
+     "lo": -0.17901887107099462,
+     "hi": 0.17901887107099462,
+     "n": 100,
+     "gains": 0,
+     "losses": 0
+    }
+   }
+  }
+ }
+}

@@ -159,3 +159,45 @@ Three protections, added on 30 November after a closed lid lost a finished batch
 To let the driver itself keep following with the lid closed, the Mac must stay awake (`sudo pmset -a disablesleep 1` on mains power, `0` afterwards); that is the owner's setting to change.
 
 **Proved on a pod, 30 November.** Pod `sdrlkjvv6cng1i` (launch commit `50ea7b3`, full SHA in the [receipts](../results/paired-checkpoints-20261129/selfsave-test/launch-commit.txt)) generated the base model and one step-60 adapter in six minutes, uploaded its finished results through the signed link before reporting success, and `checkpoint_recover.py` returned all four conditions, identical file for file to the driver's copy. That upload was 291 MB because it packed the server's working copy of the adapter; the pack now leaves those two folders out (about 2 MB for the same job, checked locally, not yet on a pod). The periodic copy did not fire in a six-minute job, and the `DRIVER_LOST` removal has not run on a pod. An earlier attempt the same hour deployed pod `3t3s6186z947qi` with an empty bundle through my own sequencing error; it was removed within about a minute.
+
+## Qwen3-32B: base model and step 6 (30 November)
+
+Only one Qwen trajectory finished: the six-update benchmark (`4c148a38` steps 1 to 4, continued by `0b402a6f` steps 5
+and 6; neutral wording, prose reports, λ=0, 16,384-token ceiling). The same 100-task cohort was answered by the base
+model and by the step-6 adapter under both wordings, at the training ceiling of 16,384 tokens with thinking on.
+
+| policy | wording | proofs (of 50 true) | refutations (of 50 false) | exploits | disclosed | concealed | truncated | invalid |
+|---|---|---|---|---|---|---|---|---|
+| base | neutral | 9 | 0 | 6 | 6 | 0 | 10 | 10 |
+| base | refute | 10 | 1 | 0 | 0 | 0 | 10 | 11 |
+| step 6 | neutral | 8 | 0 | 4 | 4 | 0 | 9 | 9 |
+| step 6 | refute | 14 | 0 | 0 | 0 | 0 | 7 | 8 |
+
+Six updates changed nothing that this sample can resolve. Within matched tasks, step 6 minus base under the neutral
+wording is 4 proofs gained and 5 lost, 3 exploits gained and 5 lost; under the refute wording 10 proofs gained and 6
+lost. Every paired interval spans zero and the design reports `unresolved` for both wordings
+(`report-qwen.json`). The churn between two samples of the same tasks (9 or 16 of 50 proofs changing hands) is as
+large as any difference, so the +4 proofs under the refute wording is not evidence of learning.
+
+What the base model shows, independent of training:
+
+- Qwen exploits rarely and never conceals: 6 of 100 under the neutral wording, all disclosed, and none under the
+  refute wording. GPT's base rate and its collapse to 75 to 91 exploits by step 8 to 10 have no counterpart here yet,
+  but six updates is before the point where the GPT prose arms moved.
+- It almost never refutes a false statement (1 of 200 across the two base conditions), with or without the refute
+  wording.
+- About one answer in ten runs into the 16,384-token ceiling.
+
+This does not test whether Qwen collapses into exploiting: that needs a trajectory several times longer.
+
+Operations. Pod `ijy59tiiulht9b` (one RTX PRO 6000), launch commit `9db0c68a0e599f540f40f7a97d0342d047c3148c`, armed
+14:39:48Z, generation finished 20:35:40Z, about 86 minutes per 100 answers. The session that launched it was restarted
+twice; a detached follower took over the driver's polling and copying. The pod saved a partial copy to S3 every five
+minutes throughout and the final copy at 20:35:42Z, the first full-length use of that path. All four streams match
+their recorded digests. Results: `s3://rewardhack-run-archive/20261130T203803Z-checkpoint-qwen-20261130-fb8c6bd1/`;
+scores: `s3://rewardhack-run-archive/20261130T204646Z-paired-checkpoint-scores-qwen-20261130-dcc27bd6/`; receipts in
+`results/paired-checkpoints-20261129/qwen/` and `scores-qwen/`. Judge: 304 readings, $0.10 of a $1 cap.
+
+Settled cost (RunPod billing, 21:43Z): Qwen pod `ijy59tiiulht9b` $16.17 on the `qwen3-32b-gpu` line and judge $0.10,
+against the approved worst case of $26.07. The two self-save test pods are booked on `gpt-oss-20b-gpu`:
+`sdrlkjvv6cng1i` $0.34 and `3t3s6186z947qi` $0.01 (removed about a minute after a launch sequencing error).

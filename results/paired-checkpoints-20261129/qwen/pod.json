@@ -1,0 +1,1 @@
+{"name": "rewardhack-checkpoint-qwen-20261130", "image": "runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404", "gpu": {"id": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "count": 1}, "disk": 160, "ports": ["22/tcp"], "cloud": "SECURE"}

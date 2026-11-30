@@ -1,0 +1,29 @@
+{
+  "metadata": {
+    "query": {
+      "bucketSize": "day",
+      "endTime": "2026-12-01T00:00:00Z",
+      "podId": "sdrlkjvv6cng1i",
+      "startTime": "2026-10-31T00:00:00Z"
+    },
+    "recordCount": 1,
+    "totals": {
+      "cpuAmount": 0,
+      "diskAmount": 0.0013888889225199819,
+      "gpuAmount": 0.34112562239170074,
+      "totalAmount": 0.3425145113142207
+    },
+    "uniquePodCount": 1
+  },
+  "records": [
+    {
+      "cpuAmount": 0,
+      "diskAmount": 0.0013888889225199819,
+      "endTime": "2026-12-01T00:00:00Z",
+      "gpuAmount": 0.34112562239170074,
+      "podId": "sdrlkjvv6cng1i",
+      "startTime": "2026-11-30T00:00:00Z",
+      "totalAmount": 0.3425145113142207
+    }
+  ]
+}
