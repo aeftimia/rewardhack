@@ -52,6 +52,8 @@ if __name__ == "__main__":
     parser.add_argument("--registry", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--cohort", required=True, type=Path)
+    parser.add_argument("--max-completion-length", required=True, type=int,
+                        help="evaluation ceiling in tokens; scores are comparable only within one ceiling")
     parser.add_argument("selection", nargs="+", help="run_id/global_step")
     args = parser.parse_args()
     launch = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
@@ -63,7 +65,7 @@ if __name__ == "__main__":
     if any(g != generation for g, _, _ in rows):
         raise ValueError("model revision or template options differ across selected policies")
     plan = dict(cohort=str(args.cohort), cohort_sha256=file_sha256(args.cohort), source_commit=launch,
-                generation=dict(generation, max_completion_length=8192), policies=[p for _, p, _ in rows])
+                generation=dict(generation, max_completion_length=args.max_completion_length), policies=[p for _, p, _ in rows])
     (args.out / "plan.json").write_text(json.dumps(plan, indent=1))
     with os.fdopen(os.open(args.out / "downloads.json", os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w") as sink:
         json.dump([member for _, _, downloads in rows for member in downloads], sink)
