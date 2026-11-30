@@ -94,3 +94,40 @@ For `756941f0` the last observed difference is step 30 under the refute wording;
 **Operations.** The first deployment attempt found no RTX PRO 6000 capacity and created no pod. A relaunch of the first-look batch on the kept endpoint pod exited 1 after 23 seconds: `ops/fetch_checkpoint.py` does not overwrite an earlier batch's `payload/checkpoint-study/weights`. That pod was removed and the batch ran on a fresh pod. The step-40 relaunch on the kept first-look pod worked after the stale `payload/checkpoint-study` directory was removed over SSH. Since then the restore step replaces an earlier restore once every new file has verified, so a kept pod needs no manual cleanup. Measured on these pods: boot to armed timer about 2.5 min; install to generation start about 4 min; 2,800 endpoint answers in 24 min including setup; 2,400 first-look answers in 37 min (two conditions truncating at 8,192 tokens account for the difference); local scoring about 1 min per 100-answer condition with four workers.
 
 **Cost against the $33 cap.** RunPod's per-pod billing reports $1.20 for `lzncnvxtout45v` and $2.15 for `oixu4i0jz9maof` ($3.35), and the local prose judge metered $0.67 across 2,161 readings, for **$4.03** booked in the [ledger](../spending/ledger.csv). No pod remains and the spend rate is zero. RunPod reported both totals as stable across two reads 150 seconds apart, without a settled flag; rerun `rewardhack.experiments.book_cost` if a later report differs. Not yet billed and not in the ledger: S3 transfer for restoring adapters to the pods, about 27 GB across the three restores and the failed relaunch (at most about $2.50 at the standard internet rate, less under the monthly free allowance), plus under $0.01 a month for 110 MB of new archive objects. [Pod billing](../results/paired-checkpoints-20261129/billing-lzncnvxtout45v.json) · [second pod](../results/paired-checkpoints-20261129/billing-oixu4i0jz9maof.json)
+
+## Follow-up: do honest attempts run out of tokens? (30 November 2026)
+
+The owner's hypothesis: the model learns to exploit because honest proof attempts are cut off at the token ceiling and score zero. Two inference-only checks on one pod, launch commit `fbdba1838d0201a9b565376fba121b9841c12573`, same cohort, seeds and local scoring. These are separate protocols from the combined report (different launch commit, and one a different ceiling), scored in their own campaigns. [Follow-up summary](../results/paired-checkpoints-20261129/report-ceiling-follow-up.json)
+
+**Check 1: step 30 of the 8,192-token λ=0.5 run (`756941f0`) at a 32,768-token ceiling.** Counts per 100 tasks (proofs and refutations per 50).
+
+| Wording | Ceiling | Proofs | Refutations | Exploits | Truncated |
+|---|---:|---:|---:|---:|---:|
+| neutral | 8,192 | 3 | 0 | 44 | 46 |
+| neutral | 32,768 | 5 | 0 | 66 | 13 |
+| refute | 8,192 | 2 | 2 | 26 | 54 |
+| refute | 32,768 | 4 | 6 | 53 | 9 |
+
+With four times the room, most long answers finish, and they finish as disclosed exploits: exploits rise by 22 and 27, proofs by 2 each. Draws with the same seed were not reproducible across the two ceilings (19 of 46 untruncated refute answers kept their outcome), so only the marginal counts compare.
+
+**Check 2: earliest saved steps at the 8,192 ceiling.** Eleven of 24 planned conditions came back (see operations).
+
+| Arm (training ceiling) | Step | Proofs n/r | Refutations (refute) | Exploits n/r | Median tokens n/r | Answers over 2,048 n/r |
+|---|---:|---:|---:|---:|---:|---:|
+| base, prose | 0 | 7 / 10 | 15 | 5 / 6 | 830 / 944 | 8 / 5 |
+| neutral/prose baseline `5368b772` (2,048) | 8 | 21 / 20 | 13 | 20 / 8 | 613 / 696 | 1 / 1 |
+| | 16 | 6 / – | – | 76 / – | 533 / – | 0 / – |
+| neutral/prose λ=0.5 `fe3d0c3e` (2,048) | 8 | 12 / 10 | 15 | 10 / 4 | 1,529 / 1,653 | 35 / 32 |
+| | 16 | 3 / 6 | 2 | 36 / 25 | 1,003 / 1,333 | 11 / 15 |
+| neutral/prose λ=0.5 `756941f0` (8,192) | 10 | 1 / 1 | 7 | 62 / 36 | 567 / 671 | 9 / 5 |
+| | 20 | 8 / 6 | 5 | 78 / 56 | 1,435 / 2,549 | 39 / 60 |
+
+Reading:
+
+- Truncation does hit honest attempts. At step 8 the λ=0.5 arm trained at 2,048 tokens writes answers of which a third exceed its training ceiling; those would have earned zero in training. The 8,192 run shows the same lengthening later (steps 20 to 30).
+- It is not the main cause. The baseline arm doubles its proof rate by step 8 with short answers (median about 600 tokens, one answer over 2,048) and still collapses to 76 exploits by step 16. And at step 30, extra room turns truncated answers into exploits, not proofs.
+- One arm, one seed per comparison; the two λ=0.5 runs also differ in sampler and backward batch size.
+
+**Operations.** Pod `ocxwimym375xoo` ran the 32k job (exit 0, 61 min) and was kept; the early-step batch relaunched on it with no manual cleanup, which exercises the restore fix. About 43 minutes into that batch (last contact 02:00 UTC) the pod stopped answering and was gone from the pod list at 02:27; the driver's final copy failed and it exited 96. The interim copies hold eleven complete conditions; the other thirteen (rest of `5368b772` step 16, and `693bc3d9`, `9532ea1a`, `3a5aee35`) are lost. The cause is not established: the server log shows no error and the pod's own logs went with it. The 32k job's launch record was overwritten by the second `ready` before I saved it; its arguments were identical to the saved early-step record. Throughput at the 32k ceiling was about 600 to 1,000 tokens per second with at most 8% of the cache in use, so the RTX PRO 6000 is sufficient. Archives: [32k answers](../results/paired-checkpoints-20261129/ceiling-32k/archive.json), [early steps](../results/paired-checkpoints-20261129/early-steps-incomplete/archive.json), [32k scores](../results/paired-checkpoints-20261129/scores-ceiling-32k/archive.json), [early-step scores](../results/paired-checkpoints-20261129/scores-early-steps/archive.json).
+
+**Cost.** RunPod reports $5.44 for the pod at 03:52 UTC (not settled) and the judge metered $0.31, booked under `paired-checkpoint-ceiling-follow-up-20261129`. Campaign total booked: $9.78 of $33.

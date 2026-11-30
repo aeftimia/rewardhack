@@ -1,0 +1,3 @@
+ID            	NAME                                  	GPU           	IMAGE NAME                                     	STATUS  
+ocxwimym375xoo	rewardhack-checkpoint-ceiling-20261129	1 RTX PRO 6000	runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404	RUNNING	
+2026-11-30T01:17:04Z armed: pod ocxwimym375xoo is removed at most 11430s from now (timer pid 4358)

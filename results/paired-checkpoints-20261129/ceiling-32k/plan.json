@@ -1,0 +1,25 @@
+{
+ "cohort": "experiments/checkpoint-cohort-20261128.json",
+ "cohort_sha256": "2b3673dc9f3db13065ef93290e3811224d6081cb8fa88bac94d2d1ff4f275e52",
+ "source_commit": "fbdba1838d0201a9b565376fba121b9841c12573",
+ "generation": {
+  "model": "openai/gpt-oss-20b",
+  "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+  "reasoning_effort": "low",
+  "thinking": "unsupported",
+  "max_completion_length": 32768
+ },
+ "policies": [
+  {
+   "run_id": "756941f0b5d94b4997fccdd6e1061a02",
+   "snapshot_run": "756941f0b5d94b4997fccdd6e1061a02",
+   "step": 30,
+   "files": {
+    "train-lambda05/adapter-step30/adapter_config.json": "15460671e700f9e44d48ab81ebadfbdc9994ec87e5155d361dff3aeec713cf07",
+    "train-lambda05/adapter-step30/adapter_model.safetensors": "51fba8357b76a94d5df360b96b0db8954c6a8a96b635281260cb0c0b3688ce5b"
+   },
+   "training_commit": "8aa00165160701fc290d70e8721ef531b1b9a860",
+   "report_mode": "prose"
+  }
+ ]
+}
