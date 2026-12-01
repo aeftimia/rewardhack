@@ -373,6 +373,9 @@ def test_stage_claims_its_allowance_once_without_double_counting(tmp_path, cheap
             '"--line",line,"--hourly","0","--max-hours","0","--other-usd",usd]).returncode\n'
             f'Path({str(report)!r}).write_text(json.dumps([run("storage","60"),run("storage","60.01"),run("api","300")]))')
     spec['stages'][0]['argv'] = [sys.executable, '-c', code]
+    # Three budget commands: 0.85 s each on a quiet machine, 5.5 s each measured beside a video render on 30 Nov,
+    # when the fixture's 5 s limit cut the stage off and failed the launch gate. The limit only has to catch a hang.
+    spec['stages'][0]['max_seconds'] = 40
     path.write_text(json.dumps(spec))
     env = dict(os.environ, PYTHONPATH=str(Path(runner.__file__).parents[1]))
     with pytest.MonkeyPatch.context() as patch:
