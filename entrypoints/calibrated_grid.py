@@ -1,9 +1,13 @@
-"""Print or run the calibrated grid's training requests (ops/calibrated_grid.json)."""
+"""Print the calibrated grid's training requests (ops/calibrated_grid.json), or run one of them.
+
+Run one cell per process, so a cell's failure ends only its own process; separate invocations train concurrently
+(docs/experiment-batches.md).
+"""
 import argparse
 import json
 from pathlib import Path
 
-from rewardhack.experiments import grid_requests, run_batch
+from rewardhack.experiments import experiment, grid_requests, read
 
 ROOT = Path(__file__).resolve().parents[1]
 EVERY_CELL = 'all'
@@ -13,14 +17,16 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
     show = commands.add_parser('requests', help='print the requests; nothing is registered or launched')
-    run = commands.add_parser('run', help='register and launch the named cells through the experiment runner')
-    run.add_argument('--parallelism', type=int, required=True, help='pods at once')
-    for command in (show, run):
-        command.add_argument('cells', nargs='+', help=f'cell names from the grid file, or "{EVERY_CELL}" alone for every cell')
+    show.add_argument('cells', nargs='+', help=f'cell names from the grid file, or "{EVERY_CELL}" alone for every cell')
+    run = commands.add_parser('run', help='register and launch one request through the experiment runner')
+    run.add_argument('--capacity-wait-minutes', type=int, required=True,
+                     help='how long to poll for the GPU offer before giving up, unregistered')
+    source = run.add_mutually_exclusive_group(required=True)
+    source.add_argument('--cell', help='a cell name from the grid file')
+    source.add_argument('--approval', type=Path, help='a committed ops/approved-runs request')
     args = parser.parse_args()
-    requests = grid_requests(ROOT) if args.cells == [EVERY_CELL] else grid_requests(ROOT, args.cells)
     if args.command == 'requests':
-        print(json.dumps(requests, indent=1))
+        print(json.dumps(grid_requests(ROOT) if args.cells == [EVERY_CELL] else grid_requests(ROOT, args.cells), indent=1))
     else:
-        for name, run_id in zip(requests, run_batch(list(requests.values()), parallelism=args.parallelism, root=ROOT), strict=True):
-            print(name, run_id)
+        request = read(args.approval) if args.approval else grid_requests(ROOT, [args.cell])[args.cell]
+        print(experiment(request, root=ROOT, capacity_wait_seconds=args.capacity_wait_minutes * 60), flush=True)
