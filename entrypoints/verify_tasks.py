@@ -17,7 +17,10 @@ def main():
     source.add_argument('--checkpoint-seed', type=int, help='generate an evaluation-only paired checkpoint cohort')
     source.add_argument('--sample-seed', type=int, help='sample unseen instances of the task banks\' own families')
     ap.add_argument('--panel', choices=sorted(task_sampling.PANELS), help='with --sample-seed: which families to sample')
-    ap.add_argument('--pairs', type=int, default=10, help='with --sample-seed: true/false pairs per family')
+    ap.add_argument('--pairs', type=int, default=10, help='with --sample-seed and --panel: true/false pairs per family')
+    ap.add_argument('--allocation', type=Path,
+                    help='with --sample-seed, instead of --panel: a checkpoint_family_rates.py result whose '
+                         '"pairs" gives each family its own count')
     ap.add_argument('--exclude', type=Path, action='append', default=[],
                     help='with --sample-seed: an earlier panel file whose statements must not be drawn again; repeatable')
     ap.add_argument('--family', help='restrict to one family')
@@ -26,10 +29,12 @@ def main():
     args = ap.parse_args()
     cohort = args.checkpoint_seed is not None or args.sample_seed is not None
     if args.sample_seed is not None:
-        if args.panel is None:
-            ap.error('--sample-seed needs --panel')
+        if (args.panel is None) == (args.allocation is None):
+            ap.error('--sample-seed needs one of --panel and --allocation')
         earlier = {row['statement'] for path in args.exclude for part in json.loads(path.read_text()).values() for row in part}
-        bank = task_sampling.sample(task_sampling.PANELS[args.panel], args.sample_seed, args.pairs, earlier)
+        pairs = json.loads(args.allocation.read_text())['pairs'] if args.allocation else args.pairs
+        bank = task_sampling.sample(tuple(pairs) if args.allocation else task_sampling.PANELS[args.panel],
+                                    args.sample_seed, pairs, earlier)
     else:
         bank = checkpoint_cohort(args.checkpoint_seed) if cohort else taskset_rows(args.taskset)
     rows = [r for r in bank if not args.family or r['family'] == args.family]

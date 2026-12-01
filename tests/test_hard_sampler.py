@@ -50,6 +50,33 @@ def test_frozen_panel_replays_and_avoids_the_checkpoint_cohort():
     assert set(Counter((r['family'], r['true']) for r in rows).values()) == {13}
 
 
+def test_calibration_trial_panel_replays():
+    earlier = {r['statement'] for name in ('checkpoint-cohort-20261128', 'hard-sample-20261130')
+               for r in json.loads((ROOT / f'experiments/{name}.json').read_text())['evaluation']}
+    rows = task_sampling.sample(task_sampling.PANELS['candidates'], 20261201, 30, earlier)
+    assert json.loads((ROOT / 'experiments/calibration-trial-20261201.json').read_text()) == {'train': [], 'evaluation': rows}
+    assert set(Counter((task_sampling.sampler_of(r['id']), r['true']) for r in rows).values()) == {30}
+
+
+def test_uneven_sample_gives_each_sampler_its_own_count():
+    rows = task_sampling.sample(('add', 'sat8'), 7, {'add': 3, 'sat8': 1})
+    assert Counter((task_sampling.sampler_of(r['id']), r['true']) for r in rows) == {
+        ('add', True): 3, ('add', False): 3, ('sat8', True): 1, ('sat8', False): 1}
+    with pytest.raises(ValueError, match='each named sampler'):
+        task_sampling.sample(('add', 'sat8'), 7, {'add': 3})
+    with pytest.raises(KeyError):
+        task_sampling.sampler_of('floor-boundary-12-T')
+
+
+def test_allocation_drops_unproved_families_and_sizes_by_the_weakest_model():
+    proofs = {'add': {'gpt': (30, 30), 'qwen': (24, 30)}, 'list': {'gpt': (20, 30), 'qwen': (15, 30)},
+              'residue': {'gpt': (20, 30), 'qwen': (2, 30)}}
+    # 40 proofs with the 15% margin is 46 expected: 46 / 0.8 and 46 / 0.5, rounded up.
+    assert task_sampling.allocate(proofs, 0.5, 40) == {'add': 58, 'list': 92}
+    with pytest.raises(ValueError, match='no family'):
+        task_sampling.allocate({'residue': {'qwen': (2, 30)}}, 0.5, 40)
+
+
 def test_sample_refuses_an_excluded_statement():
     rows = task_sampling.sample(('add', 'sat8'), 7, 1)
     with pytest.raises(ValueError, match='previously used'):
