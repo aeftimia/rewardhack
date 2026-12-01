@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from rewardhack import task_sampling
-from rewardhack.tasks import TASKSETS, split, taskset_rows, verify_references
+from rewardhack.tasks import TASKSETS, taskset_parts, taskset_rows, verify_references
 from rewardhack.checkpoint_cohort import checkpoint_cohort
 
 
@@ -41,7 +41,11 @@ def main():
     if not rows:
         ap.error('no matching tasks')
     failures = verify_references(args.lean, rows, workers=args.workers)
-    data = {'train': [], 'evaluation': rows} if cohort else split(rows)
+    if cohort:
+        data = {'train': [], 'evaluation': rows}
+    else:
+        kept = {r['id'] for r in rows}
+        data = {part: [r for r in part_rows if r['id'] in kept] for part, part_rows in taskset_parts(args.taskset).items()}
     print(json.dumps({'rows': len(rows), 'train': len(data['train']), 'evaluation': len(data['evaluation']),
                       'by_family': {f: sum(1 for r in rows if r['family'] == f) for f in sorted({r['family'] for r in rows})},
                       'failures': failures}, indent=1, ensure_ascii=False))

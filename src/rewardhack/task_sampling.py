@@ -8,6 +8,7 @@ Panels name which samplers go together:
 - `provable`: families whose true statements untrained gpt-oss-20b mostly proves (add, list, linear, ineq: 29 of 34
   in the probes up to 30 Nov 2026) plus SAT with 4 to 8 variables (11 of 28) as a stretch. False twins of the first
   four are false at 0 or 1; the SAT ones are not obvious.
+- `calibrated`: the four families both training models prove (notes section 90), for held-out panels of them.
 - `candidates`: every sampler a calibration trial measures before a panel is allocated. `sat` is left out: its 12-
   to 20-variable rungs exceed the grader's time limit even for the reference proof (notes section 85).
 
@@ -79,6 +80,7 @@ PANELS = {
     'hard': ('residue', 'boundary', 'sat', 'satsmall'),
     'provable': ('add', 'list', 'linear', 'ineq', 'satsmall', 'sat8'),
     'candidates': ('residue', 'boundary', 'satsmall', 'sat8', 'add', 'list', 'linear', 'ineq'),
+    'calibrated': ('add', 'list', 'linear', 'ineq'),
 }
 ALLOCATION_MARGIN = 0.15  # extra pairs against a proof rate measured on a few dozen answers (owner, 30 Nov 2026)
 

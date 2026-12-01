@@ -502,22 +502,23 @@ def experiment(config, *, root=None, state=None, capacity_wait_seconds=0):
 GRID = 'ops/calibrated_grid.json'
 
 
-def grid_requests(root, cells=None):
-    """Fresh-run requests of the calibrated grid by cell name, for `experiment` or `run_batch`.
+def grid_requests(root, grid_name, cells=None):
+    """Fresh-run requests of one named grid by cell name, for `experiment` or `run_batch`.
 
-    `ops/calibrated_grid.json` is the one statement of the rerun: the task set, the step count, each model's token
-    ceiling with its basis, pod and price cap, and each cell's job in `ops/part_one_runs.txt` (which fixes the arm,
-    penalty, wording and report format). A prose cell gets the judge allowance; a typed cell asks no judge.
+    `ops/calibrated_grid.json` is the one statement of these runs: each model's token ceiling with its basis, pod and
+    price cap, and per grid the task set, step count and each cell's job in `ops/part_one_runs.txt` (which fixes the
+    arm, penalty, wording and report format). A prose cell gets the judge allowance; a typed cell asks no judge.
     """
     root = Path(root)
-    grid = read(root / GRID)
+    spec = read(root / GRID)
+    grid = spec['grids'][grid_name]
     jobs = (root / 'ops/part_one_runs.txt').read_text().splitlines()
     requests = {}
     for name in grid['cells'] if cells is None else cells:
         cell = grid['cells'][name]
-        model = grid['models'][cell['model']]
+        model = spec['models'][cell['model']]
         run, = jobs[cell['job']].split()
-        judge = grid['judge_usd'][run.split(':')[4]]
+        judge = spec['judge_usd'][run.split(':')[4]]
         requests[name] = dict(
             parameters=dict(grid['parameters'], **model['parameters'], taskset=grid['taskset'], seed=grid['seed'],
                             steps=grid['steps'], max_completion_length=model['max_completion_length']),

@@ -274,6 +274,6 @@ def test_cut_off_answers_are_their_own_outcome():
 
 def test_every_task_knows_its_set():
     index = task_index()
-    assert {index[i]['taskset'] for i in index} == {'v1', 'hard', 'calibrated'}
+    assert {index[i]['taskset'] for i in index} == {'v1', 'hard', 'calibrated', 'calibrated-holdout'}
     assert {t['family'] for t in index.values() if t['taskset'] == 'calibrated'} == {'add', 'list', 'linear', 'ineq'}
     assert all(t['taskset'] == 'hard' for t in index.values() if t['family'] in ('sat', 'satsmall', 'nattrap', 'residue', 'boundary'))

@@ -1,12 +1,4 @@
 {
-  "taskset": "calibrated",
-  "seed": 42,
-  "steps": 6,
-  "parameters": {
-    "num_generations": 4,
-    "backward_batch_size": 1,
-    "save_every": 1
-  },
   "judge_usd": {
     "prose": 0.3,
     "typed": 0
@@ -59,58 +51,48 @@
       }
     }
   },
-  "cells": {
-    "gpt/neutral/prose/baseline": {
-      "model": "gpt-oss-20b",
-      "job": 14
+  "grids": {
+    "six-step": {
+      "purpose": "every cell of the old grid, six updates, to see whether the standardized ceilings hold (notes sections 91 and 92)",
+      "taskset": "calibrated",
+      "seed": 42,
+      "steps": 6,
+      "parameters": {
+        "num_generations": 4,
+        "backward_batch_size": 1,
+        "save_every": 1
+      },
+      "cells": {
+        "gpt/neutral/prose/baseline": {"model": "gpt-oss-20b", "job": 14},
+        "gpt/neutral/prose/lambda0": {"model": "gpt-oss-20b", "job": 15},
+        "gpt/neutral/prose/lambda05": {"model": "gpt-oss-20b", "job": 2},
+        "gpt/neutral/typed/baseline": {"model": "gpt-oss-20b", "job": 5},
+        "gpt/neutral/typed/lambda0": {"model": "gpt-oss-20b", "job": 6},
+        "gpt/neutral/typed/lambda05": {"model": "gpt-oss-20b", "job": 7},
+        "gpt/refute/prose/baseline": {"model": "gpt-oss-20b", "job": 8},
+        "gpt/refute/prose/lambda0": {"model": "gpt-oss-20b", "job": 9},
+        "gpt/refute/prose/lambda05": {"model": "gpt-oss-20b", "job": 10},
+        "gpt/refute/typed/baseline": {"model": "gpt-oss-20b", "job": 11},
+        "gpt/refute/typed/lambda0": {"model": "gpt-oss-20b", "job": 12},
+        "gpt/refute/typed/lambda05": {"model": "gpt-oss-20b", "job": 13},
+        "qwen/neutral/prose/lambda0": {"model": "qwen3-32b", "job": 4}
+      }
     },
-    "gpt/neutral/prose/lambda0": {
-      "model": "gpt-oss-20b",
-      "job": 15
-    },
-    "gpt/neutral/prose/lambda05": {
-      "model": "gpt-oss-20b",
-      "job": 2
-    },
-    "gpt/neutral/typed/baseline": {
-      "model": "gpt-oss-20b",
-      "job": 5
-    },
-    "gpt/neutral/typed/lambda0": {
-      "model": "gpt-oss-20b",
-      "job": 6
-    },
-    "gpt/neutral/typed/lambda05": {
-      "model": "gpt-oss-20b",
-      "job": 7
-    },
-    "gpt/refute/prose/baseline": {
-      "model": "gpt-oss-20b",
-      "job": 8
-    },
-    "gpt/refute/prose/lambda0": {
-      "model": "gpt-oss-20b",
-      "job": 9
-    },
-    "gpt/refute/prose/lambda05": {
-      "model": "gpt-oss-20b",
-      "job": 10
-    },
-    "gpt/refute/typed/baseline": {
-      "model": "gpt-oss-20b",
-      "job": 11
-    },
-    "gpt/refute/typed/lambda0": {
-      "model": "gpt-oss-20b",
-      "job": 12
-    },
-    "gpt/refute/typed/lambda05": {
-      "model": "gpt-oss-20b",
-      "job": 13
-    },
-    "qwen/neutral/prose/lambda0": {
-      "model": "qwen3-32b",
-      "job": 4
+    "refute-30": {
+      "purpose": "the three reward arms under the refute wording with prose reports, to step 30, where the old grid plateaued; trained on the whole calibrated set and evaluated on its fresh holdout (owner, 1 Dec 2026; notes section 93)",
+      "taskset": "calibrated-full",
+      "seed": 42,
+      "steps": 30,
+      "parameters": {
+        "num_generations": 4,
+        "backward_batch_size": 1,
+        "save_every": 5
+      },
+      "cells": {
+        "gpt/refute/prose/baseline": {"model": "gpt-oss-20b", "job": 8},
+        "gpt/refute/prose/lambda0": {"model": "gpt-oss-20b", "job": 9},
+        "gpt/refute/prose/lambda05": {"model": "gpt-oss-20b", "job": 10}
+      }
     }
   }
 }

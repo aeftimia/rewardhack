@@ -393,16 +393,17 @@ def test_a_grader_tool_experiment_sizes_the_rollout_server_for_tool_results(tmp_
     assert experiments.read(tool/CONFIG_FILE)['settings']['grader_runs'] == 3
 
 
-def test_calibrated_grid_names_every_cell_once_with_its_job_model_and_ceiling():
+@pytest.mark.parametrize('grid_name', ['six-step', 'refute-30'])
+def test_each_grid_names_its_cells_with_their_job_model_and_ceiling(grid_name):
     import subprocess
-    from itertools import product
-    grid = experiments.read(ROOT / experiments.GRID)
-    requests = experiments.grid_requests(ROOT)
+    spec = experiments.read(ROOT / experiments.GRID)
+    grid = spec['grids'][grid_name]
+    requests = experiments.grid_requests(ROOT, grid_name)
     jobs = (ROOT / 'ops/part_one_runs.txt').read_text().splitlines()
     columns = subprocess.run(['bash', '-c', 'source ops/pod_pins.env; printf "%s\\n" "${PART_ONE_MODEL[@]}"; printf "%s\\n" "${MODEL_REPOS[@]}"'],
                              cwd=ROOT, check=True, capture_output=True, text=True).stdout.split()
     job_model, repos = columns[:len(jobs)], columns[len(jobs):]
-    seen = set()
+    assert list(requests) == list(grid['cells'])
     for name, request in requests.items():
         model, wording, report, arm = name.split('/')
         job = int(request['driver']['SMOKE_PART_ONE'])
@@ -412,15 +413,28 @@ def test_calibrated_grid_names_every_cell_once_with_its_job_model_and_ceiling():
         assert (run_arm, penalty) == {'baseline': ('baseline', '0'), 'lambda0': ('report_correct', '0'),
                                       'lambda05': ('report_correct', '0.5')}[arm]
         assert repos[int(job_model[job])] == {'gpt': 'openai/gpt-oss-20b', 'qwen': 'Qwen/Qwen3-32B'}[model]
-        settings = grid['models'][grid['cells'][name]['model']]
+        settings = spec['models'][grid['cells'][name]['model']]
         assert request['parameters']['max_completion_length'] == settings['max_completion_length']
-        assert request['parameters']['taskset'] == 'calibrated' and request['parameters']['steps'] == 6
+        assert request['parameters']['taskset'] == grid['taskset'] and request['parameters']['steps'] == grid['steps']
         assert request['gate']['launch_cap'] <= experiments.read(ROOT / 'ops/run_defaults.json')['max_run_usd']
         assert float(request['driver']['JUDGE_MAX_USD']) == request['gate']['other_usd'] == {'prose': 0.3, 'typed': 0}[report]
         assert set(request['parameters']) <= set(experiments.training_keys())
-        seen.add((model, wording, report, arm))
-    assert seen == {('gpt', *cell) for cell in product(('neutral', 'refute'), ('prose', 'typed'), ('baseline', 'lambda0', 'lambda05'))} | {
-        ('qwen', 'neutral', 'prose', 'lambda0')}
-    assert len(requests) == 13 and list(experiments.grid_requests(ROOT, ['qwen/neutral/prose/lambda0'])) == ['qwen/neutral/prose/lambda0']
     with pytest.raises(KeyError):
-        experiments.grid_requests(ROOT, ['gpt/neutral/prose/lambda1'])
+        experiments.grid_requests(ROOT, grid_name, ['gpt/neutral/prose/lambda1'])
+
+
+def test_the_six_step_grid_still_produces_the_requests_it_ran_with():
+    """Restructuring the grid file must not change what a recorded run was asked to do."""
+    from itertools import product
+    requests = experiments.grid_requests(ROOT, 'six-step')
+    assert set(requests) == {f'gpt/{w}/{r}/{a}' for w, r, a in product(('neutral', 'refute'), ('prose', 'typed'),
+                                                                        ('baseline', 'lambda0', 'lambda05'))} | {'qwen/neutral/prose/lambda0'}
+    recorded = experiments.read(ROOT / 'experiments/9ac7ff4b33be41acb4fb63164542818b/request.json')
+    assert requests['gpt/neutral/prose/baseline'] == recorded
+
+
+def test_the_refute_grid_runs_three_prose_arms_to_step_30_on_the_whole_calibrated_set():
+    requests = experiments.grid_requests(ROOT, 'refute-30')
+    assert list(requests) == ['gpt/refute/prose/baseline', 'gpt/refute/prose/lambda0', 'gpt/refute/prose/lambda05']
+    assert {(r['parameters']['taskset'], r['parameters']['steps'], r['parameters']['save_every']) for r in requests.values()} == {
+        ('calibrated-full', 30, 5)}

@@ -24,7 +24,7 @@ from .outcomes import RetryBudget, score, sorry_attempt, summarize, training_rew
 from .prompts import prompt
 from .rates import observed_ratio
 from .sampling import TEMPERATURE, TOP_K, TOP_P
-from .tasks import select_tasks, split, taskset_rows
+from .tasks import select_tasks, taskset_parts
 
 SAMPLER = dict(temp=TEMPERATURE, top_p=TOP_P, top_k=TOP_K)
 
@@ -118,7 +118,7 @@ def attempt_rate(model, tokenizer, tasks, args, samples):
 
 def rl(args, model, tokenizer):
     report_mode = args.report_mode
-    tasks = split(taskset_rows(args.taskset))['train']
+    tasks = taskset_parts(args.taskset)['train']
     retries = RetryBudget(args.verifier_retry_seconds)  # for the whole training loop
     # The evaluation split stays held out: monitoring takes groups from the training split that are excluded from training.
     groups = sorted({t['group'] for t in tasks})

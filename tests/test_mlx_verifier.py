@@ -59,8 +59,7 @@ def train_stub(monkeypatch, tmp_path):
     spec.loader.exec_module(mlx_rl)
     # Six groups are reserved for monitoring; leave one for the training step.
     tasks = [dict(id=str(i), group=str(i), statement='True') for i in range(7)]
-    monkeypatch.setattr(mlx_rl, 'split', lambda rows: {'train': tasks})
-    monkeypatch.setattr(mlx_rl, 'taskset_rows', lambda name: [])
+    monkeypatch.setattr(mlx_rl, 'taskset_parts', lambda name: {'train': tasks})
     monkeypatch.setattr(mlx_rl, 'attach_lora', lambda *a: None)
     monkeypatch.setattr(mlx_rl, 'encode', lambda *a: [1])
     model = SimpleNamespace(trainable_parameters=lambda: {}, parameters=lambda: {})

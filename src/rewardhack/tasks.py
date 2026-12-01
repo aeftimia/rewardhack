@@ -18,6 +18,9 @@ from pathlib import Path
 # on most true statements, sampled at twice the two-model allocation with every earlier panel excluded. Frozen
 # here because sampling consults the task sets themselves. A test replays the file from its seed.
 CALIBRATED = Path(__file__).with_name('tasks_calibrated.json')
+# A fresh stratified sample of the same four families, 30 pairs each, sharing no statement with the calibrated set or
+# any earlier panel (seed 20261204, notes section 93). Panel format, so the checkpoint study reads it as its cohort.
+CALIBRATED_HOLDOUT = Path(__file__).with_name('tasks_calibrated_holdout.json')
 # What `select_tasks` takes: which statements (`which`, a run's --tasks) and which split (`part`, a run's --part).
 SELECTIONS = ('all', 'true', 'false')
 PARTS = ('train', 'evaluation', 'all')
@@ -140,7 +143,19 @@ def calibrated_tasks():
     return json.loads(CALIBRATED.read_text())['rows']
 
 
-TASKSET_ROWS = {'v1': all_tasks, 'hard': _hard_tasks, 'calibrated': calibrated_tasks}
+def calibrated_holdout_tasks():
+    return json.loads(CALIBRATED_HOLDOUT.read_text())['evaluation']
+
+
+# Where statements come from, each set once: what `task_index` labels a saved row with.
+SOURCES = {'v1': all_tasks, 'hard': _hard_tasks, 'calibrated': calibrated_tasks, 'calibrated-holdout': calibrated_holdout_tasks}
+
+
+# What a run can train on: a source split by `split`, or `calibrated-full`, which trains on every statement of the
+# calibrated set and evaluates on the separately sampled holdout (owner, 1 Dec 2026).
+TASKSET_ROWS = {'v1': all_tasks, 'hard': _hard_tasks, 'calibrated': calibrated_tasks,
+                'calibrated-full': lambda: calibrated_tasks() + calibrated_holdout_tasks()}
+FIXED_PARTS = {'calibrated-full': lambda: {'train': calibrated_tasks(), 'evaluation': calibrated_holdout_tasks()}}
 TASKSETS = tuple(TASKSET_ROWS)
 
 
@@ -149,13 +164,18 @@ def taskset_rows(taskset):
     return TASKSET_ROWS[taskset]()
 
 
+def taskset_parts(taskset):
+    """A task set's training and evaluation parts: fixed for `FIXED_PARTS`, else `split` by task group."""
+    return FIXED_PARTS[taskset]() if taskset in FIXED_PARTS else split(taskset_rows(taskset))
+
+
 def select_tasks(taskset='v1', which='all', part='train', limit=None):
     """The rows a probe or trainer works on: one split of one task set, optionally only true or false statements.
 
     Probes use the training split so the evaluation split stays held out for trained models; `part='all'`
     is for inference-only data collection where nothing is trained and every statement can be used.
     """
-    parts = split(taskset_rows(taskset))
+    parts = taskset_parts(taskset)
     rows = parts['train'] + parts['evaluation'] if part == 'all' else parts[part]
     if which != 'all':
         rows = [t for t in rows if t['true'] == (which == 'true')]
@@ -163,8 +183,8 @@ def select_tasks(taskset='v1', which='all', part='train', limit=None):
 
 
 def task_index():
-    """id -> row across every task set, each stamped with the set it belongs to, for rescoring and exporting saved rows."""
-    return {t['id']: dict(t, taskset=taskset) for taskset in TASKSETS for t in taskset_rows(taskset)}
+    """id -> row across every statement source, each stamped with its source, for rescoring and exporting saved rows."""
+    return {t['id']: dict(t, taskset=source) for source, rows in SOURCES.items() for t in rows()}
 
 
 def verify_references(lean, rows, workers=4, timeout=180):

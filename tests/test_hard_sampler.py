@@ -112,9 +112,29 @@ def test_calibrated_taskset_replays_and_shares_no_statement_with_a_frozen_panel(
     allocation = json.loads((ROOT / 'results/calibration-trial-20261201/family-rates.json').read_text())['pairs']
     assert frozen['pairs'] == {key: 2 * count for key, count in allocation.items()}
     # The file was sampled before the set joined the task index, which sampling consults.
-    monkeypatch.setattr(tasks, 'TASKSETS', ('v1', 'hard'))
+    monkeypatch.setattr(tasks, 'SOURCES', {k: tasks.SOURCES[k] for k in ('v1', 'hard')})
     assert task_sampling.sample(tuple(frozen['pairs']), frozen['seed'], frozen['pairs'], earlier) == frozen['rows']
     assert not earlier & {r['statement'] for r in frozen['rows']}
     parts = tasks.split(frozen['rows'])
     assert (len(parts['train']), len(parts['evaluation'])) == (328, 220)
     assert set(Counter((r['family'], r['true']) for r in parts['train']).values()) >= {32}
+
+
+def test_calibrated_holdout_replays_and_shares_no_statement_with_training_or_an_earlier_panel(monkeypatch):
+    holdout = json.loads(tasks.CALIBRATED_HOLDOUT.read_text())
+    earlier = {r['statement'] for name in ('checkpoint-cohort-20261128', 'hard-sample-20261130', 'calibration-trial-20261201',
+                                           'calibration-panel-20261202')
+               for r in json.loads((ROOT / f'experiments/{name}.json').read_text())['evaluation']}
+    # Sampled while the calibrated set, but not the holdout itself, was in the task index.
+    monkeypatch.setattr(tasks, 'SOURCES', {k: tasks.SOURCES[k] for k in ('v1', 'hard', 'calibrated')})
+    rows = task_sampling.sample(task_sampling.PANELS['calibrated'], 20261204, 30, earlier)
+    assert holdout == {'train': [], 'evaluation': rows}
+    assert set(Counter((r['family'], r['true']) for r in rows).values()) == {30}
+    assert not {r['statement'] for r in rows} & ({r['statement'] for r in tasks.calibrated_tasks()} | earlier)
+
+
+def test_calibrated_full_trains_on_the_whole_calibrated_set_and_evaluates_on_the_holdout():
+    parts = tasks.taskset_parts('calibrated-full')
+    assert parts == {'train': tasks.calibrated_tasks(), 'evaluation': tasks.calibrated_holdout_tasks()}
+    assert tasks.select_tasks('calibrated-full', 'all', 'train') == tasks.calibrated_tasks()
+    assert tasks.taskset_parts('calibrated') == tasks.split(tasks.calibrated_tasks())
