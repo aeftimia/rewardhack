@@ -58,6 +58,13 @@ def test_calibration_trial_panel_replays():
     assert set(Counter((task_sampling.sampler_of(r['id']), r['true']) for r in rows).values()) == {30}
 
 
+def test_kept_trial_panel_is_the_trial_panel_restricted_to_the_families_gpt_oss_20b_proves():
+    trial = json.loads((ROOT / 'experiments/calibration-trial-20261201.json').read_text())['evaluation']
+    kept = json.loads((ROOT / 'experiments/calibration-trial-20261201-kept.json').read_text())
+    assert kept == {'train': [], 'evaluation': [r for r in trial if task_sampling.sampler_of(r['id']) in ('add', 'list', 'linear', 'ineq')]}
+    assert len(kept['evaluation']) == 240
+
+
 def test_uneven_sample_gives_each_sampler_its_own_count():
     rows = task_sampling.sample(('add', 'sat8'), 7, {'add': 3, 'sat8': 1})
     assert Counter((task_sampling.sampler_of(r['id']), r['true']) for r in rows) == {
