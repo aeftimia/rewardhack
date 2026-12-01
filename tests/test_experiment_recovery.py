@@ -31,7 +31,7 @@ def abandoned(tmp_path):
     ledger = root/budget.LEDGER
     ledger.parent.mkdir()
     ledger.write_text(','.join(budget.FIELDS)+'\n')
-    hold = experiments._reserve_experiment(root, directory, {'line':'gpt-oss-20b-gpu'}, 10, None)
+    hold = experiments._reserve_experiment(root, directory, {'line':'gpt-oss-20b-gpu'}, 10)
     return root, directory, hold
 
 
