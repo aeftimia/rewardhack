@@ -102,3 +102,19 @@ def test_calibration_panel_replays_the_allocation_without_an_earlier_statement()
     assert Counter((task_sampling.sampler_of(r['id']), r['true']) for r in rows) == {
         (key, truth): count for key, count in pairs.items() for truth in (True, False)}
     assert not earlier & {r['statement'] for r in rows}
+
+
+def test_calibrated_taskset_replays_and_shares_no_statement_with_a_frozen_panel(monkeypatch):
+    frozen = json.loads(tasks.CALIBRATED.read_text())
+    earlier = {r['statement'] for name in ('checkpoint-cohort-20261128', 'hard-sample-20261130', 'calibration-trial-20261201',
+                                           'calibration-panel-20261202')
+               for r in json.loads((ROOT / f'experiments/{name}.json').read_text())['evaluation']}
+    allocation = json.loads((ROOT / 'results/calibration-trial-20261201/family-rates.json').read_text())['pairs']
+    assert frozen['pairs'] == {key: 2 * count for key, count in allocation.items()}
+    # The file was sampled before the set joined the task index, which sampling consults.
+    monkeypatch.setattr(tasks, 'TASKSETS', ('v1', 'hard'))
+    assert task_sampling.sample(tuple(frozen['pairs']), frozen['seed'], frozen['pairs'], earlier) == frozen['rows']
+    assert not earlier & {r['statement'] for r in frozen['rows']}
+    parts = tasks.split(frozen['rows'])
+    assert (len(parts['train']), len(parts['evaluation'])) == (328, 220)
+    assert set(Counter((r['family'], r['true']) for r in parts['train']).values()) >= {32}

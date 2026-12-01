@@ -320,7 +320,7 @@ QWEN_PASS = dict(API, SMOKE_PART_ONE='4', SMOKE_STEPS='6', SMOKE_TRAIN_SECONDS='
 
 
 @pytest.mark.parametrize('settings, deadline, said', [
-    (dict(SMOKE_PART_ONE='14'), '240', "SMOKE_PART_ONE must index a job in ops/pod_pins.env's PART_ONE_RUNS (0 to 13)"),
+    (dict(SMOKE_PART_ONE='16'), '240', "SMOKE_PART_ONE must index a job in ops/pod_pins.env's PART_ONE_RUNS (0 to 15)"),
     (dict(QWEN_PASS, SMOKE_PROBE_LARGE='1'), '240', 'SMOKE_PROBE_LARGE=1 follows a one-card job'),
     (QWEN_PASS, '126', 'SMOKE_PART_ONE=4 needs a deadline of at least 127 minutes'),
     (dict(QWEN_PASS, SMOKE_SAVE_EVERY='0'), '128', 'SMOKE_SAVE_EVERY must be a positive integer'),

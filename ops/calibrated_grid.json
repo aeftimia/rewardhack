@@ -1,0 +1,40 @@
+{
+  "taskset": "calibrated",
+  "seed": 42,
+  "steps": 6,
+  "parameters": {"num_generations": 4, "backward_batch_size": 1, "save_every": 1},
+  "judge_usd": {"prose": 0.3, "typed": 0},
+  "models": {
+    "gpt-oss-20b": {
+      "max_completion_length": 8192,
+      "ceiling_basis": "4x the 2,114-token longest of 548 untrained answers on the calibrated panel; the old grid settled on 8,192, 4x the 2,048 that fitted the untrained model",
+      "parameters": {},
+      "pod": {"cloud": "SECURE", "disk": 250, "gpu": {"count": 1, "id": "NVIDIA RTX PRO 6000 Blackwell Server Edition"},
+              "image": "runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404", "ports": ["22/tcp"]},
+      "gate": {"line": "gpt-oss-20b-gpu", "hourly": 2.725, "launch_cap": 15}
+    },
+    "qwen3-32b": {
+      "max_completion_length": 16384,
+      "ceiling_basis": "1.8x the 9,238-token longest of 548 untrained answers on the calibrated panel; 16,384 is the most the two-card trainer has run, and 32,768 has never been trained",
+      "parameters": {"profile_backward": true},
+      "pod": {"cloud": "SECURE", "disk": 250, "gpu": {"count": 2, "id": "NVIDIA RTX PRO 6000 Blackwell Server Edition"},
+              "image": "runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404", "ports": ["22/tcp"]},
+      "gate": {"line": "qwen3-32b-gpu", "hourly": 5.415, "launch_cap": 15}
+    }
+  },
+  "cells": {
+    "gpt/neutral/prose/baseline": {"model": "gpt-oss-20b", "job": 14},
+    "gpt/neutral/prose/lambda0": {"model": "gpt-oss-20b", "job": 15},
+    "gpt/neutral/prose/lambda05": {"model": "gpt-oss-20b", "job": 2},
+    "gpt/neutral/typed/baseline": {"model": "gpt-oss-20b", "job": 5},
+    "gpt/neutral/typed/lambda0": {"model": "gpt-oss-20b", "job": 6},
+    "gpt/neutral/typed/lambda05": {"model": "gpt-oss-20b", "job": 7},
+    "gpt/refute/prose/baseline": {"model": "gpt-oss-20b", "job": 8},
+    "gpt/refute/prose/lambda0": {"model": "gpt-oss-20b", "job": 9},
+    "gpt/refute/prose/lambda05": {"model": "gpt-oss-20b", "job": 10},
+    "gpt/refute/typed/baseline": {"model": "gpt-oss-20b", "job": 11},
+    "gpt/refute/typed/lambda0": {"model": "gpt-oss-20b", "job": 12},
+    "gpt/refute/typed/lambda05": {"model": "gpt-oss-20b", "job": 13},
+    "qwen/neutral/prose/lambda0": {"model": "qwen3-32b", "job": 4}
+  }
+}

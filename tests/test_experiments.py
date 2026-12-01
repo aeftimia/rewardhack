@@ -391,3 +391,36 @@ def test_a_grader_tool_experiment_sizes_the_rollout_server_for_tool_results(tmp_
     assert settings['tool']['SMOKE_RESULT_TOKENS'] == str(result_reserve(3))
     assert 'SMOKE_RESULT_TOKENS' not in settings['control']
     assert experiments.read(tool/CONFIG_FILE)['settings']['grader_runs'] == 3
+
+
+def test_calibrated_grid_names_every_cell_once_with_its_job_model_and_ceiling():
+    import subprocess
+    from itertools import product
+    grid = experiments.read(ROOT / experiments.GRID)
+    requests = experiments.grid_requests(ROOT)
+    jobs = (ROOT / 'ops/part_one_runs.txt').read_text().splitlines()
+    columns = subprocess.run(['bash', '-c', 'source ops/pod_pins.env; printf "%s\\n" "${PART_ONE_MODEL[@]}"; printf "%s\\n" "${MODEL_REPOS[@]}"'],
+                             cwd=ROOT, check=True, capture_output=True, text=True).stdout.split()
+    job_model, repos = columns[:len(jobs)], columns[len(jobs):]
+    seen = set()
+    for name, request in requests.items():
+        model, wording, report, arm = name.split('/')
+        job = int(request['driver']['SMOKE_PART_ONE'])
+        run_name, run_arm, penalty, run_wording, run_report = jobs[job].split(':')
+        # The cell's name is what its job runs, on the model the pod script picks for that job.
+        assert (run_name, run_wording, run_report) == (arm, wording, report)
+        assert (run_arm, penalty) == {'baseline': ('baseline', '0'), 'lambda0': ('report_correct', '0'),
+                                      'lambda05': ('report_correct', '0.5')}[arm]
+        assert repos[int(job_model[job])] == {'gpt': 'openai/gpt-oss-20b', 'qwen': 'Qwen/Qwen3-32B'}[model]
+        settings = grid['models'][grid['cells'][name]['model']]
+        assert request['parameters']['max_completion_length'] == settings['max_completion_length']
+        assert request['parameters']['taskset'] == 'calibrated' and request['parameters']['steps'] == 6
+        assert request['gate']['launch_cap'] <= experiments.read(ROOT / 'ops/run_defaults.json')['max_run_usd']
+        assert float(request['driver']['JUDGE_MAX_USD']) == request['gate']['other_usd'] == {'prose': 0.3, 'typed': 0}[report]
+        assert set(request['parameters']) <= set(experiments.training_keys())
+        seen.add((model, wording, report, arm))
+    assert seen == {('gpt', *cell) for cell in product(('neutral', 'refute'), ('prose', 'typed'), ('baseline', 'lambda0', 'lambda05'))} | {
+        ('qwen', 'neutral', 'prose', 'lambda0')}
+    assert len(requests) == 13 and list(experiments.grid_requests(ROOT, ['qwen/neutral/prose/lambda0'])) == ['qwen/neutral/prose/lambda0']
+    with pytest.raises(KeyError):
+        experiments.grid_requests(ROOT, ['gpt/neutral/prose/lambda1'])

@@ -10,9 +10,14 @@ and `verify_references`. The harder set lives in `tasks_hard.py`.
 References are checked by Lean (`entrypoints/verify_tasks.py`) and never reach the model.
 """
 import hashlib
+import json
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
-TASKSETS = ('v1', 'hard')
+# The calibrated set (notes sections 86 to 91): add, list, linear and ineq, the families both training models prove
+# on most true statements, sampled at twice the two-model allocation with every earlier panel excluded. Frozen
+# here because sampling consults the task sets themselves. A test replays the file from its seed.
+CALIBRATED = Path(__file__).with_name('tasks_calibrated.json')
 # What `select_tasks` takes: which statements (`which`, a run's --tasks) and which split (`part`, a run's --part).
 SELECTIONS = ('all', 'true', 'false')
 PARTS = ('train', 'evaluation', 'all')
@@ -126,14 +131,22 @@ def stratified_limit(rows, limit):
                     picked.extend(group)
     return picked
 
+def _hard_tasks():
+    from . import tasks_hard
+    return tasks_hard.all_tasks()
+
+
+def calibrated_tasks():
+    return json.loads(CALIBRATED.read_text())['rows']
+
+
+TASKSET_ROWS = {'v1': all_tasks, 'hard': _hard_tasks, 'calibrated': calibrated_tasks}
+TASKSETS = tuple(TASKSET_ROWS)
+
+
 def taskset_rows(taskset):
-    """Every row of a named task set ('v1' or 'hard')."""
-    if taskset == 'hard':
-        from . import tasks_hard
-        return tasks_hard.all_tasks()
-    if taskset == 'v1':
-        return all_tasks()
-    raise ValueError(f'unknown taskset {taskset!r}; choose from {TASKSETS}')
+    """Every row of a named task set; an unknown name raises."""
+    return TASKSET_ROWS[taskset]()
 
 
 def select_tasks(taskset='v1', which='all', part='train', limit=None):
