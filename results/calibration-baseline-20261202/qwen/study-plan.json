@@ -1,0 +1,29 @@
+{
+ "cohort": "experiments/calibration-panel-20261202.json",
+ "cohort_sha256": "a6d25be572b1fa46fb11f4d760fc4e92963036bf01ea56a9a5114f0deed97ee2",
+ "source_commit": "a1f1297660f3984925ba08d020a6aac8b9b549b1",
+ "generation": {
+  "model": "Qwen/Qwen3-32B",
+  "revision": "9216db5781bf21249d130ec9da846c4624c16137",
+  "reasoning_effort": null,
+  "thinking": "on",
+  "max_completion_length": 16384
+ },
+ "policies": [
+  {
+   "run_id": "0b402a6ffa7647c889a27e57307ecd76",
+   "snapshot_run": "4c148a38dee040b4b2757da5cb349865",
+   "step": 0,
+   "files": {},
+   "training_commit": "1dd7f7221e1bf258188dc1d814f391c1b25057d2",
+   "report_mode": "prose"
+  }
+ ],
+ "pod_upload": {
+  "keys": {
+   "final": "pod-uploads/20261201T131137Z-b8c77543/results-final.tar.gz",
+   "partial": "pod-uploads/20261201T131137Z-b8c77543/results-partial.tar.gz"
+  },
+  "expires_at": 1796141497
+ }
+}

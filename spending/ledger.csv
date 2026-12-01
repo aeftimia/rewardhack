@@ -126,3 +126,6 @@ date,provider,model,purpose,resource,hours,hourly_usd,other_usd,total_usd,status
 2026-12-01,runpod,openai/gpt-oss-20b,experiment calibration-trial-gpt-20261201,3364s1cbmp3jfj,0,0,0.7646115426905453,0.7646115426905453,metered,runpod/3364s1cbmp3jfj/experiment/calibration-trial-gpt-20261201,gpt-oss-20b-gpu
 2026-12-01,other,report judge,report judge for pod 3364s1cbmp3jfj,OpenAI chat completions,0,0,0.2279,0.2279,metered,judge/3364s1cbmp3jfj/calibration-trial-gpt-20261201,api
 2026-12-01,other,report judge,report judge for pod 3u0xldcd2s4ifp,OpenAI chat completions,0,0,0.109,0.109,metered,judge/3u0xldcd2s4ifp/calibration-trial-qwen-20261201,api
+2026-12-01,runpod,Qwen/Qwen3-32B,experiment calibration-trial-qwen-20261201,3u0xldcd2s4ifp,0,0,2.4507823769235983,2.4507823769235983,metered,runpod/3u0xldcd2s4ifp/experiment/calibration-trial-qwen-20261201,qwen3-32b-gpu
+2026-12-01,other,report judge,report judge for pod yz8k26866qiuou,OpenAI chat completions,0,0,0.1221,0.1221,metered,judge/yz8k26866qiuou/calibration-baseline-gpt-20261202,api
+2026-12-01,other,report judge,report judge for pod 4gm0ukijqsfenh,OpenAI chat completions,0,0,0.131,0.131,metered,judge/4gm0ukijqsfenh/calibration-baseline-qwen-20261202,api
