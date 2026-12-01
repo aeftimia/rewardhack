@@ -22,14 +22,15 @@ def test_spool_resume_and_offline_join(tmp_path):
     class Backend:
         stops = 2
         requests = 0
-        def completions(self, inputs, *, seeds, max_tokens, model):
+        def completions(self, inputs, *, seeds, max_tokens, model, window):
+            assert window == 2 * args.server_seqs
             for i in reversed(range(len(inputs))):
                 self.requests += 1
                 self.save_answer(i, [11, self.stops])
     tasks = checkpoint_cohort(1234, 1)
     policy = dict(report_mode="typed", run_id="example", step=60)
     args = SimpleNamespace(out=tmp_path/"new", bundle=tmp_path/"bundle", max_completion_length=8,
-                           reasoning_effort="low", thinking="unsupported", report_mode="typed")
+                           reasoning_effort="low", thinking="unsupported", report_mode="typed", server_seqs=64)
     args.out.mkdir()
     args.bundle.mkdir()
     backend = Backend()

@@ -55,13 +55,15 @@ def sample_condition(backend, tokenizer, tasks, policy, served, wording, args, d
                 or prior["prompt_token_ids"] != tokens[i] or prior["messages"] != messages[i]):
             raise ValueError("staged prior draw identity differs")
         save(i, prior["completion_token_ids"])
-    # Twice the server's 16 running sequences: the second half queues there, so a slot freed by a short answer is
-    # refilled at once and a wave waits only on its own longest answer (a 16k Qwen answer takes about 14 minutes).
-    for start in range(0, len(missing), 32):
-        indices = missing[start:start+32]
-        backend.save_answer = lambda i, ids, batch=indices: save(batch[i], ids)
-        backend.completions([tokens[i] for i in indices], seeds=[tasks[i]["draw_seed"] for i in indices],
-                            max_tokens=[args.max_completion_length]*len(indices), model=served)
+    # One sliding window over the whole condition, twice the server's running sequences: half queue there, so a slot
+    # freed by any answer is refilled at once. Waves of 32 waited on each wave's longest answer (a 16k Qwen answer
+    # takes about 14 minutes) and left the server under 16 sequences with nothing queued for 53% of the Qwen run and
+    # 57% of the gpt-oss-20b trial (notes section 88). Each answer is saved as it arrives.
+    if missing:
+        backend.save_answer = lambda i, ids: save(missing[i], ids)
+        backend.completions([tokens[i] for i in missing], seeds=[tasks[i]["draw_seed"] for i in missing],
+                            max_tokens=[args.max_completion_length]*len(missing), model=served,
+                            window=2 * args.server_seqs)
     with path.open("x") as sink:
         for i in range(len(tasks)):
             jsonl.write(sink, json.loads((partial / f"{i}.json").read_text()))
@@ -74,6 +76,8 @@ def main():
     parser.add_argument("--bundle", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--rollout-url", required=True)
+    parser.add_argument("--server-seqs", required=True, type=int,
+                        help="sequences the rollout server decodes at once (its --max-num-seqs)")
     cli = parser.parse_args()
     plan = json.loads((cli.bundle / "plan.json").read_text())
     cohort = Path(plan["cohort"])

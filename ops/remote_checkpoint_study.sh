@@ -34,7 +34,7 @@ install_probe_env
 HF=$(env_bin probe hf)
 DOWNLOAD_WAIT=${MODEL_DOWNLOAD_LIMITS[$column]} fetch_model "$model" "$revision"
 limit=$(plan_field max_completion_length)
-serve_rollouts probe "$column" "$limit" "$DEFAULT_TRAIN_GENERATIONS" 0 > ~/out/rollout-server.log 2>&1 &
+serve_model probe "$column" "$limit" "$STUDY_SEQS" "${MODEL_STUDY_FRACTION[$column]}" 0 > ~/out/rollout-server.log 2>&1 &
 server=$!
 trap 'if kill -0 "$server"; then stop_server "$server"; fi' EXIT
 wait_for_server "$server" "$ROLLOUT_PORT" "$model@$revision" "$SERVER_WAIT"
@@ -88,7 +88,7 @@ watch_started=$(date +%s)
   done
 ) &
 in_env probe python entrypoints/checkpoint_generate.py --bundle "$bundle" --out ~/out/inference \
-    --rollout-url "http://127.0.0.1:$ROLLOUT_PORT" > ~/out/inference.log 2>&1
+    --rollout-url "http://127.0.0.1:$ROLLOUT_PORT" --server-seqs "$STUDY_SEQS" > ~/out/inference.log 2>&1
 log "generation completed; saving the finished results to S3"
 if (($(date +%s) < upload_expires)); then
   save_results final || fail RESULTS_UPLOAD_FAILED

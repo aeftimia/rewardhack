@@ -24,6 +24,7 @@ SEED_STRIDE = 10**6
 ROLLOUT_REFERENCE_SECONDS = 330  # 3x longest measured 106 s, rounded up
 ROLLOUT_REFERENCE_TOKENS = 2048
 ROLLOUT_REFERENCE_BATCH = 16
+ROLLOUT_CLIENT_WINDOW = 32  # open requests per call unless the caller sizes it: twice the trainer's 16 sequences
 
 
 def completion_timeout(prompt_count, max_tokens):
@@ -122,8 +123,13 @@ class AdapterRollouts:
         if self.request('POST', '/reset_prefix_cache').json()['success'] is not True:
             raise RuntimeError('vLLM did not reset the prefix cache')
 
-    def completions(self, prompts, *, seeds, max_tokens, model, stops=None):
-        """One sample per prompt with its own seed and token limit, stopping at `stops`; None stops at the EOS alone."""
+    def completions(self, prompts, *, seeds, max_tokens, model, stops=None, window=ROLLOUT_CLIENT_WINDOW):
+        """One sample per prompt with its own seed and token limit, stopping at `stops`; None stops at the EOS alone.
+
+        At most `window` requests are open at once and a finished one is replaced at once, so a long list keeps the
+        server full instead of waiting on each batch's longest answer. A request's time limit covers the window it
+        waits in, not the whole list.
+        """
         stops = [self.stops] if stops is None else list(stops)
         if not prompts or len(seeds) != len(prompts) or len(max_tokens) != len(prompts):
             raise ValueError('rollout prompts must be nonempty, with one seed and one token limit each')
@@ -132,7 +138,10 @@ class AdapterRollouts:
         longest = max(len(prompt) + limit for prompt, limit in zip(prompts, max_tokens, strict=True))
         if longest > self.max_model_len:
             raise ValueError(f'a prompt and its answer tokens ({longest}) exceed the vLLM context of {self.max_model_len}')
-        request_timeout = completion_timeout(len(prompts), max(max_tokens))
+        if window < 1:
+            raise ValueError('the rollout window needs at least one open request')
+        window = min(window, len(prompts))
+        request_timeout = completion_timeout(window, max(max_tokens))
         def send(item):
             index, prompt = item
             # dry-ok: src/rewardhack/hf_grpo.py::trainer_samples | prepare_training assigns rollouts.stops = stop_ids(model, tokenizer), the same tokenizer EOS passed to Transformers. vLLM must ignore its model's own default EOS and stop at the explicitly listed tokenizer ID. test_vllm_rollouts asserts ignore_eos and [1] on the wire together.
@@ -143,7 +152,7 @@ class AdapterRollouts:
             reply = self.request('POST', '/inference/v1/generate', body=body, timeout=request_timeout).json()
             return self.parse_completion(index, reply, max_tokens[index], stops)
         # executor.map preserves prompt/group order despite out-of-order replies.
-        with ThreadPoolExecutor(max_workers=min(32, len(prompts))) as pool:
+        with ThreadPoolExecutor(max_workers=window) as pool:
             choices = list(pool.map(send, enumerate(prompts)))
         ids, probabilities = zip(*choices, strict=True)
         # No sampling mask: TRL then normalises the trainer's log-probabilities over the whole vocabulary, as sampled.

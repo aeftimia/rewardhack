@@ -66,6 +66,28 @@ def test_long_evaluation_requests_allow_generation_and_queue_time(backend):
     assert seen == [2640] * 24
 
 
+def test_a_long_list_keeps_a_sliding_window_open_and_sizes_each_wait_to_it(backend):
+    import threading
+    backend.max_model_len = 10240
+    lock, open_now, peak, timeouts = threading.Lock(), [0], [0], set()
+    def handler(request):
+        with lock:
+            open_now[0] += 1
+            peak[0] = max(peak[0], open_now[0])
+            timeouts.add(request.extensions['timeout']['read'])
+        time.sleep(0.01)
+        with lock:
+            open_now[0] -= 1
+        return httpx.Response(200, json={'choices': [choice()]})
+    connect(backend, handler)
+    prompts = [[8]] * 40
+    ids, _, _ = backend.completions(prompts, seeds=list(range(40)), max_tokens=[2] * 40, model='m', window=4)
+    assert len(ids) == 40 and 1 < peak[0] <= 4
+    assert timeouts == {330}  # one reference batch, although the list is 40 long
+    with pytest.raises(ValueError, match='at least one open request'):
+        backend.completions(prompts, seeds=list(range(40)), max_tokens=[2] * 40, model='m', window=0)
+
+
 def test_completion_timeout_remains_finite_and_propagates(backend):
     def handler(request):
         assert 0 < request.extensions['timeout']['read'] < 10000
