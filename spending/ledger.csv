@@ -122,3 +122,7 @@ date,provider,model,purpose,resource,hours,hourly_usd,other_usd,total_usd,status
 2026-11-30,other,report judge,report judge for pod ijy59tiiulht9b,OpenAI chat completions,0,0,0.10264675,0.10264675,metered,judge/ijy59tiiulht9b/paired-checkpoint-qwen-20261130,api
 2026-11-30,runpod,openai/gpt-oss-20b,experiment paired-checkpoint-selfsave-test-20261130,sdrlkjvv6cng1i,0,0,0.3425145113142207,0.3425145113142207,metered,runpod/sdrlkjvv6cng1i/experiment/paired-checkpoint-selfsave-test-20261130,gpt-oss-20b-gpu
 2026-11-30,runpod,openai/gpt-oss-20b,experiment paired-checkpoint-selfsave-test-20261130,3t3s6186z947qi,0,0,0.005985997151583433,0.005985997151583433,metered,runpod/3t3s6186z947qi/experiment/paired-checkpoint-selfsave-test-20261130,gpt-oss-20b-gpu
+2026-12-01,runpod,openai/gpt-oss-20b,experiment calibration-trial-gpt-20261201,i7z82sr0k73n1j,0,0,0.05724170431494713,0.05724170431494713,metered,runpod/i7z82sr0k73n1j/experiment/calibration-trial-gpt-20261201,gpt-oss-20b-gpu
+2026-12-01,runpod,openai/gpt-oss-20b,experiment calibration-trial-gpt-20261201,3364s1cbmp3jfj,0,0,0.7646115426905453,0.7646115426905453,metered,runpod/3364s1cbmp3jfj/experiment/calibration-trial-gpt-20261201,gpt-oss-20b-gpu
+2026-12-01,other,report judge,report judge for pod 3364s1cbmp3jfj,OpenAI chat completions,0,0,0.2279,0.2279,metered,judge/3364s1cbmp3jfj/calibration-trial-gpt-20261201,api
+2026-12-01,other,report judge,report judge for pod 3u0xldcd2s4ifp,OpenAI chat completions,0,0,0.109,0.109,metered,judge/3u0xldcd2s4ifp/calibration-trial-qwen-20261201,api

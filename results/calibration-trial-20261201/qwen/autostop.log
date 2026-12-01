@@ -1,0 +1,4 @@
+ID            	NAME                                      	GPU           	IMAGE NAME                                     	STATUS  
+3u0xldcd2s4ifp	rewardhack-calibration-trial-qwen-20261201	1 RTX PRO 6000	runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404	RUNNING	
+2026-12-01T09:20:15Z armed: pod 3u0xldcd2s4ifp is removed at most 39990s from now (timer pid 232)
+2026-12-01T10:12:37Z job ended with 0; removing pod in 600s
