@@ -19,8 +19,14 @@ for i in "${!MODEL_REPOS[@]}"; do
 done
 [[ -n $column ]] || fail "UNPINNED_MODEL: $model@$revision is not a pinned training model"
 pod_self_test 1 "${MODEL_WORKSPACE_GB[$column]}" 2 "$ROLLOUT_PORT"
-log "restoring verified inference files"
-python ops/fetch_checkpoint.py "$bundle/weights" < "$bundle/downloads.json"
+# A plan of untrained policies only (a calibration trial) has no adapter to restore, and the restore refuses an empty
+# list: on 1 Dec that ended a base-only job in its first second.
+if [[ $(python -c 'import json,sys;print(len(json.load(sys.stdin)))' < "$bundle/downloads.json") == 0 ]]; then
+  log "no adapter in the plan: base model only"
+else
+  log "restoring verified inference files"
+  python ops/fetch_checkpoint.py "$bundle/weights" < "$bundle/downloads.json"
+fi
 rm -- "$bundle/downloads.json"
 cp "$bundle/plan.json" ~/out/study-plan.json
 install_uv
