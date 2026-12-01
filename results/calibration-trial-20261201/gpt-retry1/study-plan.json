@@ -1,0 +1,29 @@
+{
+ "cohort": "experiments/calibration-trial-20261201.json",
+ "cohort_sha256": "257146745a3cb340611b002799850d3c0f48719b1f1f44de7fa6f3ff26685fe7",
+ "source_commit": "67f68df0704c6db65e8156627752846bf1a65739",
+ "generation": {
+  "model": "openai/gpt-oss-20b",
+  "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+  "reasoning_effort": "low",
+  "thinking": "unsupported",
+  "max_completion_length": 8192
+ },
+ "policies": [
+  {
+   "run_id": "a807ba88fa934b9bbdf03e09c4d56b7f",
+   "snapshot_run": "1a1b20dae9a15e74bc24403df3e2df67",
+   "step": 0,
+   "files": {},
+   "training_commit": "e95f2172dff47396854dd5e0e7803e78378c7a89",
+   "report_mode": "prose"
+  }
+ ],
+ "pod_upload": {
+  "keys": {
+   "final": "pod-uploads/20261201T022829Z-6d5091cf/results-final.tar.gz",
+   "partial": "pod-uploads/20261201T022829Z-6d5091cf/results-partial.tar.gz"
+  },
+  "expires_at": 1796102909
+ }
+}

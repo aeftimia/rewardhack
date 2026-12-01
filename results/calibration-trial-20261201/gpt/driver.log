@@ -1,0 +1,9 @@
+2026-12-01T02:26:35Z launch receipt confirmed: following this job
+2026-12-01T02:30:31Z copying results
+2026-12-01T02:30:32Z copy attempt 1 failed
+2026-12-01T02:30:42Z copy attempt 2 failed
+2026-12-01T02:30:52Z copy attempt 3 failed
+2026-12-01T02:31:03Z FINAL COPY FAILED three times: the results are only on the pod, so it is not removed from here
+2026-12-01T02:31:05Z this machine's recent sleep and wake events are in host-sleep.log
+2026-12-01T02:31:06Z could not reach the pod to delete this launch's staged judge key
+2026-12-01T02:31:06Z the pod no longer answers (ssh error above): it has removed itself on its timer, or the connection failed and its timer (armed 2026-12-01T02:26:25Z, at most 1800 seconds before the job's own replaces it) removes it. Confirm in the RunPod console

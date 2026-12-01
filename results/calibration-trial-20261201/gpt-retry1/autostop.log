@@ -1,0 +1,4 @@
+ID            	NAME                                      	GPU           	IMAGE NAME                                     	STATUS  
+3364s1cbmp3jfj	rewardhack-calibration-trial-gpt-20261201b	1 RTX PRO 6000	runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404	RUNNING	
+2026-12-01T02:37:22Z armed: pod 3364s1cbmp3jfj is removed at most 11430s from now (timer pid 735)
+2026-12-01T02:52:41Z job ended with 0; removing pod in 600s
