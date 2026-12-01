@@ -93,13 +93,13 @@ def test_no_pod_created_when_approval_refused(deployment, monkeypatch):
     assert client.calls == []
 
 
-def test_insufficient_live_balance_never_creates_pod(deployment, monkeypatch):
-    monkeypatch.delenv(ops.AUTO_RELOAD, raising=False)
+def test_a_balance_under_the_worst_case_does_not_stop_a_launch(deployment, monkeypatch):
+    """The provider's balance is not a launch condition (owner, 1 Dec 2026): the record's cap and the ledger are."""
     root, config, client = deployment
-    client.balance = 1
-    with pytest.raises(ValueError, match='Live balance'):
-        ops.launch(client, root, config, 'results/test')
-    assert not any(method == 'POST' for method, _, _ in client.calls)
+    client.balance = 1  # the record's worst case is 5
+    monkeypatch.setattr(ops, 'drive', lambda *a: None)
+    assert ops.launch(client, root, config, 'results/test')['driver_completed']
+    assert ('GET', 'billing/balance') not in [(method, path) for method, path, _ in client.calls]
 
 
 @pytest.mark.parametrize('failure', ['price', 'driver', 'endpoint', 'record'])

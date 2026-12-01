@@ -305,9 +305,7 @@ def test_experiment_registers_config_rows_and_checkpoints_under_one_id(tmp_path,
     assert (bucket / index['archive_id'] / index['effective_config']).is_file()
 
 
-@pytest.mark.parametrize('auto_reload', [False, True])
-def test_batch_skips_unaffordable_head_and_charges_once(tmp_path, monkeypatch, auto_reload):
-    monkeypatch.setenv(runpod_ops.AUTO_RELOAD, str(int(auto_reload)))
+def test_batch_runs_jobs_the_provider_balance_would_not_cover(tmp_path, monkeypatch):
     client = SimpleNamespace(read=lambda *args: {'balanceAmount':5})
     monkeypatch.setattr(runpod_ops, 'RunPod', lambda:client)
     a, b = tmp_path / 'large', tmp_path / 'small'
@@ -324,13 +322,8 @@ def test_batch_skips_unaffordable_head_and_charges_once(tmp_path, monkeypatch, a
         ran.append(directory)
         return []
     monkeypatch.setattr(experiments, '_run', execute)
-    if auto_reload:
-        experiments._run_prepared_batch(ROOT, [a, b], parallelism=2)
-        assert set(ran) == {a, b}
-        return
-    with pytest.raises(ValueError, match='no queued job fits'):
-        experiments._run_prepared_batch(ROOT, [a, b], parallelism=2)
-    assert ran == [b]
+    experiments._run_prepared_batch(ROOT, [a, b], parallelism=2)
+    assert set(ran) == {a, b}
 
 
 def test_capacity_poll_waits_for_exact_offer_then_submits_once(tmp_path, monkeypatch):
@@ -364,8 +357,7 @@ def test_status_and_admission_share_pending_holds_without_double_counting(tmp_pa
     gate = request()['gate']
     line = gate['line']
     for name in ('first', 'second'):
-        assert experiments._reserve_experiment(tmp_path, tmp_path/name, gate, 10, 20)
-    assert experiments._reserve_experiment(tmp_path, tmp_path/'third', gate, 1, 20) is None
+        assert experiments._reserve_experiment(tmp_path, tmp_path/name, gate, 10)
     experiments.book_cost(ledger, 'pod', line, 'first', 'model', 2, 0.1)
     rows, holds = experiments.experiment_budget_snapshot(tmp_path)
     assert budget.spent(rows + holds, line=line) == pytest.approx(12)
@@ -377,7 +369,6 @@ def test_independent_batches_execute_simultaneously(tmp_path, monkeypatch):
     from concurrent.futures import ThreadPoolExecutor
     from threading import Barrier
     barrier = Barrier(4, timeout=10)
-    monkeypatch.setenv(runpod_ops.AUTO_RELOAD, '1')
     monkeypatch.setattr(runpod_ops, 'RunPod', object)
     monkeypatch.setattr(experiments, 'git_common_directory', lambda root:tmp_path)
     monkeypatch.setattr(budget, 'read_ledger', lambda *args:[])

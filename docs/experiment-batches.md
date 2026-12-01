@@ -26,7 +26,7 @@ Each request has these fields.
 | `gate` | Budget `line`, maximum `hourly` price including disk, `other_usd`, and approved `launch_cap`. Older recorded requests also contain planning deadlines. |
 | `approval` (optional) | A committed one-time request ID. The full request must match the corresponding file in [approved-runs](../ops/approved-runs/). Registration consumes the ID, even if deployment subsequently fails. Without an ID the cap must fit [the default per-run limit](../ops/run_defaults.json). |
 
-The scheduler reserves each concurrent job's full dollar cap against the grant ledger and, by default, the live prepaid balance. See [automatic funding](runpod-operations.md#deployment-settings) for the process-level balance exception. Each isolated checkout gets its own launch record.
+The scheduler reserves each concurrent job's full dollar cap against the grant ledger. The provider's balance is not a limit, so a low balance never holds back a job or a restart. Each isolated checkout gets its own launch record.
 
 The rental clock starts before the create request. The launcher uses the pod's checked hourly price and disk charge, reserves non-pod spending and sets a pod-side removal guard at price exhaustion. A registered trainer can use the funded time across training and evaluation. A short closeout allowance covers final archival and removal.
 

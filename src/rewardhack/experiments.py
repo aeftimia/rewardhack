@@ -391,16 +391,13 @@ def experiment_budget_snapshot(root):
         return _budget_snapshot(root, registry)
 
 
-def _reserve_experiment(root, directory, gate, cap, available):
+def _reserve_experiment(root, directory, gate, cap):
     """Reserve before submission; the lock covers only the read/check/write transaction."""
     registry = experiment_hold_directory(root)
     registry.mkdir(exist_ok=True)
     hold = registry / (directory.name + '.json')
     with file_lock(registry / 'admission.lock', wait=budget.REGISTRY_WAIT):
         rows, holds = _budget_snapshot(root, registry)
-        reserved = sum(Decimal(str(row['total_usd'])) for row in holds)
-        if available is not None and reserved + cap > available:
-            return None
         if budget.reservation_problems(rows + holds, gate['line'], float(cap)):
             return None
         atomic_json(hold, dict(total_usd=float(cap), status='reserved', line=gate['line']))
@@ -408,8 +405,9 @@ def _reserve_experiment(root, directory, gate, cap, available):
 
 
 def _run_prepared_batch(root, directories, parallelism):
-    """Run prepared configs concurrently within the live balance and grant line limits."""
-    from .runpod_ops import RunPod, check_prepaid_balance
+    """Run prepared configs concurrently within the grant line limits. The provider's balance is not a limit (owner,
+    1 Dec 2026): a low balance must not hold back a job or a restart."""
+    from .runpod_ops import RunPod
     root = Path(root).resolve()
     pending = [Path(directory).resolve() for directory in directories]
     if not pending or parallelism < 1 or len(set(pending)) != len(pending):
@@ -418,7 +416,6 @@ def _run_prepared_batch(root, directories, parallelism):
     charges = {}
     with ThreadPoolExecutor(parallelism) as workers:
         while pending or charges:
-            available = Decimal(str(client.read('billing/balance')['balanceAmount'])) if check_prepaid_balance() else None
             for directory in list(pending):
                 if len(charges) == parallelism:
                     break
@@ -429,13 +426,13 @@ def _run_prepared_batch(root, directories, parallelism):
                 if invalid:
                     raise ValueError(f'{directory.name}: {invalid}')
                 cap = Decimal(str(gate['launch_cap']))
-                hold = _reserve_experiment(root, directory, gate, cap, available)
+                hold = _reserve_experiment(root, directory, gate, cap)
                 if hold is None:
                     continue
                 pending.remove(directory)
                 charges[workers.submit(_run_reserved, root, directory, client, hold)] = directory
             if pending and not charges:
-                raise ValueError(f'no queued job fits the current balance and grant limits: {available}, queued={pending}')
+                raise ValueError(f'no queued job fits the grant limits: queued={pending}')
             if charges:
                 finished, _ = wait(charges, return_when=FIRST_COMPLETED)
                 for task in finished:

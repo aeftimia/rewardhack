@@ -28,7 +28,7 @@ Use `runpod gpus --count N` through the launcher to select the exact GPU ID. Set
 }
 ```
 
-Optional `dataCenterIds` and `mounts` select a location and existing network volume. The launcher enables SSH. Its hourly estimate includes local compute and storage. Budget independent network volumes separately. Prepaid balance is checked by default. The process setting `REWARDHACK_RUNPOD_AUTO_RELOAD=1` selects automatic funding and leaves grant and launch caps in force. [Pricing and funding checks](../src/rewardhack/runpod_ops.py)
+Optional `dataCenterIds` and `mounts` select a location and existing network volume. The launcher enables SSH. Its hourly estimate includes local compute and storage. Budget independent network volumes separately. The provider's balance is not checked (owner, 1 December 2026): the account reloads itself, and the launch record's cap and the grant ledger are the limits. [Pricing checks](../src/rewardhack/runpod_ops.py)
 
 ## Inspect or remove a pod
 
