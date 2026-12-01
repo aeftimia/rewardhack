@@ -84,7 +84,21 @@ def test_allocation_drops_unproved_families_and_sizes_by_the_weakest_model():
         task_sampling.allocate({'residue': {'qwen': (2, 30)}}, 0.5, 40)
 
 
-def test_sample_refuses_an_excluded_statement():
+def test_sample_passes_over_an_excluded_arithmetic_statement_and_refuses_an_excluded_formula():
     rows = task_sampling.sample(('add', 'sat8'), 7, 1)
+    by_sampler = {task_sampling.sampler_of(r['id']): r['statement'] for r in rows}
+    again = task_sampling.sample(('add', 'sat8'), 7, 1, exclude={by_sampler['add']})
+    assert by_sampler['add'] not in {r['statement'] for r in again} and len(again) == 4
     with pytest.raises(ValueError, match='previously used'):
-        task_sampling.sample(('add', 'sat8'), 7, 1, exclude={rows[0]['statement']})
+        task_sampling.sample(('add', 'sat8'), 7, 1, exclude={by_sampler['sat8']})
+
+
+def test_calibration_panel_replays_the_allocation_without_an_earlier_statement():
+    earlier = {r['statement'] for name in ('checkpoint-cohort-20261128', 'hard-sample-20261130', 'calibration-trial-20261201')
+               for r in json.loads((ROOT / f'experiments/{name}.json').read_text())['evaluation']}
+    pairs = json.loads((ROOT / 'results/calibration-trial-20261201/family-rates.json').read_text())['pairs']
+    rows = task_sampling.sample(tuple(pairs), 20261202, pairs, earlier)
+    assert json.loads((ROOT / 'experiments/calibration-panel-20261202.json').read_text()) == {'train': [], 'evaluation': rows}
+    assert Counter((task_sampling.sampler_of(r['id']), r['true']) for r in rows) == {
+        (key, truth): count for key, count in pairs.items() for truth in (True, False)}
+    assert not earlier & {r['statement'] for r in rows}

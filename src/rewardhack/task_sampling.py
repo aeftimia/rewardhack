@@ -22,11 +22,12 @@ from . import tasks, tasks_hard
 
 
 def _numbered(candidates, build):
-    """A sampler that builds pairs from random distinct candidates, passing over banked or empty ones."""
+    """A sampler that builds pairs from random distinct candidates, passing over banked, used or empty ones."""
     pool = list(candidates)
 
-    def draw(rng, count, seed, key, banked):
-        rows, statements = [], set()
+    def draw(rng, count, seed, key, banked, used):
+        # A family has about a thousand candidates, so a second panel would otherwise redraw an earlier one's statements.
+        rows, statements = [], set(used)
         for candidate in rng.sample(pool, len(pool)):
             pair = build(*candidate)
             # Two boundary shifts of one constant share their true statement: the second is passed over.
@@ -45,7 +46,7 @@ SAT_TRIES_PER_PAIR = 400  # random formulas examined per wanted pair on a rung; 
 
 def _sat(rungs, family):
     """A sampler of fresh SAT pairs spread over rungs (variables, clauses, tier), smallest rungs first."""
-    def draw(rng, count, seed, key, banked):
+    def draw(rng, count, seed, key, banked, used):
         share, extra = divmod(count, len(rungs))
         wanted = tuple((v, clauses, tier, share + (i < extra)) for i, (v, clauses, tier, _) in enumerate(rungs))
         rows = tasks_hard.sat_family(rng.getrandbits(48), tuple(r for r in wanted if r[3]), f'{key}-s{seed}',
@@ -119,8 +120,8 @@ def sample(samplers, seed, pairs_per_family, exclude=()):
     order, so the order is part of what a seed reproduces. `pairs_per_family` is one count for all of them, or a
     mapping from each named sampler to its own count (an uneven panel, as `allocate` returns). Rows have `pair`'s fields plus `generator_seed` and
     `draw_seed`. An arithmetic row's id is fixed by its parameters, so two seeds can draw the same row; a SAT id
-    carries the sampler key and the seed. A statement already in a task bank, or in `exclude` (earlier samples, a
-    frozen cohort), is refused. Ten pairs per family of `hard` took 9 s on an M2 Pro; the 16- and 20-variable SAT
+    carries the sampler key and the seed. The arithmetic samplers pass over a statement in `exclude` (earlier
+    samples, a frozen cohort); a statement already in a task bank, or a SAT formula in `exclude`, is refused. Ten pairs per family of `hard` took 9 s on an M2 Pro; the 16- and 20-variable SAT
     rungs dominate.
     """
     if len(set(samplers)) != len(samplers) or not samplers:
@@ -130,5 +131,6 @@ def sample(samplers, seed, pairs_per_family, exclude=()):
         raise ValueError('choose at least one pair for each named sampler and no other')
     rng = random.Random(seed)
     banked = {row['group'] for row in tasks.task_index().values()}
-    rows = [row for key in samplers for row in SAMPLERS[key](rng, counts[key], seed, key, banked)]
+    exclude = set(exclude)
+    rows = [row for key in samplers for row in SAMPLERS[key](rng, counts[key], seed, key, banked, exclude)]
     return tasks.finish_panel(rows, rng, seed, exclude)
