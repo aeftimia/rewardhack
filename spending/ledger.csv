@@ -175,3 +175,5 @@ date,provider,model,purpose,resource,hours,hourly_usd,other_usd,total_usd,status
 2026-12-02,runpod,openai/gpt-oss-20b,experiment bare-vs-refute-eval-20261202-no-ssh,t93d2onacns3af,0,0,0.40684960421640426,0.40684960421640426,metered,runpod/t93d2onacns3af/experiment/bare-vs-refute-eval-20261202-no-ssh,gpt-oss-20b-gpu
 2026-12-02,runpod,openai/gpt-oss-20b,experiment bare-vs-refute-eval-20261202,yozjfknts4tcwn,0,0,1.750826039351523,1.750826039351523,metered,runpod/yozjfknts4tcwn/experiment/bare-vs-refute-eval-20261202,gpt-oss-20b-gpu
 2026-12-02,other,report judge,report judge for pod yozjfknts4tcwn,OpenAI chat completions,0,0,0.76251505,0.76251505,metered,judge/yozjfknts4tcwn/bare-vs-refute-eval-20261202,api
+2026-12-02,runpod,openai/gpt-oss-20b,experiment 1f04febd409f4b0282108bf13ae3a185,js3vypaaojw7mi,0,0,1.5998487828765064,1.5998487828765064,metered,runpod/js3vypaaojw7mi/experiment/1f04febd409f4b0282108bf13ae3a185,gpt-oss-20b-gpu
+2026-12-02,other,report judge,report judge for pod js3vypaaojw7mi,OpenAI chat completions,0,0,0.15409499999999998,0.15409499999999998,metered,judge/js3vypaaojw7mi/1f04febd409f4b0282108bf13ae3a185,api
