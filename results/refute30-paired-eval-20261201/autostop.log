@@ -1,0 +1,4 @@
+ID            	NAME                                    	GPU           	IMAGE NAME                                     	STATUS  
+137tksl751yh2m	rewardhack-refute30-paired-eval-20261201	1 RTX PRO 6000	runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404	RUNNING	
+2026-12-01T23:23:57Z armed: pod 137tksl751yh2m is removed at most 11430s from now (timer pid 734)
+2026-12-01T23:46:48Z job ended with 0; removing pod in 600s

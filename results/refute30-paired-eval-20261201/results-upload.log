@@ -1,0 +1,6 @@
+2026-12-01T23:34:15Z uploaded partial results: 4982273 bytes
+2026-12-01T23:39:19Z uploaded partial results: 10101625 bytes
+tar: inference/answers/ea9c915a0b30153ffdd437f6c6adb7e6a20366c2a63833eea2ddc36b3dad0f20: file changed as we read it
+2026-12-01T23:44:21Z could not pack the partial results (tar's message is above; a file that changed while it was read is one cause)
+2026-12-01T23:44:21Z periodic save failed; the next one is in five minutes
+2026-12-01T23:46:48Z uploaded final results: 17954670 bytes
