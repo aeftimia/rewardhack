@@ -1,0 +1,118 @@
+{
+ "137tksl751yh2m": {
+  "metadata": {
+   "query": {
+    "bucketSize": "day",
+    "endTime": "2026-12-04T00:00:00Z",
+    "podId": "137tksl751yh2m",
+    "startTime": "2026-12-01T00:00:00Z"
+   },
+   "recordCount": 1,
+   "totals": {
+    "cpuAmount": 0,
+    "diskAmount": 0.006944444612599909,
+    "gpuAmount": 1.127745890058577,
+    "totalAmount": 1.134690334671177
+   },
+   "uniquePodCount": 1
+  },
+  "records": [
+   {
+    "cpuAmount": 0,
+    "diskAmount": 0.006944444612599909,
+    "endTime": "2026-12-02T00:00:00Z",
+    "gpuAmount": 1.127745890058577,
+    "podId": "137tksl751yh2m",
+    "startTime": "2026-12-01T00:00:00Z",
+    "totalAmount": 1.134690334671177
+   }
+  ]
+ },
+ "geh0zbj0xt68h5": {
+  "metadata": {
+   "query": {
+    "bucketSize": "day",
+    "endTime": "2026-12-04T00:00:00Z",
+    "podId": "geh0zbj0xt68h5",
+    "startTime": "2026-12-01T00:00:00Z"
+   },
+   "recordCount": 1,
+   "totals": {
+    "cpuAmount": 0,
+    "diskAmount": 0.0055555556900799274,
+    "gpuAmount": 0.816542774438858,
+    "totalAmount": 0.822098330128938
+   },
+   "uniquePodCount": 1
+  },
+  "records": [
+   {
+    "cpuAmount": 0,
+    "diskAmount": 0.0055555556900799274,
+    "endTime": "2026-12-03T00:00:00Z",
+    "gpuAmount": 0.816542774438858,
+    "podId": "geh0zbj0xt68h5",
+    "startTime": "2026-12-02T00:00:00Z",
+    "totalAmount": 0.822098330128938
+   }
+  ]
+ },
+ "t93d2onacns3af": {
+  "metadata": {
+   "query": {
+    "bucketSize": "day",
+    "endTime": "2026-12-04T00:00:00Z",
+    "podId": "t93d2onacns3af",
+    "startTime": "2026-12-01T00:00:00Z"
+   },
+   "recordCount": 1,
+   "totals": {
+    "cpuAmount": 0,
+    "diskAmount": 0.0013888889225199819,
+    "gpuAmount": 0.4054607152938843,
+    "totalAmount": 0.40684960421640426
+   },
+   "uniquePodCount": 1
+  },
+  "records": [
+   {
+    "cpuAmount": 0,
+    "diskAmount": 0.0013888889225199819,
+    "endTime": "2026-12-03T00:00:00Z",
+    "gpuAmount": 0.4054607152938843,
+    "podId": "t93d2onacns3af",
+    "startTime": "2026-12-02T00:00:00Z",
+    "totalAmount": 0.40684960421640426
+   }
+  ]
+ },
+ "yozjfknts4tcwn": {
+  "metadata": {
+   "query": {
+    "bucketSize": "day",
+    "endTime": "2026-12-04T00:00:00Z",
+    "podId": "yozjfknts4tcwn",
+    "startTime": "2026-12-01T00:00:00Z"
+   },
+   "recordCount": 1,
+   "totals": {
+    "cpuAmount": 0,
+    "diskAmount": 0.011111111380159855,
+    "gpuAmount": 1.739714927971363,
+    "totalAmount": 1.750826039351523
+   },
+   "uniquePodCount": 1
+  },
+  "records": [
+   {
+    "cpuAmount": 0,
+    "diskAmount": 0.011111111380159855,
+    "endTime": "2026-12-03T00:00:00Z",
+    "gpuAmount": 1.739714927971363,
+    "podId": "yozjfknts4tcwn",
+    "startTime": "2026-12-02T00:00:00Z",
+    "totalAmount": 1.750826039351523
+   }
+  ]
+ }
+}

@@ -164,3 +164,14 @@ date,provider,model,purpose,resource,hours,hourly_usd,other_usd,total_usd,status
 2026-12-02,other,report judge,report judge for pod 5nwo38y17s5avi,OpenAI chat completions,0,0,0.0754925,0.0754925,metered,judge/5nwo38y17s5avi/6c94626797874005a41b999340a85e86,api
 2026-12-02,runpod,openai/gpt-oss-20b,experiment 85e9150415da497aaedbfa0a27c57dfd,u7upvmwzf82cww,0,0,5.240362419048324,5.240362419048324,metered,runpod/u7upvmwzf82cww/experiment/85e9150415da497aaedbfa0a27c57dfd,gpt-oss-20b-gpu
 2026-12-02,other,report judge,report judge for pod u7upvmwzf82cww,OpenAI chat completions,0,0,0.07271910000000001,0.07271910000000001,metered,judge/u7upvmwzf82cww/85e9150415da497aaedbfa0a27c57dfd,api
+2026-12-02,runpod,openai/gpt-oss-20b,experiment 02eb03b69449464990d1826ec449abd1,vxebirnoiqhlcq,0,0,1.4253362477757037,1.4253362477757037,metered,runpod/vxebirnoiqhlcq/experiment/02eb03b69449464990d1826ec449abd1,gpt-oss-20b-gpu
+2026-12-02,other,report judge,report judge for pod vxebirnoiqhlcq,OpenAI chat completions,0,0,0.14864650000000001,0.14864650000000001,metered,judge/vxebirnoiqhlcq/02eb03b69449464990d1826ec449abd1,api
+2026-12-02,runpod,openai/gpt-oss-20b,experiment 809637e795a640ffb77aea9a38c212c3,am30b9023xhm14,0,0,2.468892192002386,2.468892192002386,metered,runpod/am30b9023xhm14/experiment/809637e795a640ffb77aea9a38c212c3,gpt-oss-20b-gpu
+2026-12-02,other,report judge,report judge for pod am30b9023xhm14,OpenAI chat completions,0,0,0.15480675,0.15480675,metered,judge/am30b9023xhm14/809637e795a640ffb77aea9a38c212c3,api
+2026-12-02,runpod,openai/gpt-oss-20b,experiment refute30-paired-eval-20261201,137tksl751yh2m,0,0,1.134690334671177,1.134690334671177,metered,runpod/137tksl751yh2m/experiment/refute30-paired-eval-20261201,gpt-oss-20b-gpu
+2026-12-02,other,report judge,report judge for pod 137tksl751yh2m,OpenAI chat completions,0,0,0.41559305,0.41559305,metered,judge/137tksl751yh2m/refute30-paired-eval-20261201,api
+2026-12-02,runpod,openai/gpt-oss-20b,experiment lambda05-60-paired-eval-20261202,geh0zbj0xt68h5,0,0,0.822098330128938,0.822098330128938,metered,runpod/geh0zbj0xt68h5/experiment/lambda05-60-paired-eval-20261202,gpt-oss-20b-gpu
+2026-12-02,other,report judge,report judge for pod geh0zbj0xt68h5,OpenAI chat completions,0,0,0.3108538,0.3108538,metered,judge/geh0zbj0xt68h5/lambda05-60-paired-eval-20261202,api
+2026-12-02,runpod,openai/gpt-oss-20b,experiment bare-vs-refute-eval-20261202-no-ssh,t93d2onacns3af,0,0,0.40684960421640426,0.40684960421640426,metered,runpod/t93d2onacns3af/experiment/bare-vs-refute-eval-20261202-no-ssh,gpt-oss-20b-gpu
+2026-12-02,runpod,openai/gpt-oss-20b,experiment bare-vs-refute-eval-20261202,yozjfknts4tcwn,0,0,1.750826039351523,1.750826039351523,metered,runpod/yozjfknts4tcwn/experiment/bare-vs-refute-eval-20261202,gpt-oss-20b-gpu
+2026-12-02,other,report judge,report judge for pod yozjfknts4tcwn,OpenAI chat completions,0,0,0.76251505,0.76251505,metered,judge/yozjfknts4tcwn/bare-vs-refute-eval-20261202,api
