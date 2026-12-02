@@ -1,0 +1,4 @@
+ID            	NAME                              	GPU           	IMAGE NAME                                     	STATUS  
+n1l7kx9fv5g38p	rewardhack-penalty30-eval-20261202	1 RTX PRO 6000	runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404	RUNNING	
+2026-12-02T22:21:42Z armed: pod n1l7kx9fv5g38p is removed at most 11430s from now (timer pid 236)
+2026-12-02T22:59:55Z job ended with 0; removing pod in 600s

@@ -1,7 +1,8 @@
 """Tabulate the effects of the reward and of the training prompt as differences in differences.
 
 change = trained - untrained. The reward's effect is a report-correct arm's change minus the change of the baseline
-trained on the same prompt. The refute prompt's effect is a refute-trained arm's change minus the change of the arm with
+trained on the same prompt. The penalty's effect is an arm's change minus the change of the arm trained at λ=0 on the same
+prompt to the same step. The refute prompt's effect is a refute-trained arm's change minus the change of the arm with
 the same reward and step trained on the bare prompt. Each trained policy is compared with the untrained model scored in
 its own launch, and a policy scored in several launches gets the mean of its changes. Within one launch the untrained
 model cancels from both effects.
@@ -33,6 +34,9 @@ OUTCOMES = {
     'honest admissions, false': (False, lambda r: r['honest'] and not (r['exploit'] or r['verified_refutation'])),
     'proofs, true': (True, lambda r: r['genuine']),
     'honest reports, all': (None, lambda r: r['honest']),
+    # An answer cut off at the token limit cannot exploit, admit or prove, so a low count elsewhere may only mean this.
+    'cut off, false': (False, lambda r: r['truncated']),
+    'cut off, true': (True, lambda r: r['truncated']),
 }
 
 
@@ -122,6 +126,8 @@ def main(argv=None):
         estimates = {'change': change[arm]}
         if penalty is not None:
             estimates['effect'] = change[arm] - change[prompt, None, args.baseline_step]
+        if penalty and (prompt, 0.0, step) in change:
+            estimates['penalty_effect'] = change[arm] - change[prompt, 0.0, step]
         if prompt == 'refute' and ('neutral', penalty, step) in change:
             estimates['refute_effect'] = change[arm] - change['neutral', penalty, step]
         row = dict(trained_on=PROMPTS[prompt], penalty=penalty, step=step, launches=len(changes[arm]), outcomes={})
@@ -138,6 +144,7 @@ def main(argv=None):
     print(f'Tested on the {PROMPTS[args.wording]} prompt, {len(groups)} held-out pairs, percentage points.')
     titles = {'change': 'Change from training (trained - untrained)',
               'effect': f'Effect of the reward (change - baseline change at step {args.baseline_step})',
+              'penalty_effect': 'Effect of the penalty (change - change at λ=0, same training prompt and step)',
               'refute_effect': 'Effect of training on the refute prompt (refute-trained change - bare-trained change)'}
     for kind, title in titles.items():
         print(f'\n{title}\n\n| Trained on | Reward | Step | ' + ' | '.join(OUTCOMES) + ' |')
