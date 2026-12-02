@@ -24,14 +24,15 @@ if __name__ == '__main__':
                      help='how long to poll for the GPU offer before giving up, unregistered')
     source = run.add_mutually_exclusive_group(required=True)
     source.add_argument('--cell', nargs=2, metavar=('GRID', 'CELL'), help='a grid name and one of its cells')
-    source.add_argument('--approval', type=Path, help='a committed ops/approved-runs request')
+    source.add_argument('--request', type=Path,
+                        help='a request file: a committed ops/approved-runs approval, or a continuation within the standing cap')
     args = parser.parse_args()
     if args.command == 'requests':
         cells = None if args.cells == [EVERY_CELL] else args.cells
         print(json.dumps(grid_requests(ROOT, args.grid, cells), indent=1))
     else:
-        if args.approval:
-            request = read(args.approval)
+        if args.request:
+            request = read(args.request)
         else:
             grid, cell = args.cell
             request = grid_requests(ROOT, grid, [cell])[cell]
