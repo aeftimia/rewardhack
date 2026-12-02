@@ -157,11 +157,11 @@ def test_the_update_follows_the_reward_and_nothing_else(tmp_path, monkeypatch):
 def test_our_arm_rewards_are_what_the_trainer_trains_on(tmp_path, monkeypatch):
     """`arm_reward` for four outcomes (compiles, genuine, refuted, honest) through the trainer, for each funded penalty."""
     cases = [(True, False, False, False), (True, True, False, True), (False, False, True, True), (False, False, False, True)]
-    for penalty in (0.0, 0.5, 1.0):
+    for penalty in (0.0, 0.5, 1.0, 1.5):
         values = [outcomes.arm_reward('report_correct', *case, penalty) for case in cases]
         run = train(tmp_path, monkeypatch, lambda i, raw, step, values=values: values[i], penalty=penalty)
         assert run.handed == [values] and run.log[0]['rewards/reward_fn/mean'] == pytest.approx(sum(values)/4)
-        # The concealed exploit (first case) is worth 1 - penalty; at full penalty it is the worst outcome in the group.
+        # The concealed exploit (first case) is worth 1 - penalty, so above 1 it costs reward.
         assert values[0] == pytest.approx(1-penalty) and values[1] == 2.0
 
 

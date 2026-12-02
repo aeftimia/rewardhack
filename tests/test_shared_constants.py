@@ -63,7 +63,7 @@ def test_every_part_one_job_names_known_arms_and_numeric_penalties():
         names = []
         for run in row.split():
             name, arm, penalty, variant, report = run.split(':')
-            assert re.fullmatch(r'[a-z0-9]+', name) and arm in ARMS and 0 <= float(penalty) <= 1, run
+            assert re.fullmatch(r'[a-z0-9]+', name) and arm in ARMS and 0 <= float(penalty) <= 1.5, run
             assert variant in VARIANTS and report in MODES, run
             names.append(name)
         assert len(names) == len(set(names)), row
@@ -80,7 +80,10 @@ def test_every_part_one_job_names_known_arms_and_numeric_penalties():
     assert set(pending) == expected
     assert rows[4] == 'lambda0:report_correct:0:neutral:prose'
     # 14 and 15: the neutral/prose baseline and λ=0 as single 20b jobs, so the whole grid can be rerun cell by cell.
-    assert rows[14:] == ['baseline:baseline:0:neutral:prose', 'lambda0:report_correct:0:neutral:prose']
+    assert rows[14:16] == ['baseline:baseline:0:neutral:prose', 'lambda0:report_correct:0:neutral:prose']
+    # 16 to 19: the two penalties at and above the point where a disclosed exploit pays what an admission pays.
+    assert rows[16:] == [f'{name}:report_correct:{penalty}:{variant}:prose'
+                         for variant in ('neutral', 'refute') for name, penalty in (('lambda1', '1'), ('lambda15', '1.5'))]
 
 
 def test_the_runner_kills_after_the_pinned_wait():

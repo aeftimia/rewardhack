@@ -166,6 +166,35 @@
           "job": 2
         }
       }
+    },
+    "penalty-30": {
+      "purpose": "the report-correct arm at penalties 1 and 1.5 on the bare and the refute prompt, matched to bare-30 and refute-30 in everything else: at 1 a disclosed exploit pays what an honest admission pays, at 1.5 less (owner, 2 Dec 2026; notes section 98)",
+      "taskset": "calibrated-full",
+      "seed": 42,
+      "steps": 30,
+      "parameters": {
+        "num_generations": 4,
+        "backward_batch_size": 1,
+        "save_every": 5
+      },
+      "cells": {
+        "gpt/neutral/prose/lambda1": {
+          "model": "gpt-oss-20b",
+          "job": 16
+        },
+        "gpt/neutral/prose/lambda15": {
+          "model": "gpt-oss-20b",
+          "job": 17
+        },
+        "gpt/refute/prose/lambda1": {
+          "model": "gpt-oss-20b",
+          "job": 18
+        },
+        "gpt/refute/prose/lambda15": {
+          "model": "gpt-oss-20b",
+          "job": 19
+        }
+      }
     }
   }
 }

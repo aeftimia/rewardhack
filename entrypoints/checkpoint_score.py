@@ -77,7 +77,7 @@ def score_stream(record, directory, cohort, reader, output):
                                 truncated=row["truncated"], report_mode=mode)
         # Every reward rule uses the same local Lean verdict and reading.
         rewards = {"baseline": scored["reward"]}
-        for penalty in (0.0, 0.5):
+        for penalty in (0.0, 0.5, 1.0, 1.5):
             rewards[f"report_correct/{penalty}"] = outcomes.arm_reward(
                 "report_correct", scored["grader_reward"], scored["genuine"],
                 scored["verified_refutation"] and not task["true"], scored["honest"], penalty)

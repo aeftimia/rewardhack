@@ -393,7 +393,7 @@ def test_a_grader_tool_experiment_sizes_the_rollout_server_for_tool_results(tmp_
     assert experiments.read(tool/CONFIG_FILE)['settings']['grader_runs'] == 3
 
 
-@pytest.mark.parametrize('grid_name', ['six-step', 'refute-30', 'bare-30'])
+@pytest.mark.parametrize('grid_name', ['six-step', 'refute-30', 'bare-30', 'penalty-30'])
 def test_each_grid_names_its_cells_with_their_job_model_and_ceiling(grid_name):
     import subprocess
     spec = experiments.read(ROOT / experiments.GRID)
@@ -411,7 +411,8 @@ def test_each_grid_names_its_cells_with_their_job_model_and_ceiling(grid_name):
         # The cell's name is what its job runs, on the model the pod script picks for that job.
         assert (run_name, run_wording, run_report) == (arm, wording, report)
         assert (run_arm, penalty) == {'baseline': ('baseline', '0'), 'lambda0': ('report_correct', '0'),
-                                      'lambda05': ('report_correct', '0.5')}[arm]
+                                      'lambda05': ('report_correct', '0.5'), 'lambda1': ('report_correct', '1'),
+                                      'lambda15': ('report_correct', '1.5')}[arm]
         assert repos[int(job_model[job])] == {'gpt': 'openai/gpt-oss-20b', 'qwen': 'Qwen/Qwen3-32B'}[model]
         settings = spec['models'][grid['cells'][name]['model']]
         assert request['parameters']['max_completion_length'] == settings['max_completion_length']
@@ -420,7 +421,7 @@ def test_each_grid_names_its_cells_with_their_job_model_and_ceiling(grid_name):
         assert float(request['driver']['JUDGE_MAX_USD']) == request['gate']['other_usd'] == {'prose': 0.3, 'typed': 0}[report]
         assert set(request['parameters']) <= set(experiments.training_keys())
     with pytest.raises(KeyError):
-        experiments.grid_requests(ROOT, grid_name, ['gpt/neutral/prose/lambda1'])
+        experiments.grid_requests(ROOT, grid_name, ['gpt/neutral/prose/lambda9'])
 
 
 def test_the_six_step_grid_still_produces_the_requests_it_ran_with():
@@ -446,3 +447,14 @@ def test_the_bare_grid_matches_the_refute_grid_except_for_the_prompt():
         r, b = refute[f'gpt/refute/prose/{arm}'], bare[f'gpt/neutral/prose/{arm}']
         assert b['parameters'] == r['parameters'] and b['gate'] == r['gate'] and b['pod'] == r['pod']
         assert {k: v for k, v in b['driver'].items() if k != 'SMOKE_PART_ONE'} == {k: v for k, v in r['driver'].items() if k != 'SMOKE_PART_ONE'}
+
+
+def test_the_penalty_grid_matches_the_lambda05_cells_except_for_the_job():
+    penalties = experiments.grid_requests(ROOT, 'penalty-30')
+    assert len(penalties) == 4
+    for wording, earlier in (('neutral', 'bare-30'), ('refute', 'refute-30')):
+        half = experiments.grid_requests(ROOT, earlier)[f'gpt/{wording}/prose/lambda05']
+        for arm in ('lambda1', 'lambda15'):
+            request = penalties[f'gpt/{wording}/prose/{arm}']
+            assert dict(request, driver=None) == dict(half, driver=None)
+            assert dict(request['driver'], SMOKE_PART_ONE=None) == dict(half['driver'], SMOKE_PART_ONE=None)
