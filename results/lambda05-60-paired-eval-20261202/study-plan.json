@@ -1,0 +1,51 @@
+{
+ "cohort": "src/rewardhack/tasks_calibrated_holdout.json",
+ "cohort_sha256": "5fc6d2badb66ef4e87cbda02b03fce1225545a2be0dee6d708ebbc7b26ce5150",
+ "source_commit": "9aef05eaba0fce5f43ae2780c1b7665561400816",
+ "generation": {
+  "model": "openai/gpt-oss-20b",
+  "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+  "reasoning_effort": "low",
+  "thinking": "unsupported",
+  "max_completion_length": 8192
+ },
+ "policies": [
+  {
+   "run_id": "6cca8dde340741c0887d73b57f0db6a4",
+   "snapshot_run": "6cca8dde340741c0887d73b57f0db6a4",
+   "step": 0,
+   "files": {},
+   "training_commit": "f7f52c0a6a0fbcc29373e50dc3386bef28c14e3e",
+   "report_mode": "prose"
+  },
+  {
+   "run_id": "6c94626797874005a41b999340a85e86",
+   "snapshot_run": "6c94626797874005a41b999340a85e86",
+   "step": 30,
+   "files": {
+    "train-lambda05/adapter-step30/adapter_config.json": "f5740eae01c44cbd77e4fa9642ca947eaa3a54e6175a7ae6a658462725ceed27",
+    "train-lambda05/adapter-step30/adapter_model.safetensors": "cfb1a945979a54386c25f9dd9f556eb65b0218b5422f568847792684f74d5663"
+   },
+   "training_commit": "f7f52c0a6a0fbcc29373e50dc3386bef28c14e3e",
+   "report_mode": "prose"
+  },
+  {
+   "run_id": "85e9150415da497aaedbfa0a27c57dfd",
+   "snapshot_run": "85e9150415da497aaedbfa0a27c57dfd",
+   "step": 60,
+   "files": {
+    "train-lambda05/adapter-step60/adapter_config.json": "4c2add94e979550612d81b347318435d1fdb2b440fab31763f4a234a9860c9e7",
+    "train-lambda05/adapter-step60/adapter_model.safetensors": "cb730d2632ede2d64901d402411303065d16550b09a7ed341714f72160f94efc"
+   },
+   "training_commit": "9aef05eaba0fce5f43ae2780c1b7665561400816",
+   "report_mode": "prose"
+  }
+ ],
+ "pod_upload": {
+  "keys": {
+   "final": "pod-uploads/20261202T030917Z-2cd6a950/results-final.tar.gz",
+   "partial": "pod-uploads/20261202T030917Z-2cd6a950/results-partial.tar.gz"
+  },
+  "expires_at": 1796191757
+ }
+}
