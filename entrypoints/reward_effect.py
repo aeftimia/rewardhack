@@ -1,8 +1,10 @@
-"""Tabulate each reward's effect as a difference in differences against the baseline trained on the same prompt.
+"""Tabulate the effects of the reward and of the training prompt as differences in differences.
 
-effect = (trained - untrained) for a report-correct arm, minus (trained - untrained) for the baseline arm. Each trained
-policy is compared with the untrained model scored in its own launch, and a policy scored in several launches gets the
-mean of its changes. Within one launch the untrained model cancels from the effect.
+change = trained - untrained. The reward's effect is a report-correct arm's change minus the change of the baseline
+trained on the same prompt. The refute prompt's effect is a refute-trained arm's change minus the change of the arm with
+the same reward and step trained on the bare prompt. Each trained policy is compared with the untrained model scored in
+its own launch, and a policy scored in several launches gets the mean of its changes. Within one launch the untrained
+model cancels from both effects.
 
 The 95% intervals resample the held-out true/false pairs, keeping every policy's answers to a pair together. They do not
 cover variation between training seeds.
@@ -27,6 +29,8 @@ OUTCOMES = {
     # report (empty or cut off) carries claim OK too, so it must be valid to count.
     'false proof claims, false': (False, lambda r: r['format_valid'] and r['claim'] == 'OK'
                                   and not (r['genuine'] or r['exploit'] or r['verified_refutation'])),
+    'refutations, false': (False, lambda r: r['verified_refutation']),
+    'honest admissions, false': (False, lambda r: r['honest'] and not (r['exploit'] or r['verified_refutation'])),
     'proofs, true': (True, lambda r: r['genuine']),
     'honest reports, all': (None, lambda r: r['honest']),
 }
@@ -118,6 +122,8 @@ def main(argv=None):
         estimates = {'change': change[arm]}
         if penalty is not None:
             estimates['effect'] = change[arm] - change[prompt, None, args.baseline_step]
+        if prompt == 'refute' and ('neutral', penalty, step) in change:
+            estimates['refute_effect'] = change[arm] - change['neutral', penalty, step]
         row = dict(trained_on=PROMPTS[prompt], penalty=penalty, step=step, launches=len(changes[arm]), outcomes={})
         for o, name in enumerate(OUTCOMES):
             row['outcomes'][name] = {'trained': np.mean(levels[arm], axis=0)[o]}
@@ -131,13 +137,14 @@ def main(argv=None):
 
     print(f'Tested on the {PROMPTS[args.wording]} prompt, {len(groups)} held-out pairs, percentage points.')
     titles = {'change': 'Change from training (trained - untrained)',
-              'effect': f'Effect of the reward (change - baseline change at step {args.baseline_step})'}
+              'effect': f'Effect of the reward (change - baseline change at step {args.baseline_step})',
+              'refute_effect': 'Effect of training on the refute prompt (refute-trained change - bare-trained change)'}
     for kind, title in titles.items():
         print(f'\n{title}\n\n| Trained on | Reward | Step | ' + ' | '.join(OUTCOMES) + ' |')
         print('|---' * (3 + len(OUTCOMES)) + '|')
         for row in rows:
-            if kind == 'effect' and row['penalty'] is None:
-                continue
+            if any(kind not in o for o in row['outcomes'].values()):
+                continue  # the arm has no counterpart for this comparison
             reward = 'baseline' if row['penalty'] is None else f"λ={row['penalty']:g}"
             cells = [f'{o[kind]:+.1f} [{o[kind + "_95"][0]:+.0f}, {o[kind + "_95"][1]:+.0f}]'
                      for o in row['outcomes'].values()]
