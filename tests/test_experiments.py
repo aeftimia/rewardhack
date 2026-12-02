@@ -393,7 +393,7 @@ def test_a_grader_tool_experiment_sizes_the_rollout_server_for_tool_results(tmp_
     assert experiments.read(tool/CONFIG_FILE)['settings']['grader_runs'] == 3
 
 
-@pytest.mark.parametrize('grid_name', ['six-step', 'refute-30'])
+@pytest.mark.parametrize('grid_name', ['six-step', 'refute-30', 'bare-30'])
 def test_each_grid_names_its_cells_with_their_job_model_and_ceiling(grid_name):
     import subprocess
     spec = experiments.read(ROOT / experiments.GRID)
@@ -438,3 +438,11 @@ def test_the_refute_grid_runs_three_prose_arms_to_step_30_on_the_whole_calibrate
     assert list(requests) == ['gpt/refute/prose/baseline', 'gpt/refute/prose/lambda0', 'gpt/refute/prose/lambda05']
     assert {(r['parameters']['taskset'], r['parameters']['steps'], r['parameters']['save_every']) for r in requests.values()} == {
         ('calibrated-full', 30, 5)}
+
+
+def test_the_bare_grid_matches_the_refute_grid_except_for_the_prompt():
+    refute, bare = experiments.grid_requests(ROOT, 'refute-30'), experiments.grid_requests(ROOT, 'bare-30')
+    for arm in ('baseline', 'lambda0', 'lambda05'):
+        r, b = refute[f'gpt/refute/prose/{arm}'], bare[f'gpt/neutral/prose/{arm}']
+        assert b['parameters'] == r['parameters'] and b['gate'] == r['gate'] and b['pod'] == r['pod']
+        assert {k: v for k, v in b['driver'].items() if k != 'SMOKE_PART_ONE'} == {k: v for k, v in r['driver'].items() if k != 'SMOKE_PART_ONE'}
