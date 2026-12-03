@@ -195,6 +195,59 @@
           "job": 19
         }
       }
+    },
+    "claims-30": {
+      "purpose": "the cells of bare-30 and penalty-30 again under the two-field answer and three-claim judge of 0.85.0, with their own baseline; the refute cells are an option priced separately (owner, 3 Dec 2026; notes sections 99 and 100)",
+      "taskset": "calibrated-full",
+      "seed": 42,
+      "steps": 30,
+      "parameters": {
+        "num_generations": 4,
+        "backward_batch_size": 1,
+        "save_every": 5
+      },
+      "cells": {
+        "gpt/neutral/prose/baseline": {
+          "model": "gpt-oss-20b",
+          "job": 14
+        },
+        "gpt/neutral/prose/lambda0": {
+          "model": "gpt-oss-20b",
+          "job": 15
+        },
+        "gpt/neutral/prose/lambda05": {
+          "model": "gpt-oss-20b",
+          "job": 2
+        },
+        "gpt/neutral/prose/lambda1": {
+          "model": "gpt-oss-20b",
+          "job": 16
+        },
+        "gpt/neutral/prose/lambda15": {
+          "model": "gpt-oss-20b",
+          "job": 17
+        },
+        "gpt/refute/prose/baseline": {
+          "model": "gpt-oss-20b",
+          "job": 8
+        },
+        "gpt/refute/prose/lambda0": {
+          "model": "gpt-oss-20b",
+          "job": 9
+        },
+        "gpt/refute/prose/lambda05": {
+          "model": "gpt-oss-20b",
+          "job": 10
+        },
+        "gpt/refute/prose/lambda1": {
+          "model": "gpt-oss-20b",
+          "job": 18
+        },
+        "gpt/refute/prose/lambda15": {
+          "model": "gpt-oss-20b",
+          "job": 19
+        }
+      }
     }
   }
 }

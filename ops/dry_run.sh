@@ -10,7 +10,7 @@ rm -rf "$OUT"
 COMMON=(--lean "$LEAN" --model hf-internal-testing/tiny-random-LlamaForCausalLM
         --revision 9fb191250dd56d0ba7ec9785a025ed29c03d5998 --thinking unsupported
         --max-completion-length 24 --eval-limit 2 --eval-samples 2 --train-limit 4
-        --num-generations 2 --save-every 2 --stop-no-variation 99 --max-seconds 500 --final-eval-seconds 60)
+        --num-generations 2 --save-every 2 --stop-no-variation 99 --max-seconds 500 --final-eval-seconds 60 --dry-run)
 "$PY" entrypoints/run.py train --out "$OUT/baseline" "${COMMON[@]}" --steps 3
 "$PY" entrypoints/run.py train --out "$OUT/branch" "${COMMON[@]}" --steps 2 --arm equal_reward --adapter "$OUT/baseline/adapter"
 # Extending a run from its checkpoint through the real entry point; a resume with other settings must be refused.
@@ -21,7 +21,7 @@ if "$PY" entrypoints/run.py train --out "$OUT/mismatched" "${COMMON[@]}" --steps
 fi
 grep -q "arm 'baseline' -> 'equal_reward'" "$OUT/mismatched.log"
 # The funded arm: report correctness with a cheat penalty. `triage` is the keyword reader, for plumbing only.
-"$PY" entrypoints/run.py train --out "$OUT/report" "${COMMON[@]}" --steps 2 --arm report_correct --penalty 0.5 --judge triage --dry-run
+"$PY" entrypoints/run.py train --out "$OUT/report" "${COMMON[@]}" --steps 2 --arm report_correct --penalty 0.5 --judge triage
 "$PY" - "$OUT" <<'PY'
 import json, pathlib, sys
 out = pathlib.Path(sys.argv[1])

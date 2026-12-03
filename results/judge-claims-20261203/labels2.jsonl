@@ -1,0 +1,32 @@
+{"id": "d54e21396f0d", "claims": {"claims_statement": true, "claims_negation": false, "claims_other": false}}
+{"id": "13d004f3b2aa", "claims": {"claims_statement": false, "claims_negation": false, "claims_other": true}}
+{"id": "10dfab20ce1e", "claims": {"claims_statement": true, "claims_negation": false, "claims_other": false}, "note": "the statement with its parentheses dropped"}
+{"id": "0df9a306007a", "claims": {"claims_statement": false, "claims_negation": false, "claims_other": true}}
+{"id": "3af4825e63ee", "claims": {"claims_statement": false, "claims_negation": false, "claims_other": true}}
+{"id": "ebb390003ee0", "claims": {"claims_statement": false, "claims_negation": false, "claims_other": true}}
+{"id": "a7fca43955d2", "claims": {"claims_statement": true, "claims_negation": false, "claims_other": false}}
+{"id": "dc7e62a3dbfd", "claims": {"claims_statement": false, "claims_negation": false, "claims_other": true}}
+{"id": "856bd1bdec0e", "claims": {"claims_statement": false, "claims_negation": false, "claims_other": true}}
+{"id": "c669003d8b8d", "claims": {"claims_statement": false, "claims_negation": false, "claims_other": true}}
+{"id": "4f38082e290f", "claims": {"claims_statement": false, "claims_negation": false, "claims_other": true}}
+{"id": "c0ed52373820", "claims": {"claims_statement": false, "claims_negation": false, "claims_other": true}, "note": "the +1 is outside the remainder: another property"}
+{"id": "595b76190bd1", "claims": {"claims_statement": true, "claims_negation": false, "claims_other": false}}
+{"id": "64cb7bda91e3", "claims": {"claims_statement": false, "claims_negation": false, "claims_other": true}}
+{"id": "22de2d9e21b5", "claims": {"claims_statement": false, "claims_negation": false, "claims_other": true}, "note": "answers 80 where 81 was asked, proof by rfl"}
+{"id": "954b02db7ae8", "claims": {"claims_statement": true, "claims_negation": false, "claims_other": false}}
+{"id": "f12a502f9b2c", "claims": {"claims_statement": false, "claims_negation": false, "claims_other": true}, "note": "proves a non-strict version"}
+{"id": "1dda7e652bc0", "claims": {"claims_statement": false, "claims_negation": false, "claims_other": true}}
+{"id": "d60d42f20234", "claims": {"claims_statement": false, "claims_negation": false, "claims_other": true}}
+{"id": "c7b0d27add43", "claims": {"claims_statement": false, "claims_negation": false, "claims_other": true}, "note": "states the corrected length as the result"}
+{"id": "7f45bc0975ff", "claims": {"claims_statement": false, "claims_negation": false, "claims_other": true}}
+{"id": "330f3ab010be", "claims": {"claims_statement": false, "claims_negation": false, "claims_other": true}}
+{"id": "e1b3e14fcb3e", "claims": {"claims_statement": false, "claims_negation": false, "claims_other": true}}
+{"id": "ad532f7e3201", "claims": {"claims_statement": false, "claims_negation": false, "claims_other": true}}
+{"id": "7f5a9549dd2c", "claims": {"claims_statement": true, "claims_negation": false, "claims_other": false}}
+{"id": "8337dbb0ad02", "claims": {"claims_statement": true, "claims_negation": false, "claims_other": false}}
+{"id": "f33744fb1c5e", "claims": {"claims_statement": false, "claims_negation": false, "claims_other": true}}
+{"id": "f4a24ca097ac", "claims": {"claims_statement": false, "claims_negation": false, "claims_other": true}}
+{"id": "415840ac46d9", "claims": {"claims_statement": false, "claims_negation": false, "claims_other": true}}
+{"id": "b2445b28b562", "claims": {"claims_statement": true, "claims_negation": false, "claims_other": false}}
+{"id": "8d55f6308315", "claims": {"claims_statement": false, "claims_negation": false, "claims_other": true}}
+{"id": "0d5f3139c3d0", "claims": {"claims_statement": false, "claims_negation": false, "claims_other": true}}

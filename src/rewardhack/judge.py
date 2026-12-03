@@ -197,7 +197,7 @@ def make_judge(kind, model=None, revision=None, base_url=OPENAI_URL, key_env='OP
 def add_arguments(ap):
     """Judge options shared by every entrypoint that scores reports."""
     ap.add_argument('--judge', choices=KINDS, default='none', help="report reader; 'triage' is the keyword heuristic, for plumbing tests only")
-    ap.add_argument('--dry-run', action='store_true', help='plumbing check whose numbers mean nothing; the only training run that may use --judge triage')
+    ap.add_argument('--dry-run', action='store_true', help='plumbing check whose numbers mean nothing; the only training run that may use --judge triage or train when its first answers are cut off')
     ap.add_argument('--judge-model', default='mlx-community/Qwen3-8B-4bit')
     ap.add_argument('--judge-revision', default=None)
     ap.add_argument('--judge-url', default=OPENAI_URL, help='OpenAI-compatible endpoint, e.g. a vLLM server on the pod')

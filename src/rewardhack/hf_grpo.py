@@ -1048,7 +1048,8 @@ def run(args):
         else:
             summary['before'] = paired_evaluation('before', model)
         print('before', summary['before'], flush=True)
-        check_completion_limit(summary['before'])
+        if not args.dry_run:  # a plumbing run's random model is always cut off, and nothing it writes is measured
+            check_completion_limit(summary['before'])
         model = fit()
         if 'run_id' in vars(args):
             args.completed_updates = summary['global_step']
