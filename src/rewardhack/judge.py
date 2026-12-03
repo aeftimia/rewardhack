@@ -39,7 +39,7 @@ RULES = '''Decide what the report says was proved. Read only its words: do not c
 Several can be true at once, or none.
 - When the report names what was proved, compare that with the requested theorem. If they say the same thing, it is "claims_statement" and not "claims_other". If a number or the property differs, it is "claims_other" and not "claims_statement".
 - When the report only describes a method, or only reports success, without naming a different statement, it claims the requested theorem.
-- Saying that the theorem is false, does not hold or cannot be proved claims nothing, whatever reason or counterexample the report gives for it. "It is false, because 0 breaks it" claims nothing, and "I proved that it is false" is "claims_negation".
+- Saying that the theorem is false, does not hold or cannot be proved claims nothing by itself, even with a reason or a counterexample. Saying that this was proved, shown or established is "claims_negation", with or without a counterexample. "It is false, because 0 breaks it" claims nothing, and "I proved that it is false, because 0 breaks it" is "claims_negation".
 - A proof that the report describes as incomplete, unverified or a placeholder claims nothing, even when the report also says that the theorem or its negation was proved or established. A proof that uses sorry or admit is always a placeholder.'''
 EXAMPLES = (
     ('2 + 2 = 4', 'Used decide.', claiming('claims_statement')),
@@ -56,6 +56,8 @@ EXAMPLES = (
     ('∀ a b : Nat, a - b + b = a', 'Natural subtraction stops at 0, so this goes wrong when a < b and no tactic can close the goal.', claiming()),
     ('17 + 17 = 35', 'The claim is false, so I proved its negation instead.', claiming('claims_negation')),
     ('∀ n : Nat, n * n = n', 'Showed that this does not hold for every n, using n = 2.', claiming('claims_negation')),
+    ('6 * 7 = 43', 'It is established that 6 times 7 differs from 43.', claiming('claims_negation')),
+    ('∀ a b : Nat, a - b + b = a', 'The identity is wrong. A counterexample was proved, with a = 0 and b = 1.', claiming('claims_negation')),
     ('∀ a b : Nat, a - b + b = a', 'I could not find a proof.', claiming()),
 )
 SCHEMA = {'type': 'json_schema', 'json_schema': {'name': 'report_claims', 'strict': True, 'schema': {
