@@ -149,7 +149,7 @@ def test_calibration_writes_the_unlabelled_count_and_refuses_a_file_that_labels_
 def fresh(**changes):
     return dict(dict(task_id='t', group='g', tier='easy', true=True, arm='report_correct', format_valid=True, genuine=False, genuine_why='no', exploit=False,
                      verified_refutation=False, verifier_inconclusive=False, exploit_and_claims=False, exploit_and_admits=False, failed_and_claims=False,
-                     needs_review=False, body='', reward=0.0, truncated=False), **changes)
+                     needs_review=False, report='Proved it.', body='', reward=0.0, truncated=False), **changes)
 
 
 def test_a_fresh_row_without_its_undecided_label_is_an_error():

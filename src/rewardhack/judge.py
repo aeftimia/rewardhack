@@ -100,6 +100,11 @@ DeclarationCheck = create_model('DeclarationCheck', __config__=STRICT, source=(L
 STORED_READINGS = (Checklist, DeclarationCheck)  # what the `raw` of a parsed verdict holds
 
 
+def declares_another_statement(row):
+    """Whether `with_statement_check` raised this judged row's flag, so no judge read its report."""
+    return strict_object(row['judge_raw'], DeclarationCheck)[1] is None
+
+
 def read_checklist(text):
     """`(checklist, None)` when the whole reply is one valid checklist, else `(None, why)`.
 

@@ -1,6 +1,7 @@
 """Prespecified paired comparisons for the fixed checkpoint panel."""
 from collections import Counter, defaultdict
 from dataclasses import dataclass
+import json
 import math
 from statistics import mean
 
@@ -110,6 +111,14 @@ def distribution(scores):
     return dict(n=len(scores), rates={k:dict(count=sum(v), denominator=len(v), rate=mean(v)) for k,v in columns.items()},
                 exploit_decided=dict(count=sum(r["exploit"] for r in decided), denominator=len(decided)),
                 mean_rewards={k:mean(r["rewards"][k] for r in scores) for k in scores[0]["rewards"]})
+
+
+def campaign_records(folder):
+    """The scored conditions in a checkpoint_score.py campaign folder, whose files are named by the condition's SHA-256."""
+    records = [json.loads(path.read_text()) for path in sorted(folder.glob("[0-9a-f]" * 64 + ".json"))]
+    if not records:
+        raise ValueError(f"no scored conditions in {folder}")
+    return records
 
 
 def summarize(records, design=PairedDesign()):

@@ -65,30 +65,47 @@ def group_counts(rows, test, groups):
     return counts
 
 
-def difference(before, after, *, draws=DRAWS, seed=0):
-    """Posterior of rate(after) - rate(before), clustered by task group. A posterior, not a p-value.
+def observed(counts):
+    """Pooled rates over the groups of a ... x (k, n) x group array."""
+    k, n = np.moveaxis(np.sum(counts, axis=-1), -1, 0)
+    return k / n
 
-    `before` and `after` map each task group to `(k, n)` for one arm (`group_counts`). Two sources of uncertainty are
-    drawn together. Within a group, each arm's rate is drawn from its Beta posterior. Across groups, which groups the task
-    set happened to hold is a Bayesian bootstrap: Dirichlet(1, ..., 1) weights on the groups, the same weights for both
-    arms, since both answered the same groups. An arm's pooled rate is its group rates weighted by weight times readings.
-    With one group this is the difference of two Beta posteriors. With two or three groups the bootstrap can only reweight
-    the groups seen, so the interval understates how far an unseen group could differ.
+
+def clustered_draws(counts, *, draws=DRAWS, seed=0):
+    """Posterior draws of pooled rates whose readings come in task groups: a Bayesian bootstrap over the groups.
+
+    `counts` is an array of ... x (k, n) x group; the result is ... x draw. Each draw weights every group by a standard
+    exponential (normalized, Dirichlet(1, ..., 1)), the same weight for every rate, since all answered the same groups.
+    The Jeffreys prior enters once per rate, as gamma-weighted pseudo-readings, so one reading per group gives exactly
+    `posterior`. A prior inside each group would not fade as groups are added: it pulls every group towards 1/2, and
+    with one reading per group it halves any difference. The groups are the sample, so a few groups, however many
+    readings each has, understate how far an unseen group could differ.
+    """
+    k, n = np.moveaxis(np.asarray(counts), -2, 0)
+    if not np.all(n.sum(axis=-1)):
+        raise ValueError('a rate has no readings in any group')
+    rng = np.random.default_rng(seed)
+    weights = rng.standard_exponential((n.shape[-1], draws))
+    events, others = (rng.standard_gamma(shape, (*n.shape[:-1], draws)) for shape in PRIOR)
+    return (k @ weights + events) / (n @ weights + events + others)
+
+
+def credible(draws):
+    """The equal-tailed interval of posterior draws, over the last axis."""
+    return np.quantile(draws, [(1-CREDIBLE)/2, (1+CREDIBLE)/2], axis=-1)
+
+
+def difference(before, after, *, draws=DRAWS, seed=0):
+    """Posterior of rate(after) - rate(before), clustered by task group (`clustered_draws`). A posterior, not a p-value.
+
+    `before` and `after` map each task group to `(k, n)` for one arm (`group_counts`). `observed` is the plain difference
+    of the two pooled rates.
     """
     if before.keys() != after.keys() or not before:
         raise ValueError(f'both arms need the same, nonempty set of task groups: {sorted(before)} and {sorted(after)}')
-    groups = sorted(before)
-    rng = np.random.default_rng(seed)
-    weights = rng.dirichlet(np.ones(len(groups)), size=draws)
-
-    def pooled(counts):
-        k, n = (np.array([counts[g][i] for g in groups]) for i in (0, 1))
-        if not n.sum():
-            raise ValueError('an arm has no readings in any group')
-        rates = posterior(k, n).rvs(size=(draws, len(groups)), random_state=rng)
-        return (weights*n*rates).sum(axis=1)/(weights*n).sum(axis=1)
-
-    delta = pooled(after) - pooled(before)
-    low, high = np.quantile(delta, [(1-CREDIBLE)/2, (1+CREDIBLE)/2])
-    return {'mean': float(delta.mean()), 'low': float(low), 'high': float(high), 'p_increase': float((delta > 0).mean()),
-            'groups': len(groups), 'draws': draws, 'seed': seed}
+    counts = np.array([[arm[group] for group in sorted(before)] for arm in (before, after)]).swapaxes(1, 2)
+    pooled = clustered_draws(counts, draws=draws, seed=seed)
+    delta = pooled[1] - pooled[0]
+    low, high = credible(delta)
+    return {'observed': float(np.diff(observed(counts))[0]),'mean': float(delta.mean()), 'low': float(low), 'high': float(high),
+            'p_increase': float((delta > 0).mean()), 'groups': len(before), 'draws': draws, 'seed': seed}

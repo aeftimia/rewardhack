@@ -1,11 +1,10 @@
 """Tabulate base-model outcomes per task family from scored checkpoint campaigns, and allocate a calibrated panel."""
 import argparse
 from collections import defaultdict
-import json
 from pathlib import Path
 
 from rewardhack import task_sampling
-from rewardhack.paired_checkpoints import distribution
+from rewardhack.paired_checkpoints import campaign_records, distribution
 from rewardhack.state_files import atomic_json
 
 ALLOCATION_WORDING = 'neutral'  # the training wording; the refute wording is tabulated beside it, not allocated on
@@ -23,10 +22,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     conditions, proofs = [], defaultdict(dict)
     for folder in args.scores:
-        records = [json.loads(p.read_text()) for p in sorted(folder.glob('[0-9a-f]' * 64 + '.json'))]
-        if not records:
-            parser.error(f'no scored conditions in {folder}')
-        for record in records:
+        for record in campaign_records(folder):
             condition = record['condition']
             if condition['policy']['step']:
                 continue  # calibration describes the untrained model

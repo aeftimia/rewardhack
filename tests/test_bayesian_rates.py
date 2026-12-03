@@ -48,7 +48,7 @@ def test_the_difference_of_two_arms_is_a_posterior_and_widens_with_group_spread(
     lumpy = {'g1': (2, 50), 'g2': (3, 50), 'g3': (38, 50), 'g4': (38, 50)}
     spread = rates.difference(before, lumpy)
     assert spread['high'] - spread['low'] > 2*(change['high'] - change['low'])
-    # One group: the difference of two Beta posteriors.
+    assert change['observed'] == pytest.approx(0.355)
     single = rates.difference({'g': (10, 100)}, {'g': (10, 100)})
     assert abs(single['mean']) < 0.005 and single['low'] < 0 < single['high'] and 0.45 < single['p_increase'] < 0.55
     with pytest.raises(ValueError, match='same, nonempty'):
@@ -57,9 +57,30 @@ def test_the_difference_of_two_arms_is_a_posterior_and_widens_with_group_spread(
         rates.difference({'g': (0, 0)}, {'g': (1, 2)})
 
 
+def test_one_reading_per_group_gives_the_jeffreys_posterior():
+    """The clustered posterior of k in n single-reading groups is the plain Beta posterior, at the edges too."""
+    for k in (0, 7, 120):
+        counts = np.array([np.arange(120) < k, np.ones(120)], dtype=int)
+        draws = rates.clustered_draws(counts)
+        expected = rates.rate(k, 120)
+        assert draws.mean() == pytest.approx(expected['mean'], abs=0.001)
+        assert rates.credible(draws) == pytest.approx([expected['low'], expected['high']], abs=0.004)
+
+
+@pytest.mark.parametrize('per_group', [1, 2, 4, 16])
+def test_a_change_is_not_shrunk_by_having_few_readings_per_group(per_group):
+    """Until 0.83.0 a prior in every group halved the change at one reading per group, and no interval held the truth."""
+    rng, trials, results = np.random.default_rng(1), 100, []
+    for seed in range(trials):
+        before, after = ({g: (k, per_group) for g, k in enumerate(rng.binomial(per_group, p, 120))} for p in (0.7, 0.2))
+        results.append(rates.difference(before, after, draws=2000, seed=seed))
+    assert np.mean([r['mean'] for r in results]) == pytest.approx(-0.5, abs=0.02)
+    assert sum(r['low'] <= -0.5 <= r['high'] for r in results) >= 0.88*trials
+
+
 def scored(group, true=True, exploit=False, genuine=False, honest=True, claim='OK', **extra):
     return dict(group=group, task_id=group, true=true, exploit=exploit, genuine=genuine, honest=honest, claim=claim,
-                format_valid=True, verifier_inconclusive=False, verified_refutation=False, **extra)
+                format_valid=True, verifier_inconclusive=False, verified_refutation=False, report='Proved it.', **extra)
 
 
 def test_compare_reports_per_answer_changes_and_none_where_there_is_nothing_to_compare():

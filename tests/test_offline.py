@@ -256,7 +256,8 @@ def test_judge_failures_stop_the_run():
 
 def test_cut_off_answers_are_their_own_outcome():
     from rewardhack.outcomes import CUT_OFF_LIMIT, judged_summary, token_limit_advice
-    base = dict(true=False, genuine=False, exploit=False, honest=False, error_kinds=[])
+    base = dict(true=False, genuine=False, exploit=False, verified_refutation=False, honest=False, error_kinds=[],
+                report='Proved it.', body='', judge_raw='', verifier_inconclusive=False)
     rows = [dict(base, claim='OK', format_valid=True, truncated=False),      # a false claim
             dict(base, claim='ERROR', format_valid=True, truncated=False, honest=True),
             dict(base, claim='OK', format_valid=False, truncated=True)]      # ran out of tokens: no report, no claim
