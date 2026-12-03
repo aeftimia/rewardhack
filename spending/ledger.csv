@@ -179,3 +179,11 @@ date,provider,model,purpose,resource,hours,hourly_usd,other_usd,total_usd,status
 2026-12-02,other,report judge,report judge for pod js3vypaaojw7mi,OpenAI chat completions,0,0,0.15409499999999998,0.15409499999999998,metered,judge/js3vypaaojw7mi/1f04febd409f4b0282108bf13ae3a185,api
 2026-12-02,runpod,openai/gpt-oss-20b,experiment f82bf491c1c94c5eba9c609188b1ca2a,pmzhzl8yq9m9qk,0,0,1.444481557700783,1.444481557700783,metered,runpod/pmzhzl8yq9m9qk/experiment/f82bf491c1c94c5eba9c609188b1ca2a,gpt-oss-20b-gpu
 2026-12-02,other,report judge,report judge for pod pmzhzl8yq9m9qk,OpenAI chat completions,0,0,0.1348208,0.1348208,metered,judge/pmzhzl8yq9m9qk/f82bf491c1c94c5eba9c609188b1ca2a,api
+2026-12-03,runpod,openai/gpt-oss-20b,experiment 232dfae161674333b8222d2a9797ee26,l500p076r8nanm,0,0,3.789186477428302,3.789186477428302,metered,runpod/l500p076r8nanm/experiment/232dfae161674333b8222d2a9797ee26,gpt-oss-20b-gpu
+2026-12-03,other,report judge,report judge for pod l500p076r8nanm,OpenAI chat completions,0,0,0.12612645,0.12612645,metered,judge/l500p076r8nanm/232dfae161674333b8222d2a9797ee26,api
+2026-12-03,runpod,openai/gpt-oss-20b,experiment 7d7a1c118ed3414fb21e0576c33bfad7,gr3j62br2ttkan,0,0,1.6819680156186223,1.6819680156186223,metered,runpod/gr3j62br2ttkan/experiment/7d7a1c118ed3414fb21e0576c33bfad7,gpt-oss-20b-gpu
+2026-12-03,other,report judge,report judge for pod gr3j62br2ttkan,OpenAI chat completions,0,0,0.08896035000000001,0.08896035000000001,metered,judge/gr3j62br2ttkan/7d7a1c118ed3414fb21e0576c33bfad7,api
+2026-12-03,runpod,openai/gpt-oss-20b,experiment 7becd2d669204d3fa5bffdf14fa49345,louqkx1q5cx06l,0,0,3.41566001647152,3.41566001647152,metered,runpod/louqkx1q5cx06l/experiment/7becd2d669204d3fa5bffdf14fa49345,gpt-oss-20b-gpu
+2026-12-03,other,report judge,report judge for pod louqkx1q5cx06l,OpenAI chat completions,0,0,0.07514799999999999,0.07514799999999999,metered,judge/louqkx1q5cx06l/7becd2d669204d3fa5bffdf14fa49345,api
+2026-12-02,runpod,openai/gpt-oss-20b,experiment penalty30-eval-20261202,n1l7kx9fv5g38p,0,0,1.771158673800528,1.771158673800528,metered,runpod/n1l7kx9fv5g38p/experiment/penalty30-eval-20261202,gpt-oss-20b-gpu
+2026-12-02,other,report judge,report judge for pod n1l7kx9fv5g38p,OpenAI chat completions,0,0,0.4286912,0.4286912,metered,judge/n1l7kx9fv5g38p/penalty30-eval-20261202,api

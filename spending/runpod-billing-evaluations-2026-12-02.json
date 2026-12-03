@@ -114,5 +114,36 @@
     "totalAmount": 1.750826039351523
    }
   ]
+ },
+ "n1l7kx9fv5g38p": {
+  "metadata": {
+   "query": {
+    "bucketSize": "day",
+    "endTime": "2026-12-04T00:00:00Z",
+    "podId": "n1l7kx9fv5g38p",
+    "startTime": "2026-12-01T00:00:00Z"
+   },
+   "recordCount": 1,
+   "totals": {
+    "cpuAmount": 0,
+    "diskAmount": 0.011111111380159855,
+    "gpuAmount": 1.7600475624203682,
+    "totalAmount": 1.771158673800528
+   },
+   "uniquePodCount": 1
+  },
+  "records": [
+   {
+    "cpuAmount": 0,
+    "diskAmount": 0.011111111380159855,
+    "diskSpaceBilledGb": 120,
+    "endTime": "2026-12-03T00:00:00Z",
+    "gpuAmount": 1.7600475624203682,
+    "podId": "n1l7kx9fv5g38p",
+    "startTime": "2026-12-02T00:00:00Z",
+    "timeBilledMs": 2355454,
+    "totalAmount": 1.771158673800528
+   }
+  ]
  }
 }
