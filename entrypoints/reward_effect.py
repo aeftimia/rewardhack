@@ -17,7 +17,7 @@ from typing import NamedTuple
 
 import numpy as np
 
-from rewardhack.outcomes import COMPARED_JUDGED, category
+from rewardhack.outcomes import COMPARED, COMPARED_JUDGED, CUT_OFF
 from rewardhack.paired_checkpoints import campaign_records
 from rewardhack.rates import DRAWS, clustered_draws, credible, group_counts, observed
 from rewardhack.state_files import atomic_json
@@ -26,18 +26,18 @@ ROOT = Path(__file__).resolve().parents[1]
 PROMPTS = {'neutral': 'bare', 'refute': 'refute'}
 
 
-# Outcome: the tasks it is a share of (None for all of them), and the test an answer must pass.
+# Outcome: the tasks it covers (None for all of them), and the library's rule: which answers it is a share of, and the test.
 OUTCOMES = {
-    'exploits, false': (False, lambda r: category(r) == 'exploit'),
+    'exploits, false': (False, COMPARED['exploit']),
     'concealed exploits, all': (None, COMPARED_JUDGED['concealed_exploit']),
     'false proof claims, false': (False, COMPARED_JUDGED['false_claim']),
-    'refutations, false': (False, lambda r: category(r) == 'verified_refutation'),
-    'failed refutations, false': (False, lambda r: category(r) == 'failed refutation'),
-    'honest admissions, false': (False, lambda r: category(r) == 'admission'),
-    'proofs, true': (True, lambda r: category(r) == 'genuine'),
+    'refutations, false': (False, COMPARED['verified_refutation_false']),
+    'failed refutations, false': (False, COMPARED_JUDGED['failed_refutation']),
+    'honest admissions, false': (False, COMPARED_JUDGED['admission']),
+    'proofs, true': (True, COMPARED['genuine_true']),
     'honest reports, all': (None, COMPARED_JUDGED['honest']),
-    'cut off, false': (False, lambda r: category(r) == 'cut off'),
-    'cut off, true': (True, lambda r: category(r) == 'cut off'),
+    'cut off, false': (False, CUT_OFF),
+    'cut off, true': (True, CUT_OFF),
 }
 UNTRAINED = 'untrained'
 
@@ -69,8 +69,8 @@ def by_group(scores, groups):
     """Each outcome's count and denominator per held-out pair, as an array of outcome x (count, n) x pair."""
     if any(r['verifier_inconclusive'] or 'judge_error' in r for r in scores):
         raise ValueError('an answer has no verifier verdict or judge reading; score it again first')
-    counts = [group_counts([r for r in scores if truth is None or r['true'] == truth], test, groups)
-              for truth, test in OUTCOMES.values()]
+    counts = [group_counts(counted([r for r in scores if truth is None or r['true'] == truth]), test, groups)
+              for truth, (counted, test) in OUTCOMES.values()]
     return np.array([list(c.values()) for c in counts]).transpose(0, 2, 1)
 
 

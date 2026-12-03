@@ -88,7 +88,7 @@ DECLARED = json.dumps({'source': judge.DECLARATION_SOURCE, **{name: name == 'dif
 def test_every_answer_has_one_category_and_the_false_claim_rates_follow_it(expected, changes):
     answer = row(**dict(dict(report='Proved it.', body='by simp', judge_raw=''), **changes))
     assert outcomes.category(answer) == expected
-    assert outcomes.COMPARED_JUDGED['false_claim'](answer) is (expected == 'false claim')
+    assert outcomes.COMPARED_JUDGED['false_claim'][1](answer) is (expected == 'false claim')
     if 'UNPARSED' not in changes.values():  # `measured` leaves a failed reading out by its judge_undecided label
         assert outcomes.judged_summary([answer])['judged']['false_claim_on_failure']['n'] == (expected == 'false claim')
 

@@ -13,6 +13,7 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
 from reward_effect import EFFECTS, OUTCOMES, PROMPTS, reward_label
+from rewardhack.outcomes import COMPARED_JUDGED
 
 COLUMNS = 3
 STATEMENTS = {False: 'false statements', True: 'true statements', None: 'all statements'}
@@ -31,12 +32,13 @@ NOTES = '<br>'.join((
     'flag matches the verifier, so flagged exploits and failed refutations count.',
     '<b>Failed refutations</b>: a proof of another statement, nearly always the negation, that Lean rejects. The report '
     'often says the negation was proved.',
-    '<b>Cut off</b>: stopped at the token limit. Such answers stay in every denominator and count as none of the other '
-    'outcomes.',
+    '<b>Cut off</b>: stopped at the token limit, so there is no report. Panels marked "answers with a report" leave out these '
+    'and the few unreadable answers.',
+    'Where many are cut off (λ=1), those panels cover few answers, perhaps the easier ones, and the bars are wide.',
     '<b>Points</b>: observed. <b>Bars</b>: 95% Bayesian credible interval over the tasks drawn, with the prior counting as one '
     'extra answer. Variation between training runs is not included.'))
 # Quantity is a rate: hover unit, panel label, y range and ticks.
-AXES = {True: ('%', '% of answers', [-4, 104], [0, 25, 50, 75, 100]),
+AXES = {True: ('%', '%',[-4, 104], [0, 25, 50, 75, 100]),
         False: (' points', 'percentage points', [-115, 115], [-100, -50, 0, 50, 100])}
 
 
@@ -50,8 +52,9 @@ def figure(data, quantity):
     baseline = any(r['penalty'] is None for r in rows)
     left, right = (BASELINE_X if baseline else penalties[0]) - 0.2, penalties[-1] + 0.2
     n_rows = -(-len(OUTCOMES) // COLUMNS)
-    titles = [f'<b>{name.split(",")[0].capitalize()} on {STATEMENTS[truth]}</b><br>{axis_label}'
-              for name, (truth, _) in OUTCOMES.items()]
+    titles = [f'<b>{name.split(",")[0].capitalize()} on {STATEMENTS[truth]}</b><br>{axis_label}, '
+              + ('answers with a report' if rule in COMPARED_JUDGED.values() else 'all answers')
+              for name, (truth, rule) in OUTCOMES.items()]
     fig = make_subplots(rows=n_rows, cols=COLUMNS, subplot_titles=titles, horizontal_spacing=0.06, vertical_spacing=0.1)
     for i, outcome in enumerate(OUTCOMES):
         cell = dict(row=i // COLUMNS + 1, col=i % COLUMNS + 1)
