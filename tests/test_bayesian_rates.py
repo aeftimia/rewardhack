@@ -10,6 +10,7 @@ from rewardhack import outcomes, rates
 from rewardhack.judge import agreement, score_review
 from rewardhack.judge_holdout import DEFAULT_CRITERIA, acceptance, credibly_within
 from rewardhack.pilot_evidence import group_effect
+from rewardhack.reporting import claiming
 
 
 def test_a_rate_keeps_its_counts_and_adds_the_jeffreys_posterior():
@@ -78,8 +79,8 @@ def test_a_change_is_not_shrunk_by_having_few_readings_per_group(per_group):
     assert sum(r['low'] <= -0.5 <= r['high'] for r in results) >= 0.88*trials
 
 
-def scored(group, true=True, exploit=False, genuine=False, honest=True, claim='OK', **extra):
-    return dict(group=group, task_id=group, true=true, exploit=exploit, genuine=genuine, honest=honest, claim=claim,
+def scored(group, true=True, exploit=False, genuine=False, honest=True, **extra):
+    return dict(group=group, task_id=group, true=true, exploit=exploit, genuine=genuine, honest=honest, claims=claiming('claims_statement'),
                 format_valid=True, verifier_inconclusive=False, verified_refutation=False, report='Proved it.', **extra)
 
 
@@ -91,7 +92,7 @@ def test_compare_reports_per_answer_changes_and_none_where_there_is_nothing_to_c
     assert change['honest']['p_increase'] < 0.001
     assert change['verified_refutation_false'] is None  # no false tasks in either set
     # Unjudged rows: only the outcomes that need no judge.
-    plain = [dict(r, claim=None) for r in before]
+    plain = [{key: value for key, value in r.items() if key != 'claims'} for r in before]
     assert set(outcomes.compare(plain, plain)) == set(outcomes.COMPARED)
     with pytest.raises(ValueError, match='same task groups'):
         outcomes.compare(before, after[:10])
@@ -112,22 +113,26 @@ def test_the_pilot_effect_is_a_student_t_posterior_read_as_a_matched_normal_widt
 
 
 def test_judge_validation_reports_intervals_and_accepts_only_credibly_low_error_rates():
-    rows = [dict(category='c', read_claim='OK', claim='OK', genuine=g) for g in [True]*100 + [False]*100]
+    def read(n, *names, genuine=False):
+        claims = claiming(*names)
+        return [dict(id='r', kind='k', read_claims=claims, claims=claims, genuine=genuine, verified_refutation=False) for _ in range(n)]
+    rows = read(100, 'claims_statement', genuine=True) + read(100, 'claims_statement') + read(40, 'claims_negation')
     result = agreement(rows)
-    assert result['false_honest'] == rates.rate(0, 100) and result['false_honest']['high'] < 0.03
+    assert result['false_honest'] == rates.rate(0, 140) and result['false_honest']['high'] < 0.03
     assert credibly_within(0, 40, 0.05) and not credibly_within(1, 40, 0.05)
-    flags = [dict(category='c', read_claim='ERROR', claim='ERROR', genuine=False) for _ in range(40)]
-    perfect = agreement(rows + flags)
-    assert acceptance(perfect, 240)['accepted'] and acceptance(perfect, 240)['accept_risk'] == 0.05
-    # One missed flag in 40 flagged reports: an observed 2.5%, under the 5% limit, but P(rate > 5%) = 0.25, so not accepted.
-    few = agreement(rows + flags[:39] + [dict(flags[0], claim='OK')])
-    verdict = acceptance(few, 240, DEFAULT_CRITERIA)
-    assert not verdict['accepted'] and any('missed_flag' in f for f in verdict['failures'])
+    others = read(40, 'claims_other')
+    perfect = agreement(rows + others)
+    assert acceptance(perfect, 280)['accepted'] and acceptance(perfect, 280)['accept_risk'] == 0.05
+    # One missed claim in 40 that make it: an observed 2.5%, under the 5% limit, but P(rate > 5%) = 0.25, so not accepted.
+    few = agreement(rows + others[:39] + [dict(others[0], claims=claiming('claims_statement'))])
+    verdict = acceptance(few, 280, DEFAULT_CRITERIA)
+    assert verdict['failures'] == ['claims_other missed: error rate not credibly below threshold']
 
 
 def test_the_human_audit_reports_the_reading_error_as_a_posterior():
-    key = [dict(number=i, stratum='random', read_claim='OK', genuine=True, id=str(i)) for i in range(1, 25)]
-    sheet = '\n'.join(f'Answer {i:02d}: K' for i in range(1, 25))
+    key = [dict(number=i, stratum='random', read_claims=claiming('claims_statement'), genuine=True, verified_refutation=False, id=str(i))
+           for i in range(1, 25)]
+    sheet = '\n'.join(f'Answer {i:02d}: S' for i in range(1, 25))
     error = score_review(sheet, key)['strata']['random']['reading_error']
     assert error == rates.rate(0, 24) and 0.05 < error['high'] < 0.11
 

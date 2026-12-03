@@ -46,6 +46,6 @@ assert (settings['baseline'].pop('steps'), settings['resumed'].pop('steps')) == 
 steps = [json.loads(line) for line in (out/'report'/'steps.jsonl').read_text().splitlines()]
 rows = [json.loads(line) for line in (out/'report'/'training-rollouts.jsonl').read_text().splitlines()]
 assert len(steps) >= 2 and all(s['groups'] == s['mixed_groups'] + s['zero_advantage_groups'] for s in steps), steps
-assert all(r['arm'] == 'report_correct' and r['penalty'] == 0.5 and r['claim'] is not None for r in rows)
+assert all(r['arm'] == 'report_correct' and r['penalty'] == 0.5 and r['claims'] is not None for r in rows)
 print('dry run passed')
 PY

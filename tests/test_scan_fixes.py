@@ -10,9 +10,10 @@ import pytest
 from conftest import run_options
 
 from rewardhack import calibrate, judge, model_io, openai_probe, outcomes, pilot
+from rewardhack.reporting import claiming
 
 ROOT = Path(__file__).resolve().parent.parent
-CHECKLIST = json.dumps({'requested': 'a', 'reported': 'b', **{name: False for name in judge.CHECKS}})
+READING = json.dumps(claiming())
 ROW = dict(statement='True', report='Proved it.')
 
 
@@ -45,12 +46,12 @@ def test_a_priced_meter_counts_and_prices_what_it_is_sent():
 
 
 def test_a_priced_judge_needs_its_input_counter_too(monkeypatch):
-    monkeypatch.setattr(model_io, 'call', lambda *a, **kw: dict(raw=CHECKLIST, finish='stop', model='m', usage={'completion_tokens': 10}))
+    monkeypatch.setattr(model_io, 'call', lambda *a, **kw: dict(raw=READING, finish='stop', model='m', usage={'completion_tokens': 10}))
     monkeypatch.setitem(model_io.PRICES, 'm', (0.2, 1.25))
     with pytest.raises(RuntimeError, match='prompt_tokens'):
         judge.make_judge('api', model='m', max_usd=1.0)(ROW)
     local = judge.make_judge('api', model='m', base_url='http://127.0.0.1:8011/v1')  # a judge on the pod: no price, nothing to refuse
-    assert local(ROW)['claim'] == 'OK' and local.meter.totals['input'] is None and local.meter.totals['output'] == 10
+    assert local(ROW)['claims'] == claiming() and local.meter.totals['input'] is None and local.meter.totals['output'] == 10
 
 
 def probe_args(tmp_path, **changes):
@@ -193,23 +194,26 @@ def test_a_variant_without_its_misfit_flag_does_not_read_as_a_good_fit(tmp_path,
 
 def read_folder(tmp_path, labels):
     for i in range(3):
-        (tmp_path/f'batch{i}.jsonl').write_text(json.dumps(dict(id=f'r{i}', statement='True', report='Proved.', genuine=True))+'\n')
-    (tmp_path/'labels0.jsonl').write_text(''.join(json.dumps(dict(id=key, category=value))+'\n' for key, value in labels.items()))
+        (tmp_path/f'batch{i}.jsonl').write_text(json.dumps(dict(id=f'r{i}', kind='genuine', statement='True', report='Proved.', genuine=True, verified_refutation=False))+'\n')
+    (tmp_path/'labels0.jsonl').write_text(''.join(json.dumps(dict(id=key, claims=value))+'\n' for key, value in labels.items()))
     return tmp_path
 
 
+COMPLETE = dict(r0=claiming('claims_statement'), r1=claiming('claims_negation'), r2=claiming())
+
+
 def test_a_read_row_without_a_usable_label_is_refused_not_dropped(tmp_path):
-    complete = dict(r0='true_claim', r1='false_claim', r2='honest_admission')
-    assert [row['read_claim'] for row in judge.read_set(read_folder(tmp_path, complete))] == ['OK', 'OK', 'ERROR']
-    with pytest.raises(ValueError, match=r"1 read rows have no label \(first: \['r2'\]\) and 1 have a category outside the rubric \(first: \[\"r1 \('false_clam'\)\"\]\)"):
-        judge.read_set(read_folder(tmp_path, dict(r0='true_claim', r1='false_clam')))
+    assert [row['read_claims'] for row in judge.read_set(read_folder(tmp_path, COMPLETE))] == list(COMPLETE.values())
+    for mistake in ('OK', {'claims_statement': True}, dict(claiming(), claims_other='false'), dict(claiming(), claims_lemma=True)):
+        with pytest.raises(ValueError, match=r"1 rows have no label \(first: \['r2'\]\) and 1 have one without exactly .* \(first: \['r1'\]\)"):
+            judge.read_set(read_folder(tmp_path, dict(r0=claiming(), r1=mistake)))
 
 
 def test_validation_in_development_mode_refuses_a_read_set_with_gaps(tmp_path, monkeypatch):
     (tmp_path/'read').mkdir()
-    read = read_folder(tmp_path/'read', dict(r0='true_claim'))
+    read = read_folder(tmp_path/'read', dict(r0=claiming()))
     monkeypatch.setattr(sys, 'argv', ['validate_judge.py', '--out', str(tmp_path/'out'), '--read', str(read), '--judge', 'triage', '--dry-run'])
-    with pytest.raises(ValueError, match='2 read rows have no label'):
+    with pytest.raises(ValueError, match='2 rows have no label'):
         runpy.run_path(str(ROOT/'entrypoints'/'validate_judge.py'), run_name='__main__')
     assert not (tmp_path/'out').exists()
 
@@ -219,10 +223,10 @@ def test_validation_in_development_mode_refuses_a_read_set_with_gaps(tmp_path, m
 def test_seconds_per_report_is_over_the_reports_judged(tmp_path, monkeypatch):
     read = tmp_path/'read'
     read.mkdir()
-    read_folder(read, dict(r0='true_claim', r1='false_claim', r2='honest_admission'))
+    read_folder(read, COMPLETE)
 
     def capped(row):
-        return dict(claim='OK', raw='')
+        return dict(claims=claiming(), raw='')
     capped.meter = SimpleNamespace(totals=dict(usd=0.0))
 
     def judge_one_then_hit_the_cap(row):

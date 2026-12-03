@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from rewardhack import jsonl
-from rewardhack.judge import add_arguments
+from rewardhack.judge import LABELLED, add_arguments
 from rewardhack.judge_holdout import freeze, prepare, protocol_settings
 
 
@@ -13,7 +13,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('command', choices=('freeze', 'prepare'))
     ap.add_argument('--protocol', type=Path, required=True)
-    ap.add_argument('--read', type=Path, default=Path(__file__).resolve().parent.parent/'results'/'report-reading')
+    ap.add_argument('--read', type=Path, default=Path(__file__).resolve().parent.parent/'results'/LABELLED)
     ap.add_argument('--lean')
     ap.add_argument('--rows', type=Path)
     ap.add_argument('--out', type=Path)

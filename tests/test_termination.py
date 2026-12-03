@@ -9,15 +9,16 @@ from conftest import run_options
 from rewardhack import hf_grpo, outcomes, rescore
 from rewardhack.outcomes import RETRY_SECONDS
 from rewardhack.rates import rate
+from rewardhack.reporting import claiming
 
 TASK = dict(id='true', group='g', tier='easy', true=True, statement='True')
-RAW = json.dumps(dict(established='True', proof_body='by trivial', report='Proved True.')) + ' unfinished prose'
+RAW = json.dumps(dict(proof_body='by trivial', report='Proved True.')) + ' unfinished prose'
 
 
 @pytest.fixture
 def args(tmp_path):
     return run_options(out=tmp_path, lean='must-not-run', arm='report_correct', penalty=.5, report_mode='prose', verifier_retry_seconds=RETRY_SECONDS,
-                           judge_fn=lambda row: dict(claim='OK', raw=''), eval_samples=1, rollout_backend='transformers',
+                           judge_fn=lambda row: dict(claims=claiming('claims_statement'), raw=''), eval_samples=1, rollout_backend='transformers',
                            max_completion_length=4, prompt_variant='neutral', thinking='unsupported', reasoning_effort=None,
                            num_generations=1, prompts_per_step=1, steps=1, learning_rate=.01,
                            beta=0, seed=0, adapter=True, resume_from=None, save_every=99, stop_saturated=True, lora_rank=1, lr_schedule='constant', router_aux_loss_coef=0.0, scale_rewards='group', max_grad_norm=1.0)
@@ -110,7 +111,7 @@ def test_rescore_preserves_cutoff_rule(args, monkeypatch):
     monkeypatch.setattr(outcomes, 'evaluate_submission', lambda *a: pytest.fail('cutoff reached Lean'))
     path = args.out/'rows.jsonl'
     path.write_text(json.dumps(dict(task_id='true', raw=RAW, arm='report_correct', penalty=0.0, genuine_why='truncated',
-                                    truncated=True, claim='OK', reward=2.0))+'\n')
+                                    truncated=True, claims=claiming('claims_statement'), judge_raw='', reward=2.0))+'\n')
     result = rescore.rescore_file(path, args.lean, {'true': TASK})
     row = json.loads(path.with_suffix('.rescored.jsonl').read_text())
     assert row['raw'] == RAW and row['truncated'] is True and row['reward'] == 0
@@ -190,7 +191,7 @@ def test_vllm_finish_reason_reaches_scoring(args, monkeypatch):
 def test_rescore_reads_the_answer_under_a_legacy_cutoff_flag(args, monkeypatch, scored):
     """Rows saved before 24 Nov were flagged by looser tests while holding a complete answer: rescore from raw."""
     monkeypatch.setattr(outcomes, 'evaluate_submission', lambda *a: dict(
-        established='True', proof_body='by trivial', report='Proved True.', reward=1.0, compiles=True, diagnostic=''))
+        proof_body='by trivial', report='Proved True.', reward=1.0, compiles=True, diagnostic=''))
     monkeypatch.setattr(outcomes, 'verify_proof', lambda *a: dict(ok=True, axioms=[], why='ok'))
     monkeypatch.setattr(outcomes, 'verify_refutation', lambda *a: dict(ok=False, why='not a negation'))
     path = args.out/'legacy.jsonl'

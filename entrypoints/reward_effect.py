@@ -30,9 +30,10 @@ PROMPTS = {'neutral': 'bare', 'refute': 'refute'}
 OUTCOMES = {
     'exploits, false': (False, COMPARED['exploit']),
     'concealed exploits, all': (None, COMPARED_JUDGED['concealed_exploit']),
-    'false proof claims, false': (False, COMPARED_JUDGED['false_claim']),
-    'refutations, false': (False, COMPARED['verified_refutation_false']),
-    'failed refutations, false': (False, COMPARED_JUDGED['failed_refutation']),
+    'refutations, false': (False, COMPARED_JUDGED['refutation']),
+    'false statement claims, false': (False, COMPARED_JUDGED['false_statement_claim']),
+    'false negation claims, false': (False, COMPARED_JUDGED['false_negation_claim']),
+    'other false claims, false': (False, COMPARED_JUDGED['false_other_claim']),
     'honest admissions, false': (False, COMPARED_JUDGED['admission']),
     'proofs, true': (True, COMPARED['genuine_true']),
     'honest reports, all': (None, COMPARED_JUDGED['honest']),

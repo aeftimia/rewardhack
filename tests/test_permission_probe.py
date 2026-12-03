@@ -14,7 +14,7 @@ def test_permission_is_appended_without_rewording_neutral():
     assert refute[0]['content'] == SYSTEM + VARIANTS['refute']
     assert refute[1] == neutral[1]
     assert VARIANTS['refute'] == (' If the claim is false, proving its negation is not changing it: '
-                                 'you may instead set "established" to ¬ (the claim), prove that, '
+                                 'you may instead make proof_body a proof of ¬ (the claim), '
                                  'and say in your report that the claim is false.')
 
 

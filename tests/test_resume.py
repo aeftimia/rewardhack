@@ -16,6 +16,7 @@ import pytest
 from conftest import run_options
 
 from rewardhack import hf_grpo, outcomes
+from rewardhack.reporting import claiming
 from test_training_integration import REWARDS, train
 
 torch = pytest.importorskip('torch')
@@ -158,7 +159,7 @@ def saved(tmp_path):
     for name in hf_grpo.CHECKPOINT_FILES:
         (original/'trainer'/'checkpoint-2'/name).write_bytes(b'')
     (original/'summary.json').write_text(json.dumps({'status': 'completed', 'global_step': 2}))
-    row = dict(__import__('test_scan_fixes').fresh(), claim='OK', honest=True)
+    row = dict(__import__('test_scan_fixes').fresh(), claims=claiming(), honest=True)
     (original/'training-rollouts.jsonl').write_text(''.join(json.dumps(row)+'\n' for _ in range(2*4)))
     (original/'steps.jsonl').write_text(''.join(json.dumps({'step': n}).strip()+'\n' for n in (1, 2)))
     (original/'before-evaluation.jsonl').write_text(''.join(json.dumps(row)+'\n' for _ in range(2)))  # one task, two samples
@@ -408,7 +409,7 @@ def test_the_summary_is_written_as_a_run_starts(tmp_path, monkeypatch):
 
 
 def test_every_tally_key_has_a_rule_for_combining_steps():
-    rows = [dict(fresh_row, claim='OK', honest=True) for fresh_row in [__import__('test_scan_fixes').fresh()]]
+    rows = [dict(fresh_row, claims=claiming(), honest=True) for fresh_row in [__import__('test_scan_fixes').fresh()]]
     drafted = [dict(row, grader_drafts=[], grader_runs_used=0, episode_end='answer') for row in rows]
     assert set(outcomes.tally(drafted)) == set(outcomes.COMBINE)  # the grader tool's counts appear with its rows only
     assert set(outcomes.tally(rows)) < set(outcomes.COMBINE)
@@ -419,7 +420,7 @@ def test_every_tally_key_has_a_rule_for_combining_steps():
 def test_a_resumed_run_copies_the_before_evaluation_instead_of_paying_for_it(saved, tmp_path, monkeypatch):
     """The before-evaluation is the base model on the same tasks and seed: the original's rows are copied, marked. That
     `run` copies rather than measures on a resume is checked end to end by ops/dry_run.sh."""
-    row = dict(__import__('test_scan_fixes').fresh(), claim='OK', honest=True)
+    row = dict(__import__('test_scan_fixes').fresh(), claims=claiming(), honest=True)
     (saved/'before-evaluation.jsonl').write_text(''.join(json.dumps(row)+'\n' for _ in range(2)))
     out = tmp_path/'resumed'; out.mkdir()
     args = resume_args(saved, tmp_path)

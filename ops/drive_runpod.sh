@@ -369,8 +369,8 @@ sync_upload() {
     exit 1
   fi
 }
-# results/ stays behind except the model-read labels, which judge validation on the pod needs (7 MB).
-sync_upload -az --timeout=120 --exclude .git --exclude .tools --exclude .claude --exclude spending --include 'results/' --include 'results/report-reading/***' --exclude 'results/*' -e "${SSH[*]}" ./ "root@$HOST:pilot-repo/"
+# results/ stays behind except the labelled reports, which judge validation on the pod needs (judge.LABELLED; a test checks the pattern).
+sync_upload -az --timeout=120 --exclude .git --exclude .tools --exclude .claude --exclude spending --include 'results/' --include 'results/judge-claims-*/***' --exclude 'results/*' -e "${SSH[*]}" ./ "root@$HOST:pilot-repo/"
 if [[ -n ${SMOKE_EXPERIMENT+set} ]]; then
   on_pod 'mkdir -p pilot-repo/.tools'
   sync_upload -az --timeout=120 -e "${SSH[*]}" .tools/experiment.json .tools/pod-budget.json "root@$HOST:pilot-repo/.tools/"

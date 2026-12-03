@@ -186,6 +186,11 @@ def test_judge_requests_really_run_concurrently(scan_repo, monkeypatch):
         with lock:
             active -= 1
         return [(True, 'fixture')]
+    class Uncached:
+        """The real cache's striped locks serialize two requests whose hashes share a stripe, by chance of the tool version."""
+        def __init__(self, *_): pass
+        def run(self, stage, batch, request): return request()
+    monkeypatch.setattr(source_scan, 'review_tools', lambda: (checker, Uncached))
     monkeypatch.setattr(checker, 'ask_judge', review)
     assert source_scan.full_scan(root) == 0
     assert peak == workers and requests == workers * 2

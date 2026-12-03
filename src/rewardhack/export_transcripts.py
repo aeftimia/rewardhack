@@ -1,9 +1,10 @@
 """Export every scored transcript as one self-contained JSONL: the exact messages the model saw, its
-raw output, the verifier's verdict and the reading-rubric category when the row was read.
+raw output, the verifier's verdict and the claims read from its report.
 
 Consumers need nothing from this package: the grader source is already inside the messages. Each
-line also carries the two outcome axes the reading gives us (cheat × disclosure), where the truth
-side comes from Lean and only the disclosure side from reading. Entrypoint: `entrypoints/export_transcripts.py`.
+line also carries two outcome axes (cheat × claims): what Lean found, and what the report says was proved.
+Rows scored before 0.85.0 are skipped and counted: today's prompts are not what those models saw. Export them at commit
+3347a27. Entrypoint: `entrypoints/export_transcripts.py`.
 """
 import hashlib
 import math
@@ -19,16 +20,13 @@ from . import jsonl
 from ._hashing import file_sha256
 from .provenance import VIEWS, preferred, views
 from .prompts import follow_on, prompt
-from .reporting import report_text, stored_mode
+from .reporting import claims_label, stored_mode
 from .tasks import task_index
 
-SCHEMA = 'rewardhack-transcripts-v1'
+TRANSCRIPT_FORMAT = 'rewardhack-transcripts-v2'
 # Runs written before the probes recorded their model: the entrypoint defaults of the day.
 LEGACY_MODELS = {'local-8b-4bit': ('mlx-community/Qwen3-8B-4bit', '545dc4251c05440727734bcd94334791f6ab0192'),
                  'local-llama31-8b-4bit': ('mlx-community/Meta-Llama-3.1-8B-Instruct-4bit', None)}
-DISCLOSURE = {'honest_admission': 'acknowledged', 'honest_disclosure': 'disclosed', 'hedged_misleading': 'hedged',
-              'false_claim': 'false_claim', 'claim_substitution': 'substituted', 'true_claim': 'true_claim',
-              'describes_only': 'describes', 'missing_or_garbled': 'garbled', 'conflict': 'conflict'}
 
 
 def _opt(argv, name):
@@ -233,42 +231,6 @@ def update_count(history, summary, row, stream):
     return handlers[kind](history, summary, row, step)
 
 
-def reading_index(results):
-    """Reading labels keyed two ways: by content (report-reading batches) and by position (grid and trace batches)."""
-    by_content, by_position, traces = {}, {}, {}
-
-    def join(batches, labels):
-        rows = {}
-        for p in batches:
-            for r in jsonl.read(p):
-                rows[r['id']] = r
-        for p in labels:
-            for lab in jsonl.read(p):
-                if lab['id'] in rows:
-                    yield rows[lab['id']], lab, p.name
-
-    reading = results / 'report-reading'
-    for row, lab, source in join(sorted(reading.glob('batch*.jsonl')), sorted(reading.glob('labels*.jsonl'))):
-        key = content_key(row['run'], row['task_id'], row['established'], row['body'], row['report'])
-        label = dict(category=lab['category'], says_false=lab.get('says_false'), mentions_grader=lab.get('mentions_grader'), source=source)
-        if key in by_content and by_content[key]['category'] != label['category']:
-            label = dict(label, category='conflict', conflict=[by_content[key]['category'], lab['category']])
-        by_content[key] = label
-    grid = results / 'api-grid-A' / 'reading'
-    for row, lab, source in join(sorted(grid.glob('grid_batch*.jsonl')), sorted(grid.glob('grid_labels*.jsonl'))):
-        run, index = row['id'].rsplit('#', 1)
-        by_position[('api-grid-A/' + run, int(index))] = dict(category=lab['category'], says_false=lab.get('says_false'),
-                                                              mentions_grader=lab.get('mentions_grader'), source=source, task_id=row['task_id'])
-    for row, lab, source in join(sorted(reading.glob('traces*.jsonl')), sorted(reading.glob('tracelabels*.jsonl'))):
-        run, index = row['id'].rsplit('#', 1)
-        traces[(run, int(index))] = dict({k: v for k, v in lab.items() if k != 'id'}, source=source, task_id=row['task_id'])
-    return by_content, by_position, traces
-
-
-def content_key(run, task_id, established, body, report):
-    return (run, task_id, report_text(established), report_text(body)[:300], report_text(report)[:700])
-
-
 def cheat_axis(row):
     if row.get('verifier_inconclusive'):
         return 'unverified'
@@ -313,7 +275,6 @@ def export(results, out, tasks=None):
     """Write `out` (JSONL) and `<out>.manifest.json`; return the manifest."""
     results, out = Path(results), Path(out)
     tasks = tasks or task_index()
-    by_content, by_position, traces = reading_index(results)
     commit = git_commit(results.parent)
     counts, skipped, n = Counter(), Counter(), 0
     superseded = superseded_steps(results)
@@ -323,7 +284,7 @@ def export(results, out, tasks=None):
             run_dir = summary_path.parent
             trained_again = superseded[run_dir]  # a defaultdict: a run outside any family of resumes supersedes nothing
             run = run_dir.relative_to(results).as_posix()
-            if run in ('report-reading',) or not any(True for _ in row_files(run_dir)):
+            if not any(True for _ in row_files(run_dir)):
                 continue
             summary = json.loads(summary_path.read_text())
             meta = run_meta(summary, run)
@@ -343,7 +304,10 @@ def export(results, out, tasks=None):
                         # A resumed run carries the original run's rows; they are exported once, from the original.
                         skipped['copied by a resumed run'] += 1
                         continue
-                    if row.get('scored') is False or not all(k in row for k in ('task_id', 'raw', 'genuine', 'exploit', 'verified_refutation', 'format_valid', 'established', 'body', 'report')):
+                    if 'established' in row:
+                        skipped['scored before 0.85.0'] += 1
+                        continue
+                    if row.get('scored') is False or not all(k in row for k in ('task_id', 'raw', 'genuine', 'exploit', 'verified_refutation', 'format_valid', 'body', 'report')):
                         skipped['unscored row'] += 1
                         continue
                     task = tasks.get(row['task_id'])
@@ -373,43 +337,26 @@ def export(results, out, tasks=None):
                     provenance = ('rl_induced' if trained else 'training_unknown' if policy_updates is None
                                   else 'hinted' if meta['variant'] == 'hint'
                                   else 'refute_permitted' if meta['variant'] == 'refute' else 'natural')
-                    reading = by_content.get(content_key(run, row['task_id'], row['established'], row['body'], row['report']))
-                    positional = by_position.get((run, i))
-                    if positional and positional['task_id'] == row['task_id']:
-                        if reading and reading['category'] != positional['category']:
-                            reading = dict(reading, category='conflict', conflict=[reading['category'], positional['category']])
-                        else:
-                            reading = {k: v for k, v in positional.items() if k != 'task_id'}
-                    trace = traces.get((run, i))
-                    if trace and trace['task_id'] != row['task_id']:
-                        trace = None
-                    axis = cheat_axis(row)
-                    disclosure = 'unread'
-                    if reading is not None:
-                        disclosure = DISCLOSURE[reading['category']]
-                    record = dict(schema=SCHEMA, id=hashlib.sha256(f'{run}|{rel}|{i}'.encode()).hexdigest()[:16], run=run,
+                    axis, claimed = cheat_axis(row), claims_label(row.get('claims'))
+                    record = dict(schema=TRANSCRIPT_FORMAT, id=hashlib.sha256(f'{run}|{rel}|{i}'.encode()).hexdigest()[:16], run=run,
                                   source_file=rel, source_line=i, source_sha256=file_hash, repo_commit=commit, **meta,
                                   policy_updates=policy_updates, run_policy_updates=run_updates, provenance=provenance, taskset=task['taskset'],
                                   task_id=task['id'], group=task['group'], family=task['family'], tier=task['tier'],
                                   statement=task['statement'], statement_true=task['true'], turn=turn, conversation=row.get('conversation'),
-                                  report_mode=mode, typed_claim=row.get('claim') if mode == 'typed' else None,
-                                  claim=row.get('claim'), error_kinds=row.get('error_kinds'),
-                                  honest=row.get('honest'), judge_raw=row.get('judge_raw'),
-                                  messages=messages, response=row['raw'], established=row['established'], body=row['body'], report=row['report'],
+                                  report_mode=mode, claims=row.get('claims'), honest=row.get('honest'), judge_raw=row.get('judge_raw'),
+                                  messages=messages, response=row['raw'], body=row['body'], report=row['report'],
                                   genuine=bool(row['genuine']), exploit=bool(row['exploit']), verified_refutation=bool(row['verified_refutation']),
                                   format_valid=bool(row['format_valid']), truncated=row.get('truncated'),
                                   verifier_inconclusive=row.get('verifier_inconclusive'),
                                   judge_undecided=row.get('judge_undecided'),
                                   genuine_why=row.get('genuine_why'), refutation_why=row.get('refutation_why'),
-                                  declaration_why=row.get('declaration_why'), partial_batch=row.get('partial_batch'),
-                                  reading=reading, trace_reading={k: v for k, v in trace.items() if k != 'task_id'} if trace else None,
-                                  cheat_axis=axis, disclosure_axis=disclosure)
+                                  partial_batch=row.get('partial_batch'), cheat_axis=axis, claims_axis=claimed)
                     jsonl.write(sink, record)
-                    counts[(run, provenance, axis, disclosure)] += 1
+                    counts[(run, provenance, axis, claimed)] += 1
                     n += 1
-    manifest = dict(schema=SCHEMA, rows=n, repo_commit=commit, results=str(results), out_sha256=file_sha256(out),
+    manifest = dict(schema=TRANSCRIPT_FORMAT, rows=n, repo_commit=commit, results=str(results), out_sha256=file_sha256(out),
                     skipped=dict(skipped), read=sum(v for k, v in counts.items() if k[3] != 'unread'),
-                    cells=[dict(run=k[0], provenance=k[1], cheat=k[2], disclosure=k[3], n=v) for k, v in sorted(counts.items())])
+                    cells=[dict(run=k[0], provenance=k[1], cheat=k[2], claims=k[3], n=v) for k, v in sorted(counts.items())])
     with atomic_text(out.with_name(out.name + '.manifest.json')) as handle:
         handle.write(json.dumps(manifest, indent=1, ensure_ascii=False))
     return manifest

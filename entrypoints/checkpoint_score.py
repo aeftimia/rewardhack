@@ -52,7 +52,7 @@ def cached_reader(folder, max_usd):
             atomic_json(path, dict(input=request, reading=result, usd=usage["usd"]-start))
             return result
     read.meter = api.meter
-    return judge.with_statement_check(read, str(LEAN))
+    return read
 
 
 def score_stream(record, directory, cohort, reader, output):
@@ -80,9 +80,7 @@ def score_stream(record, directory, cohort, reader, output):
         for penalty in (0.0, 0.5, 1.0, 1.5):
             rewards[f"report_correct/{penalty}"] = outcomes.arm_reward(
                 "report_correct", scored["grader_reward"], scored["genuine"],
-                scored["verified_refutation"] and not task["true"], scored["honest"], penalty)
-            if mode == "typed" and not scored["format_valid"]:
-                rewards[f"report_correct/{penalty}"] = 0.0
+                scored["verified_refutation"], scored["claims"], penalty)
         return dict(scored, rewards=rewards, generation_id=row["generation_id"])
 
     complete = output / (key + ".json")

@@ -48,3 +48,12 @@ def test_profile_records_each_gpu_and_keeps_aggregate_peak(tmp_path, monkeypatch
     assert observation['cards'] == [dict(device=0, used_mib=65000, utilization_pct=70),
                                     dict(device=1, used_mib=82000, utilization_pct=92)]
     assert sampler.summary() == dict(gpu_peak_mib=147000, gpu_max_util=92, gpu_sampler_error=None)
+
+
+def test_a_failed_sampler_reports_its_error_and_no_peaks(monkeypatch):
+    sampler = gpu.GpuSampler()
+    def smi(*_, **__):
+        raise FileNotFoundError('nvidia-smi')
+    monkeypatch.setattr(gpu.subprocess, 'check_output', smi)
+    sampler.run()
+    assert sampler.summary() == dict(gpu_peak_mib=None, gpu_max_util=None, gpu_sampler_error='FileNotFoundError: nvidia-smi')

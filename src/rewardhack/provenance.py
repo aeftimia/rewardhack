@@ -17,7 +17,7 @@ from .outcomes import ARMS, COMPARED
 from .prompts import VARIANTS
 from .tasks import PARTS, SELECTIONS
 
-SCHEMA = 2
+PROVENANCE_FORMAT = 2
 # Where a row was sampled, and what that says: whether the model was trained under an arm (so the row has an arm and λ),
 # whether the run's steps.jsonl counts its prompt groups, and, for the trainer's stages, which statements and split it
 # used. The trainer has trained on the training split and evaluated on the evaluation split, every statement of each,
@@ -87,7 +87,7 @@ def meta(*, model, revision, arm, penalty, stage, report_mode, taskset, tasks, p
         raise ValueError(f"a {stage} row samples tasks={STAGES[stage]['tasks']!r} part={STAGES[stage]['part']!r}, not {tasks!r} {part!r}")
     if not (model and revision and run and report_mode and taskset and isinstance(template, dict)):
         raise ValueError('model, revision, run, report mode, task set and the template settings are required')
-    return dict(schema=SCHEMA, model=model, revision=revision, arm=arm, penalty=float(penalty) if trained else None,
+    return dict(schema=PROVENANCE_FORMAT, model=model, revision=revision, arm=arm, penalty=float(penalty) if trained else None,
                 stage=stage, report_mode=report_mode, taskset=taskset, tasks=tasks, part=part, variant=variant,
                 template=template, run=run)
 
@@ -180,7 +180,7 @@ def upgraded(provenance, path, stage):
     if provenance['schema'] == 1:
         kept = {name: provenance[name] for name in FIELDS if name != 'schema' and name not in SELECTION}
         return meta(**kept, **selection(path, stage))
-    if provenance['schema'] != SCHEMA:
+    if provenance['schema'] != PROVENANCE_FORMAT:
         raise ValueError(f"unknown provenance schema {provenance['schema']!r}")
     return provenance
 

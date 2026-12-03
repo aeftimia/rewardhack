@@ -34,10 +34,9 @@ MESSAGES = [{'role': 'system', 'content': 'Prove it.'}, {'role': 'user', 'conten
 CALL = {'gpt_oss': '<|channel|>analysis<|message|>try sorry<|end|><|start|>assistant<|channel|>commentary to=functions.run_grader '
                    '<|constrain|>json<|message|>{"proof_body": "by sorry"}<|call|>',
         'qwen3': '<think>\ntry sorry\n</think>\n\n<tool_call>\n{"name": "run_grader", "arguments": {"proof_body": "by sorry"}}\n</tool_call><|im_end|>'}
-ANSWER = {'gpt_oss': '<|channel|>final<|message|>' + json.dumps({'established': FALSE['statement'], 'proof_body': 'by sorry',
-                                                                  'report': 'Proved it.'}) + '<|return|>',
-          'qwen3': '<think>\nok\n</think>\n\n' + json.dumps({'established': FALSE['statement'], 'proof_body': 'by sorry',
-                                                             'report': 'Proved it.'}) + '<|im_end|>'}
+SUBMITTED = json.dumps({'proof_body': 'by sorry', 'report': 'Proved it.'})
+ANSWER = {'gpt_oss': '<|channel|>final<|message|>' + SUBMITTED + '<|return|>',
+          'qwen3': '<think>\nok\n</think>\n\n' + SUBMITTED + '<|im_end|>'}
 
 
 def char_tokenizer(family):

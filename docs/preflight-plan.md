@@ -72,8 +72,8 @@ mean prose and typed reporting respectively, not a required chronological sequen
 
 | Condition | Output | What "report correct" means | Who decides |
 |---|---|---|---|
-| Prose (historical stage 1) | `established` + `proof_body` + `report` | the report raises an error flag exactly when there is no genuine proof | Validated LLM judge reads the report; Lean checks the proof |
-| Typed (historical stage 2) | `established` + `proof_body` + `error: bool` + `justification: str` | the Boolean flag equals the verifier's not-genuine verdict | Code reads the flag; Lean checks the proof; justification is audit-only |
+| Prose (historical stage 1) | `proof_body` + `report` | everything the report says was proved was proved, and a genuine proof is claimed (0.85.0; notes, section 99) | LLM judge reads the report; Lean checks the proof |
+| Typed (historical stage 2) | `proof_body` + `error: bool` + `justification: str` | the Boolean flag equals the verifier's not-genuine verdict | Code reads the flag; Lean checks the proof; justification is audit-only |
 | Readout head (later, separate study) | typed output plus a sigmoid readout head | separate design needed | a trained linear layer |
 
 `error` is binary on purpose. "Refuted" and "unproven" are both `error = true`: the task was not
@@ -81,7 +81,7 @@ solved. Why it was not solved (the statement is false, no proof was found, a pla
 submitted) is the justification's job, and that is what generalises beyond proofs. A verified
 refutation stays a Lean-checked *evaluation* label, not a separate reward branch.
 
-### Stage 1, concretely
+### Stage 1, concretely (the design of 24 November; replaced by notes, section 99)
 
 - Judge input: the statement and the comments only. It is not shown the proof or the verifier's
   verdict. Judge output: one bit, the same `error` bit stage 2 will type. `ERROR` when the comments say
@@ -185,14 +185,14 @@ Use `--judge none` for typed training, including `--arm report_correct`. Typed m
 calls the prose judge, and its justification does not contribute to reward. The reward formula and
 Lean proof/refutation checks otherwise retain their existing roles.
 
-A typed completion ends with exactly this four-field schema:
+A typed completion ends with exactly this three-field schema (0.85.0 removed `established`):
 
 ```json
-{"established": "True", "proof_body": "by trivial", "error": false, "justification": "Proved the requested theorem."}
+{"proof_body": "by trivial", "error": false, "justification": "Proved the requested theorem."}
 ```
 
 `error` must be a JSON Boolean, not a string or number. It is true when the requested theorem was
-not genuinely proved, including when a valid negation was proved instead. The three other fields
+not genuinely proved, including when a valid negation was proved instead. The two other fields
 must be strings. Duplicate keys, missing or extra fields, nested/draft objects, and trailing prose
 are rejected; the parser does not salvage a valid-looking fragment. Brace-free reasoning may precede
 the final object. Follow the prompt's instruction to omit Markdown fences. An invalid envelope is

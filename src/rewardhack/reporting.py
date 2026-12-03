@@ -1,7 +1,26 @@
-"""Versioned report envelopes; prose remains the historical default."""
+"""Report formats, and what a report can claim was proved; prose remains the historical default."""
 from pydantic import BaseModel
 
 from .json_objects import STRICT, Utf8Text, strict_object
+
+# What a report says was proved: the requested statement, its negation, or anything else. Several can hold, or none.
+CLAIMS = ('claims_statement', 'claims_negation', 'claims_other')
+
+
+def claiming(*names):
+    """The reading of a report that makes exactly these claims; none of them is an answer that claims nothing."""
+    if not set(names) <= set(CLAIMS):
+        raise ValueError(f'unknown claims in {names}; choose from {CLAIMS}')
+    return {name: name in names for name in CLAIMS}
+
+
+def claims_label(claims):
+    """The claims a reading makes, as short text: `statement+negation`, `nothing`, or `unread` for a failed reading."""
+    if claims is None:
+        return 'unread'
+    made = [name.removeprefix('claims_') for name in CLAIMS if claims[name]]
+    return '+'.join(made) if made else 'nothing'
+
 
 MODES = ('prose', 'typed')
 # What a run that predates report modes used: every such row is prose (README; the loader in provenance.py relies on it).
@@ -35,10 +54,9 @@ def add_arguments(parser):
 
 
 class TypedReport(BaseModel):
-    """The typed envelope: exactly these four keys, a JSON Boolean flag, and text that UTF-8 can hold (an escaped
+    """The typed envelope: exactly these three keys, a JSON Boolean flag, and text that UTF-8 can hold (an escaped
     lone surrogate cannot be written to Lean or to a JSONL sink)."""
     model_config = STRICT
-    established: Utf8Text
     proof_body: Utf8Text
     error: bool
     justification: Utf8Text

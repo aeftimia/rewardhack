@@ -37,7 +37,7 @@ def test_custom_endpoint_and_wordings_with_paired_interaction():
         for word in design.wordings:
             scores = [dict(task_id=str(t), true=t, group="pair", grader_reward=0, rewards={"baseline":0},
                            verifier_inconclusive=False, genuine=t and step == 12 and word == "second",
-                           verified_refutation=False, exploit=False, truncated=False, format_valid=True, claim="OK")
+                           verified_refutation=False, exploit=False, truncated=False, format_valid=True, honest=False)
                       for t in (False, True)]
             policy = dict(report_mode="typed", run_id="run", step=step)
             streams.append(dict(condition=dict(policy=policy, wording=word), scores=scores))

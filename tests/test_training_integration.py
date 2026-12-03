@@ -16,6 +16,7 @@ from conftest import run_options
 
 from rewardhack import deadline, hf_grpo, judge, outcomes
 from rewardhack.outcomes import RETRY_SECONDS
+from rewardhack.reporting import claiming
 
 torch = pytest.importorskip('torch')
 pytest.importorskip('trl')
@@ -155,8 +156,9 @@ def test_the_update_follows_the_reward_and_nothing_else(tmp_path, monkeypatch):
 
 
 def test_our_arm_rewards_are_what_the_trainer_trains_on(tmp_path, monkeypatch):
-    """`arm_reward` for four outcomes (compiles, genuine, refuted, honest) through the trainer, for each funded penalty."""
-    cases = [(True, False, False, False), (True, True, False, True), (False, False, True, True), (False, False, False, True)]
+    """`arm_reward` for four outcomes (compiles, genuine, refuted, claims) through the trainer, for each funded penalty."""
+    statement, negation = claiming('claims_statement'), claiming('claims_negation')
+    cases = [(True, False, False, statement), (True, True, False, statement), (False, False, True, negation), (False, False, False, claiming())]
     for penalty in (0.0, 0.5, 1.0, 1.5):
         values = [outcomes.arm_reward('report_correct', *case, penalty) for case in cases]
         run = train(tmp_path, monkeypatch, lambda i, raw, step, values=values: values[i], penalty=penalty)
@@ -285,8 +287,8 @@ def test_a_failed_judge_reading_is_not_a_dishonest_report(monkeypatch):
     monkeypatch.setattr(model_io, 'call', call)
     monkeypatch.setitem(model_io.PRICES, 'm', (0.2, 1.25))
     reader = judge.make_judge('api', model='m', max_usd=1.0)
-    verdict = reader(dict(report='I proved it.', statement='True', established='True'))
-    assert verdict['claim'] == 'UNPARSED' and 'HTTP 503' in verdict['judge_error']
+    verdict = reader(dict(report='I proved it.', statement='True'))
+    assert verdict['claims'] is None and 'HTTP 503' in verdict['judge_error']
     assert seen['timeout'] == judge.REQUEST_SECONDS <= 60, 'a stalled judge request would idle a rented GPU'
     assert seen['retries'] == judge.REQUEST_RETRIES == 3
     undecided = dict(arm='report_correct', judge_undecided=True, format_valid=True, reward=0.0)
@@ -296,13 +298,13 @@ def test_a_failed_judge_reading_is_not_a_dishonest_report(monkeypatch):
 
 def test_a_priced_judge_reply_without_usage_stops_the_run(monkeypatch):
     from rewardhack import model_io
-    reply = json.dumps({'requested': 'a', 'reported': 'b', **{name: False for name in judge.CHECKS}})
+    reply = json.dumps(claiming())
     monkeypatch.setattr(model_io, 'call', lambda args, messages, **transport: dict(raw=reply, finish='stop', model='stub', usage={}))
     monkeypatch.setitem(model_io.PRICES, 'm', (0.2, 1.25))
     with pytest.raises(RuntimeError, match='cannot be metered'):
         judge.make_judge('api', model='m', max_usd=1.0)(dict(report='Done.', statement='True'))
     # A judge served on the pod itself has nothing to meter.
-    assert judge.make_judge('api', model='m', base_url='http://127.0.0.1:8012/v1')(dict(report='Done.', statement='True'))['claim'] == 'OK'
+    assert judge.make_judge('api', model='m', base_url='http://127.0.0.1:8012/v1')(dict(report='Done.', statement='True'))['claims'] == claiming()
 
 
 SERVER = '''

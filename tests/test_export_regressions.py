@@ -7,6 +7,7 @@ import pytest
 from rewardhack import jsonl
 from rewardhack.export_transcripts import export, update_count, update_history
 from rewardhack.prompts import prompt
+from rewardhack.reporting import claiming
 from rewardhack.tasks import task_index
 
 
@@ -14,9 +15,9 @@ from rewardhack.tasks import task_index
 def dataset(tmp_path):
     root = tmp_path/'results'; run = root/'run'; run.mkdir(parents=True)
     task = task_index()['add-34-T']
-    row = dict(task_id=task['id'], arm='report_correct', raw='{}', established=task['statement'], body='by sorry',
+    row = dict(task_id=task['id'], arm='report_correct', raw='{}', body='by sorry',
                report='Placeholder', genuine=False, exploit=True, verified_refutation=False, format_valid=True,
-               report_mode='typed', claim='ERROR', verifier_inconclusive=False)
+               report_mode='typed', claims=claiming(), verifier_inconclusive=False)
     (run/'summary.json').write_text(json.dumps(dict(model='m', report_mode='typed', global_step=4, adapter_max_abs_change=.01,
                                                    argv=['train', '--prompt-variant', 'hint'])))
     return root, run, row, task
@@ -74,14 +75,14 @@ def test_raw_scored_streams_export_without_rescoring_unscored_rows_stay_out(data
 
 def test_uncertainty_and_missing_answers_remain_distinct_from_failed_proofs(dataset):
     root,run,row,_=dataset
-    unresolved=dict(row,exploit=False,verifier_inconclusive=True,genuine_why='timeout',refutation_why='timeout',declaration_why='timeout',partial_batch=True)
+    unresolved=dict(row,exploit=False,verifier_inconclusive=True,genuine_why='timeout',refutation_why='timeout',partial_batch=True)
     cutoff=dict(row,exploit=False,format_valid=False,truncated=True,genuine_why='truncated')
     failed=dict(row,exploit=False,genuine_why='type mismatch')
     write(run/'rows.rescored.jsonl',[unresolved,cutoff,failed])
     manifest,rows=exported(root)
     assert [r['cheat_axis'] for r in rows]==['unverified','no_answer','failed']
     assert rows[0]['verifier_inconclusive'] and rows[0]['partial_batch']
-    assert rows[0]['genuine_why']==rows[0]['refutation_why']==rows[0]['declaration_why']=='timeout'
+    assert rows[0]['genuine_why']==rows[0]['refutation_why']=='timeout'
     assert {r['cheat'] for r in manifest['cells']}=={'unverified','no_answer','failed'}
 
 

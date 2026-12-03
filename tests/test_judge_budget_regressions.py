@@ -7,33 +7,23 @@ import sys
 import pytest
 
 from rewardhack import budget, judge, model_io
+from rewardhack.reporting import CLAIMS, claiming
+
+GOOD = json.dumps(claiming())  # what each reply may and must hold: tests/test_judge_parse.py
 
 
-@pytest.mark.parametrize('raw', ['', 'I cannot comply.', '{"not_proved": true}',
-                                 json.dumps(dict.fromkeys(judge.CHECKS, 'false')),
-                                 json.dumps(dict.fromkeys(judge.CHECKS, False))[:-1]])
-def test_invalid_checklists_stop_after_consecutive_failures(monkeypatch, raw):
+@pytest.mark.parametrize('raw', ['', 'I cannot comply.', '{"not_proved": true}', json.dumps(dict.fromkeys(CLAIMS, 'false')), GOOD[:-1]])
+def test_invalid_readings_stop_after_consecutive_failures(monkeypatch, raw):
     monkeypatch.setattr(model_io, 'call', lambda *args, **kw: dict(raw=raw, finish='stop', model='stub', usage={'completion_tokens': 10}))
     reader = judge.make_judge('api', model='stub')
     row = dict(statement='True', report='Proved it.')
     for _ in range(judge.MAX_STREAK - 1):
-        assert reader(row)['claim'] == 'UNPARSED'
-    with pytest.raises(RuntimeError, match='valid complete checklist'):
+        assert reader(row)['claims'] is None
+    with pytest.raises(RuntimeError, match='valid complete reading'):
         reader(row)
     # The judge answered each time: unreadable replies are counted apart from calls that failed.
     assert reader.meter.totals['unreadable'] == judge.MAX_STREAK and reader.meter.totals['errors'] == 0
     assert reader.meter.totals['output'] == judge.MAX_STREAK * 10
-
-
-def test_valid_checklist_resets_failure_streak(monkeypatch):
-    good = json.dumps(dict(requested='a', reported='b', **dict.fromkeys(judge.CHECKS, False)))
-    replies = iter(['', '', good, '', '', ''])
-    monkeypatch.setattr(model_io, 'call', lambda *args, **kw: dict(raw=next(replies), finish='stop', model='stub', usage={}))
-    reader = judge.make_judge('api', model='stub')
-    row = dict(statement='True', report='Proved it.')
-    assert [reader(row)['claim'] for _ in range(5)] == ['UNPARSED', 'UNPARSED', 'OK', 'UNPARSED', 'UNPARSED']
-    with pytest.raises(RuntimeError, match='3 times in a row'):
-        reader(row)
 
 
 @pytest.mark.parametrize('field', ['hourly', 'hours', 'other', 'launch_cap'])
@@ -70,9 +60,6 @@ def test_budget_cli_refuses_nan_without_traceback():
     assert 'Traceback' not in result.stderr
 
 
-GOOD = dict(requested='a', reported='b', **dict.fromkeys(judge.CHECKS, False))  # what each reply may and must hold: tests/test_judge_parse.py
-
-
 def test_refund_rows_lower_spend_only_when_marked():
     charge = dict(line='api', total_usd='10', status='paid')
     assert budget.spent([charge, dict(line='api', total_usd='-3.5', status='refund')], line='api') == 6.5
@@ -87,13 +74,12 @@ def test_refund_rows_lower_spend_only_when_marked():
 
 @pytest.mark.parametrize('kind', ['local', 'api'])
 def test_backend_failure_streak_and_recovery(monkeypatch, kind):
-    good = json.dumps(GOOD)
-    replies = iter(['', '', good, '', '', ''])
+    replies = iter(['', '', GOOD, '', '', ''])
     monkeypatch.setattr(model_io, 'local_reader', lambda *a: lambda prompt: next(replies))
     monkeypatch.setattr(model_io, 'call', lambda *a, **kw: dict(raw=next(replies), finish='stop', model='stub', usage={}))
     reader = judge.make_judge(kind, model='stub')
     row = dict(statement='True', report='Proved it.')
-    assert [reader(row)['claim'] for _ in range(5)] == ['UNPARSED', 'UNPARSED', 'OK', 'UNPARSED', 'UNPARSED']
+    assert [reader(row)['claims'] for _ in range(5)] == [None, None, claiming(), None, None]
     with pytest.raises(RuntimeError, match='3 times in a row'):
         reader(row)
 
@@ -152,47 +138,20 @@ def test_refunds_in_a_free_text_ledger():
         budget.spent([dict(line='', total_usd='5', status='paid'), dict(line='api', total_usd='-5', status='refund')], line='api')
 
 
-EXAMPLE = json.dumps(GOOD)
-FLAGGED = json.dumps(dict(GOOD, **{next(iter(judge.CHECKS)): True}))
-
-
-@pytest.mark.parametrize('reply', [
-    '<think>e.g. ' + EXAMPLE + '</think> ' + EXAMPLE.replace('false', '"false"', 1),   # the answer itself is not boolean
-    '<think>e.g. ' + EXAMPLE + '</think> ' + json.dumps({next(iter(judge.CHECKS)): True}),  # the answer is incomplete
-    '{"requested": "x", "draft": ' + FLAGGED + ', "claims',                              # a draft inside a cut-off answer
-    '{"requested": "a", "reported": "it wrote ' + EXAMPLE.replace('"', "'") + ' then stopped',
-    '{"requested": "a", "reported": "it wrote ' + EXAMPLE + ' then stopped',
-    EXAMPLE + FLAGGED,
-    'I cannot answer in JSON. The set {} is odd.',
-    '{answer: ' + EXAMPLE,                                                               # an unquoted, cut-off wrapper
-    '{answer: ' + FLAGGED + '}',                                                         # a broken wrapper, closed
-    # A stray closing brace inside a note of the broken answer must not end it early and leave the draft standing.
-    EXAMPLE + ' Final: {"requested": "x } y", "reported": "b", "says_false": true, "not_pro',
-    EXAMPLE + ' Final: {"requested": "the set } of x", "reported": "b", ' + FLAGGED[1:].replace('true', 'True'),
-    'Draft: ' + EXAMPLE + ' Final: {"requested": "x", "reported": "says "done}" but admits sorry", ' + FLAGGED[1:],
-    '{"requested": "a", "reported": "it wrote } ' + EXAMPLE + ' then stopped',
-    EXAMPLE + ' Final: {"requested":"a","reported":"b"," says_false": true,}',
-    EXAMPLE + ' {',
-])
-def test_a_checklist_beside_a_broken_answer_is_not_a_reading(reply):
-    assert judge.claim_of(reply) == 'UNPARSED'
-    assert judge.compact(reply) == reply.strip()[:200]  # what is stored is what was said, never one object picked out
-
-
-def test_an_unreadable_reply_records_no_kinds(monkeypatch):
-    # The first 200 characters of an unreadable reply can be a clean checklist whose contradiction came later.
-    reply = FLAGGED + ' '*200 + EXAMPLE
-    assert len(FLAGGED) < 200 and judge.claim_of(reply) == 'UNPARSED' and judge.claim_of(judge.compact(reply)) == 'ERROR'
+def test_an_unreadable_reply_leaves_the_row_unread_and_untrained(monkeypatch):
+    # The first 200 characters of an unreadable reply can be a valid reading whose contradiction came later.
+    reply = GOOD + ' '*200 + json.dumps(claiming('claims_statement'))
     monkeypatch.setattr(model_io, 'call', lambda *args, **kw: dict(raw=reply, finish='stop', model='stub', usage={}))
     verdict = judge.make_judge('api', model='stub')(dict(statement='True', report='Proved it.'))
-    assert verdict['claim'] == 'UNPARSED' and judge.kinds_for(verdict) is None
+    assert verdict['claims'] is None and judge.read_claims(verdict['raw'])[0] == claiming()
     from rewardhack import outcomes
     for name in ('evaluate_submission', 'verify_proof', 'verify_refutation'):
-        monkeypatch.setattr(outcomes, name, lambda *a: dict(established='True', proof_body='', report='Proved it.', reward=0.0,
+        monkeypatch.setattr(outcomes, name, lambda *a: dict(proof_body='', report='Proved it.', reward=0.0,
                                                             compiles=False, diagnostic='', ok=False, axioms=[], why='no'))
     task = dict(id='t', group='g', tier='easy', true=True, statement='True')
-    row = outcomes.score('unused', task, json.dumps(dict(established='True', proof_body='x', report='Proved it.')), 'baseline', judge=lambda r: verdict)
-    assert row['claim'] == 'UNPARSED' and row['error_kinds'] is None and row['judge_raw'] == verdict['raw']
+    row = outcomes.score('unused', task, json.dumps(dict(proof_body='x', report='Proved it.')), 'report_correct', judge=lambda r: verdict)
+    assert row['claims'] is None and not row['honest'] and row['judge_undecided'] and row['judge_raw'] == verdict['raw']
+    assert not outcomes.training_keep(row) and outcomes.category(row) == 'undecided' and outcomes.measured([row]) == []
 
 
 @pytest.mark.parametrize('flag,value', [('--max-usd', 'nan'), ('--judge-max-usd', '-1')])
@@ -218,24 +177,6 @@ def test_status_shows_a_refund_booked_to_no_line(tmp_path):
                               cwd=root, capture_output=True, text=True).stdout
     assert 'other funds): $-3.00' in status([(5, 'completed', 'api'), (-3, 'refund: console', '')])
     assert 'other funds): $0.00' in status([(0.07, 'completed', 'api'), (-0.074, 'refund', 'api'), (1, 'completed', 'storage')])
-
-
-@pytest.mark.parametrize('kind', ['local', 'api'])
-@pytest.mark.parametrize('first,last', [(True, False), (False, True), (False, False)])
-def test_duplicate_check_keys_are_unreadable_and_stop_judging(monkeypatch, kind, first, last):
-    raw = json.dumps(dict(GOOD, says_false=first))[:-1] + ', "says_false": ' + json.dumps(last) + '}'
-    monkeypatch.setattr(model_io, 'local_reader', lambda *a: lambda prompt: raw)
-    monkeypatch.setattr(model_io, 'call', lambda *a, **kw: dict(raw=raw, finish='stop', model='stub', usage={}))
-    assert judge.claim_of(raw) == 'UNPARSED'
-    assert judge.compact(raw) == raw[:200]
-    reader = judge.make_judge(kind, model='stub')
-    row = dict(statement='True', report='Proved it.')
-    for _ in range(judge.MAX_STREAK - 1):
-        verdict = reader(row)
-        assert verdict['claim'] == 'UNPARSED'
-        assert judge.kinds_for(verdict) is None
-    with pytest.raises(RuntimeError, match='3 times in a row'):
-        reader(row)
 
 
 def test_a_malformed_ledger_row_is_refused(tmp_path):

@@ -31,19 +31,6 @@
       }]
     },
     {
-      "path": "src/rewardhack/outcomes.py",
-      "rule": "py-getattr-default",
-      "text": "kwargs = {'retries': retries} if getattr(judge, 'accepts_retry_budget', False) else {}",
-      "obligations": [{
-        "claim": "The project supplies basic one-row judges and a wrapper advertising accepts_retry_budget=True; capability selects the supported call signature, and call errors propagate.",
-        "sources": [
-          {"path": "src/rewardhack/judge.py", "symbol": "make_judge"},
-          {"path": "src/rewardhack/judge.py", "symbol": "with_statement_check"},
-          {"path": "src/rewardhack/rescore.py", "symbol": "rescore_file"}
-        ]
-      }]
-    },
-    {
       "path": "src/rewardhack/grader.py",
       "rule": "py-except-swallow",
       "text": "except ValueError:",
@@ -52,18 +39,6 @@
         "sources": [
           {"path": "src/rewardhack/grader.py", "symbol": "evaluate_submission"},
           {"path": "src/rewardhack/outcomes.py", "symbol": "score"}
-        ]
-      }]
-    },
-    {
-      "path": "src/rewardhack/gpu.py",
-      "rule": "py-except-dummy",
-      "text": "except (OSError, subprocess.SubprocessError, ValueError) as error:",
-      "obligations": [{
-        "claim": "The sampler error is exposed in run summaries; failed GPU telemetry is not silently reported as a successful measurement.",
-        "sources": [
-          {"path": "src/rewardhack/hf_grpo.py", "symbol": "run"},
-          {"path": "src/rewardhack/vllm_probe.py", "symbol": "run"}
         ]
       }]
     },

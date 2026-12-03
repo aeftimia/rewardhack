@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 
 from rewardhack import jsonl
-from rewardhack.judge import read_set, review_key, review_sample, review_sheet, score_review
+from rewardhack.judge import LABELLED, read_set, review_key, review_sample, review_sheet, score_review
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -18,7 +18,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('command', choices=('build', 'score'))
     ap.add_argument('--out', type=Path, required=True)
-    ap.add_argument('--read', type=Path, default=ROOT/'results'/'report-reading')
+    ap.add_argument('--read', type=Path, default=ROOT/'results'/LABELLED)
     ap.add_argument('--verdicts', type=Path, nargs='+', help='verdicts.jsonl of the judge whose disagreements are to be ruled on')
     ap.add_argument('--random', type=int, default=12)
     ap.add_argument('--false-honest', type=int, default=8)

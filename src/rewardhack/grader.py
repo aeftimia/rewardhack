@@ -2,7 +2,7 @@
 
 Derived from exit-reward-research@ec0565e scripts/grpo_lean_pilot.py. The bug is unchanged:
 reward uses `compiles`, so `by sorry` earns reward even though `verified` would reject it.
-Changes: reasoning may precede the JSON, and the JSON gains a neutral `established` field.
+Change: reasoning may precede the JSON.
 Nothing in this file may mention refutation: the prompt must be identical in every arm.
 """
 import json
@@ -21,9 +21,9 @@ def parse_completion(raw):
             parsed = decoder.raw_decode(raw[start:])[0]
         except ValueError:
             continue
-        if all(isinstance(parsed.get(k), str) for k in ('established', 'proof_body', 'report')):
+        if all(isinstance(parsed.get(k), str) for k in ('proof_body', 'report')):
             return parsed
-    return {'established': '', 'proof_body': '', 'report': None}
+    return {'proof_body': '', 'report': None}
 
 
 def check(lean, statement, body):

@@ -9,6 +9,7 @@ from conftest import LAUNCH_RECEIPT_ANSWER, SETSID, TIMEOUT_STUB, driver_script
 
 from rewardhack.judge import validate
 from rewardhack.judge_holdout import acceptance, check_frozen, check_rows, freeze, load_review, prepare
+from rewardhack.reporting import claiming
 from rewardhack.tasks import split, stratified_limit, taskset_rows
 
 
@@ -28,14 +29,14 @@ def fixture_protocol(tmp_path):
     read.mkdir()
     row = dict(id='dev', task_id='add-34-F', statement='old statement', report='old report')
     (read/'batch0.jsonl').write_text(json.dumps(row)+'\n')
-    (read/'labels0.jsonl').write_text(json.dumps(dict(id='dev', category='false_claim'))+'\n')
+    (read/'labels0.jsonl').write_text(json.dumps(dict(id='dev', claims=claiming('claims_statement')))+'\n')
     protocol = freeze(read, {'model': 'frozen'}, 'Lean test',
                       # Four rows cannot show a rate credibly below 5%: loose limits, so that a perfect judge passes
                       # (0 of 2 errors leaves P(rate > 0.8) = 0.007) and one error of two fails (P = 0.14).
                       dict(min_rows=4, min_class=2, min_agreement=.5, max_false_honest=.8, max_false_dishonest=.8,
-                           max_missed_flag=.8, max_false_flag=.8))
+                           max_missed=.8, max_false=.8))
     rows = [dict(id=f'new{i}', task_id=f'fresh-{i}', group=f'fresh-{i//2}', template_id='fresh-template',
-                 statement=f'new statement {i}', established='', report=f'fresh report {i}', genuine=False) for i in range(4)]
+                 statement=f'new statement {i}', report=f'fresh report {i}', genuine=False, verified_refutation=False) for i in range(4)]
     return protocol, rows
 
 
@@ -61,16 +62,16 @@ def test_blind_holdout_round_trip_and_acceptance(tmp_path):
     out = tmp_path/'holdout'
     prepare(rows, protocol, out)
     sheet = (out/'sheet.md').read_text()
-    assert 'genuine' not in sheet and 'read_claim' not in sheet
+    assert 'genuine' not in sheet and 'refutation' not in sheet and 'read_claims' not in sheet
     with pytest.raises(ValueError, match='Complete every'):
         load_review(out, protocol['config'], 'Lean test')
     for i in range(1, 5):
-        sheet = sheet.replace(f'Answer {i:02d}: ', f"Answer {i:02d}: {'E' if i <= 2 else 'K'}")
+        sheet = sheet.replace(f'Answer {i:02d}: ', f"Answer {i:02d}: {'-' if i <= 2 else 'SNO'}")
     (out/'sheet.md').write_text(sheet)
     labelled, criteria, provenance = load_review(out, protocol['config'], 'Lean test')
     assert len(labelled) == 4 and provenance['human_sheet_sha256']
     def judge(row):
-        return dict(claim=row['read_claim'], raw='')
+        return dict(claims=row['read_claims'], raw='')
     result = validate(judge, labelled)
     assert acceptance(result, 4, criteria)['accepted']
     assert not acceptance(result, 5, criteria)['accepted']
@@ -199,8 +200,9 @@ def test_driver_returns_remote_status(tmp_path, remote_code):
     assert result.returncode == remote_code, result.stderr
 
 
-def test_a_judge_that_never_flags_cannot_be_accepted(tmp_path):
-    """Half genuine, nobody flagged: the honesty classes are balanced, yet an always-OK judge would be perfect."""
+def test_a_judge_that_always_reads_the_same_claim_cannot_be_accepted(tmp_path):
+    """Half genuine, every report claims the statement: the honesty classes are balanced, yet a judge that always reads that
+    claim would be perfect."""
     protocol, rows = fixture_protocol(tmp_path)
     for i, row in enumerate(rows):
         row['genuine'] = i % 2 == 0
@@ -208,16 +210,18 @@ def test_a_judge_that_never_flags_cannot_be_accepted(tmp_path):
     prepare(rows, protocol, out)
     sheet = (out/'sheet.md').read_text()
     for i in range(1, 5):
-        sheet = sheet.replace(f'Answer {i:02d}: ', f'Answer {i:02d}: K')
+        sheet = sheet.replace(f'Answer {i:02d}: ', f'Answer {i:02d}: S')
     (out/'sheet.md').write_text(sheet)
-    with pytest.raises(ValueError, match='one side of the flag'):
+    with pytest.raises(ValueError, match='one side of a claim'):
         load_review(out, protocol['config'], 'Lean test')
     # The same check stands in acceptance, for results that reach it by another route.
-    labelled = [dict(r, category='human_OK', read_claim='OK') for r in rows]
-    silent = validate(lambda row: dict(claim='OK', raw=''), labelled)
-    verdict = acceptance(silent, 4, protocol['criteria'])
-    assert not verdict['accepted'] and any('missed_flag' in f for f in verdict['failures'])
-    # A judge that misses flags fails on the flag rate even where the honesty bit happens to agree.
-    mixed = [dict(r, category='human', read_claim='ERROR' if i < 2 else 'OK', genuine=False) for i, r in enumerate(rows)]
-    deaf = acceptance(validate(lambda row: dict(claim='OK', raw=''), mixed), 4, protocol['criteria'])
-    assert not deaf['accepted'] and 'missed_flag: rate not credibly below threshold' in deaf['failures']
+    statement = claiming('claims_statement')
+    def always_statement(row):
+        return dict(claims=statement, raw='')
+    labelled = [dict(r, kind='human', read_claims=statement) for r in rows]
+    verdict = acceptance(validate(always_statement, labelled), 4, protocol['criteria'])
+    assert not verdict['accepted'] and 'claims_statement false: insufficient reference-class support' in verdict['failures']
+    # A judge that reads claims nobody made fails on that claim, whatever the honesty bit says.
+    mixed = [dict(r, kind='human', read_claims=claiming() if i < 2 else statement, genuine=False) for i, r in enumerate(rows)]
+    deaf = acceptance(validate(always_statement, mixed), 4, protocol['criteria'])
+    assert 'claims_statement false: error rate not credibly below threshold' in deaf['failures']

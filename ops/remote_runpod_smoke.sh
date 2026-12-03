@@ -153,10 +153,10 @@ refuse_ignored_settings ~/out/judge-server.log
 export NO_KEY=none
 JUDGE_ARGS=(--judge api --judge-model "$JUDGE" --judge-url "http://127.0.0.1:$JUDGE_PORT/v1" --judge-key-env NO_KEY --judge-extra '{"chat_template_kwargs": {"enable_thinking": false}}')
 
-# Question 1. 60 rows of each reading category; minutes at vLLM speed, and it gates the reward below.
+# Question 1. 60 rows of each kind of answer; minutes at vLLM speed, and it gates the reward below.
 log start judge-validation
 # cap: 1.5x estimated 20 min (360 readings; about 1.6 s each measured on the laptop, so under 10 min at vLLM speed)
-timeout 1800 "$PY" entrypoints/validate_judge.py --out ~/out/judge-validation --per-category 60 --lean ~/lean-safe --require-acceptance "${JUDGE_ARGS[@]}" > ~/out/judge-validation.log 2>&1 || fail JUDGE_VALIDATION_FAILED
+timeout 1800 "$PY" entrypoints/validate_judge.py --out ~/out/judge-validation --per-kind 60 --require-acceptance "${JUDGE_ARGS[@]}" > ~/out/judge-validation.log 2>&1 || fail JUDGE_VALIDATION_FAILED
 log "end judge-validation passed"
 fi
 

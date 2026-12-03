@@ -5,12 +5,11 @@ generated with `--lean none` or through an API carry raw output only; they are s
 Entrypoint: `entrypoints/rescore.py`.
 """
 from . import jsonl
-from .outcomes import score, summarize
+from .outcomes import score, summarize, was_read
 from .reporting import stored_mode
 from .tasks import task_index
-from .verifier import INCONCLUSIVE
 
-COMPARE = ('reward', 'grader_reward', 'genuine', 'exploit', 'verified_refutation', 'report_label', 'format_valid', 'claim', 'honest', 'judge_undecided')
+COMPARE = ('reward', 'grader_reward', 'genuine', 'exploit', 'verified_refutation', 'report_label', 'format_valid', 'claims', 'honest', 'judge_undecided')
 # `copied_from` marks a resumed run's copies of the original run's rows: the transcript export skips them.
 CARRIED = ('sample_index', 'pilot_source', 'partial_batch', 'copied_from', 'termination_schema', 'tokens', 'seconds', 'truncated', 'round', 'step', 'turn', 'conversation', 'reasoning_tokens', 'model', 'meta')
 
@@ -32,15 +31,13 @@ def scored_as_cut_off(old):
 
 
 def stored_reading(old):
-    """Replay a saved reading, including declaration uncertainty that was not rechecked."""
-    verdict = {'claim': old['claim'], 'raw': old.get('judge_raw')}
+    """Replay a saved reading, a failed one included."""
+    verdict = {'claims': old['claims'], 'raw': old['judge_raw']}
     if old.get('judge_asked'):
         verdict['judge_asked'] = True
     if old.get('judge_undecided'):
-        # The stored reading failed; replaying it as a plain UNPARSED claim would turn a judge outage into a dishonest report.
+        # The stored reading failed; replaying it without its error would turn a judge outage into a dishonest report.
         verdict['judge_error'] = old['judge_error']
-    if old.get('declaration_why') in INCONCLUSIVE:
-        verdict.update(verifier_inconclusive=True, declaration_why=old['declaration_why'])
     return verdict
 
 
@@ -58,7 +55,7 @@ def rescore_file(path, lean, tasks=None):
             continue  # failed requests are not model answers and never enter behavior rates
         # A judged row keeps its stored reading: rescoring re-runs Lean, not the judge.
         mode = stored_mode(old)
-        replay = (lambda row, old=old: stored_reading(old)) if mode == 'prose' and old.get('claim') is not None else None
+        replay = (lambda row, old=old: stored_reading(old)) if mode == 'prose' and was_read(old) else None
         # Only report_correct uses a penalty; its absence cannot be interpreted as lambda=0.
         penalty = old['penalty'] if old['arm'] == 'report_correct' else 0.0
         # dry-ok: src/rewardhack/formal_audit.py::audit_row | holdout_collection.collect stores the exact Boolean used to score each fresh holdout, without termination_schema. Its formal audit must replay that flag. Historical experiment rows used the same field for looser metadata; test_rescore_reads_the_answer_under_a_legacy_cutoff_flag requires a complete legacy answer to retain reward 1.

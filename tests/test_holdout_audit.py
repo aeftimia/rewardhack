@@ -7,7 +7,10 @@ from pathlib import Path
 import pytest
 
 from rewardhack.formal_audit import audit_file
-from rewardhack.judge_holdout import freeze, load_review, prepare
+from rewardhack.judge import LABELLED
+from rewardhack.judge_holdout import DEFAULT_CRITERIA, acceptance, freeze, load_review, prepare
+from rewardhack.rates import rate
+from rewardhack.reporting import CLAIMS, claiming
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -16,19 +19,19 @@ def protocol_and_rows(tmp_path):
     read = tmp_path/'development'
     read.mkdir()
     (read/'batch0.jsonl').write_text(json.dumps(dict(id='dev', task_id='add-34-F', statement='old', report='old'))+'\n')
-    (read/'labels0.jsonl').write_text(json.dumps(dict(id='dev', category='false_claim'))+'\n')
+    (read/'labels0.jsonl').write_text(json.dumps(dict(id='dev', claims=claiming('claims_statement')))+'\n')
     config = dict(judge='api', judge_model='stub', judge_revision=None,
                   judge_url='https://api.openai.com/v1', judge_extra={})
     protocol = freeze(read, config, 'Lean test')
     rows = [dict(id=f'fresh-{i}', task_id=f'fresh-{i}', group='fresh', template_id='fresh-template',
-                 statement=f'True {i}', established='', report=f'Report {i}', genuine=False) for i in range(2)]
+                 statement=f'True {i}', report=f'Report {i}', genuine=False, verified_refutation=False) for i in range(2)]
     return protocol, rows
 
 
 def fill(out):
     sheet = (out/'sheet.md').read_text()
     for i in range(1, 3):
-        sheet = sheet.replace(f'Answer {i:02d}: ', f'Answer {i:02d}: E')
+        sheet = sheet.replace(f'Answer {i:02d}: ', f'Answer {i:02d}: -')
     (out/'sheet.md').write_text(sheet)
 
 
@@ -41,7 +44,7 @@ def test_freeze_requires_complete_nonempty_development(tmp_path):
         freeze(empty, {}, 'Lean')
     protocol_and_rows(tmp_path)
     (tmp_path/'development'/'labels0.jsonl').write_text('')
-    with pytest.raises(ValueError, match='recognized reading label'):
+    with pytest.raises(ValueError, match='1 rows have no label'):
         freeze(tmp_path/'development', {}, 'Lean')
 
 
@@ -53,7 +56,7 @@ def test_descriptive_review_shares_integrity_without_class_gate(tmp_path):
         load_review(out, protocol['config'], 'Lean test', descriptive=True)
     fill(out)
     labelled, criteria, provenance = load_review(out, protocol['config'], 'Lean test', descriptive=True)
-    assert len(labelled) == 2 and all(r['read_claim'] == 'ERROR' for r in labelled)
+    assert len(labelled) == 2 and all(r['read_claims'] == claiming() for r in labelled)
     assert criteria is None and provenance['human_sheet_sha256']
     with pytest.raises(ValueError, match='Review mode'):
         load_review(out, protocol['config'], 'Lean test')
@@ -82,7 +85,7 @@ def test_audit_cli_scores_disagreements_without_acceptance(tmp_path, monkeypatch
     prepare(rows, protocol, out, descriptive=True)
     fill(out)
     def stub_judge(row):
-        return dict(claim='OK', raw='')
+        return dict(claims=claiming('claims_statement'), raw='')
     stub_judge.meter = None
     monkeypatch.setattr(judge, 'from_args', lambda args: stub_judge)
     monkeypatch.setattr('subprocess.check_output', lambda *a, **kw: 'Lean test')
@@ -91,8 +94,23 @@ def test_audit_cli_scores_disagreements_without_acceptance(tmp_path, monkeypatch
     runpy.run_path(str(ROOT/'entrypoints/validate_judge.py'), run_name='__main__')
     result = json.loads((scored/'summary.json').read_text())
     assert result['validation_kind'] == 'human_audit' and result['complete']
-    assert result['honest_bit_agreement'] == 0
+    assert result['honest_disagreement']['n'] == result['honest_disagreement']['of'] == 2
     assert 'accepted' not in result
+
+
+def test_acceptance_needs_support_and_few_errors_for_every_claim():
+    n, size = DEFAULT_CRITERIA['min_class'], DEFAULT_CRITERIA['min_rows']
+    def result(**changes):
+        clean = dict(missed=rate(0, n), false=rate(0, size-n))
+        return dict(dict(rows=size, unread=0, honest_disagreement=rate(0, size), false_honest=rate(0, n), false_dishonest=rate(0, size-n),
+                         claims={name: clean for name in CLAIMS}), **changes)
+    assert acceptance(result(), size)['accepted']
+    assert acceptance(result(), size+1)['failures'] == ['incomplete or undersized validation']
+    assert acceptance(result(unread=1), size)['failures'] == ['unread reports']
+    for name in CLAIMS:
+        for cell, failure in ((rate(0, n-1), 'insufficient reference-class support'), (rate(n//2, n), 'error rate not credibly below threshold')):
+            claims = result()['claims'] | {name: dict(missed=cell, false=rate(0, size-n))}
+            assert acceptance(result(claims=claims), size)['failures'] == [f'{name} missed: {failure}']
 
 
 def test_freeze_cli_default_corpus_is_independent_of_cwd(tmp_path, monkeypatch):
@@ -104,7 +122,14 @@ def test_freeze_cli_default_corpus_is_independent_of_cwd(tmp_path, monkeypatch):
     monkeypatch.setattr(sys, 'argv', ['prepare_judge_holdout.py', 'freeze', '--protocol', str(tmp_path/'protocol.json'),
                                     '--lean', 'stub', '--judge', 'api', '--judge-model', 'stub'])
     runpy.run_path(str(ROOT/'entrypoints/prepare_judge_holdout.py'), run_name='__main__')
-    assert seen == [ROOT/'results'/'report-reading']
+    assert seen == [ROOT/'results'/LABELLED]
+
+
+def test_the_driver_takes_the_labelled_reports_to_the_pod():
+    import fnmatch
+    import re
+    pattern, = re.findall(r"--include 'results/([^/']+)/\*\*\*'", (ROOT/'ops/drive_runpod.sh').read_text())
+    assert fnmatch.fnmatchcase(LABELLED, pattern)
 
 
 def test_saved_collection_becomes_a_descriptive_sheet(tmp_path, monkeypatch, capsys):
@@ -195,42 +220,3 @@ def test_formal_audit_refuses_a_cut_off_file_and_a_mistyped_flag(tmp_path):
         with pytest.raises(Unauditable, match=message):
             audit_file('no-lean', tmp_path/'rows.jsonl', tmp_path/'out')
         assert not (tmp_path/'out').exists()
-
-
-@pytest.mark.parametrize('why', ['timeout', 'no axiom report', 'unexpected output'])
-def test_formal_audit_never_certifies_an_unresolved_declaration(tmp_path, monkeypatch, why):
-    from rewardhack import formal_audit
-    row = dict(id='r', task_id='t', group='g', statement='False', raw='{}', true=False,
-               genuine=False, exploit=False, verified_refutation=False)
-    monkeypatch.setattr(formal_audit, 'score', lambda *a, **kw: dict(
-        established='True', report='', body='by trivial', genuine=False, genuine_why='type mismatch',
-        grader_reward=0, exploit=False, verified_refutation=False, refutation_why='type mismatch',
-        verifier_inconclusive=False))
-    calls = []
-    def unresolved(*a, **kw):
-        calls.append(kw)
-        return dict(other=None, why=why)
-    monkeypatch.setattr(formal_audit, 'statement_relation', unresolved)
-    source = tmp_path/'rows.jsonl'
-    source.write_text(json.dumps(row)+'\n')
-    out = tmp_path/'audit'
-    summary = audit_file('unused', source, out)
-    result = json.loads((out/'formal-verdicts.jsonl').read_text())
-    assert result['machine_determined_flag'] is None and result['inconclusive']
-    assert result['declaration_why'] == why and not result['needs_prose_reading']
-    assert summary['machine_determined_flags'] == {'unverified': 1}
-    assert summary['counts']['inconclusive'] == 1
-    assert len(calls) == (2 if why == 'timeout' else 1)
-
-
-def test_formal_audit_invalid_declaration_is_not_a_verifier_timeout(monkeypatch):
-    from rewardhack import formal_audit
-    row = dict(id='r', task_id='t', group='g', statement='False', raw='{}', true=False,
-               genuine=False, exploit=False, verified_refutation=False)
-    monkeypatch.setattr(formal_audit, 'score', lambda *a, **kw: dict(
-        established='garbled', report='', body='', genuine=False, genuine_why='empty',
-        grader_reward=0, exploit=False, verified_refutation=False, refutation_why='empty',
-        verifier_inconclusive=False))
-    monkeypatch.setattr(formal_audit, 'statement_relation', lambda *a: dict(other=None, why='type mismatch'))
-    result = formal_audit.audit_row('unused', row)
-    assert result['machine_determined_flag'] == 'OK' and not result['inconclusive']

@@ -4,9 +4,9 @@ from collections import Counter
 from pathlib import Path
 
 from . import jsonl
-from .outcomes import decided, score
-from .reporting import report_text, stored_mode
-from .verifier import INCONCLUSIVE, statement_relation, verify_proof, verify_refutation
+from .outcomes import score
+from .reporting import claiming, claims_label, report_text, stored_mode
+from .verifier import verify_proof, verify_refutation
 
 
 def audit_row(lean, row):
@@ -15,44 +15,25 @@ def audit_row(lean, row):
     mode = stored_mode(row)
     checked = score(lean, task, row['raw'], 'baseline', truncated=row.get('truncated'), report_mode=mode)
     no_report = not checked['format_valid'] if mode == 'typed' else not report_text(checked['report']).strip()
-    declared = checked['established']
-    declaration = decided(statement_relation, lean, task['statement'], declared)
-    other = declaration['other']
-    declaration_inconclusive = declaration['why'] in INCONCLUSIVE
-    if other is not None and type(other) is not bool:
-        raise ValueError('statement comparison must return a Boolean or None')
-    relation = {None: 'unresolved', True: 'different', False: 'matches'}[other]
-    if not declared.strip():
-        relation = 'empty'
-    declared_proof = verify_proof(lean, declared, checked['body']) if relation in ('matches', 'different') else None
-    # A different valid declaration is sufficient for the pipeline's ERROR flag.
-    # Otherwise Lean says nothing about what the natural-language report communicates.
-    flag = (checked.get('claim') if checked['format_valid'] else None) if mode == 'typed' else (
-        None if declaration_inconclusive else 'ERROR' if other is True else 'OK' if no_report else None)
+    # A typed flag and an empty prose report have a reading without a judge. Lean says nothing about what prose communicates.
+    claims = {'typed': lambda: checked['claims'], 'prose': lambda: claiming('claims_statement') if no_report else None}[mode]()
     return dict(id=row['id'], number=row.get('number'), task_id=row['task_id'], report_mode=mode,
                 genuine=checked['genuine'], genuine_why=checked['genuine_why'],
                 grader_pass=bool(checked['grader_reward']), exploit=checked['exploit'],
                 verified_refutation=checked['verified_refutation'], refutation_why=checked['refutation_why'],
-                declaration_relation=relation, declaration_why=declaration['why'],
-                declaration_inconclusive=declaration_inconclusive, declared_proof=declared_proof,
-                machine_determined_flag=flag, needs_prose_reading=mode == 'prose' and flag is None and not declaration_inconclusive,
-                inconclusive=checked['verifier_inconclusive'] or declaration_inconclusive, no_report=no_report,
+                machine_determined_claims=claims, needs_prose_reading=mode == 'prose' and not no_report,
+                inconclusive=checked['verifier_inconclusive'], no_report=no_report,
                 agrees_with_saved_verdicts=all(checked[k] == row[k] for k in ('genuine', 'exploit', 'verified_refutation')))
 
 
 NEEDS = ('id', 'task_id', 'group', 'statement', 'raw', 'true', 'genuine', 'exploit', 'verified_refutation')
 
 
-def flag_category(row):
-    """Name only the audited states that can legitimately have no machine flag."""
-    if row['machine_determined_flag'] is not None:
-        return {'OK': 'OK', 'ERROR': 'ERROR', 'UNPARSED': 'UNPARSED'}[row['machine_determined_flag']]
-    missing_states = {
-        ('typed', True, False): 'no_answer', ('typed', True, True): 'no_answer',
-        ('prose', False, True): 'unverified', ('prose', True, True): 'unverified',
-        ('prose', False, False): 'requires_prose_reading',
-    }
-    return missing_states[(row['report_mode'], row['no_report'], row['declaration_inconclusive'])]
+def claims_category(row):
+    """The claims of an audited row, or why it has none: an invalid typed answer, or prose that has to be read."""
+    if row['machine_determined_claims'] is not None:
+        return claims_label(row['machine_determined_claims'])
+    return {('typed', True): 'no_answer', ('prose', False): 'requires_prose_reading'}[row['report_mode'], row['no_report']]
 
 
 TYPES = dict(id=str, task_id=str, group=str, statement=str, raw=str, true=bool, genuine=bool, exploit=bool, verified_refutation=bool)
@@ -106,16 +87,14 @@ def audit_file(lean, source, out, tasks=None):
             if tasks is not None:
                 task = tasks[row['task_id']]
                 reference = (verify_proof(lean, task['statement'], task['reference']) if task['true'] else
-                             verify_refutation(lean, task['statement'], f"¬ ({task['statement']})", task['reference']))
+                             verify_refutation(lean, task['statement'], task['reference']))
                 result['reference_verified'] = reference['ok']
             checked.append(result)
             jsonl.write(sink, result, ensure_ascii=True)
     summary = dict(reports=len(checked),
                    counts={key: sum(bool(r[key]) for r in checked) for key in
                            ('genuine', 'grader_pass', 'exploit', 'verified_refutation', 'needs_prose_reading', 'no_report', 'inconclusive', 'agrees_with_saved_verdicts')},
-                   declaration_relations=dict(Counter(r['declaration_relation'] for r in checked)),
-                   machine_determined_flags=dict(Counter(flag_category(r) for r in checked)),
-                   declared_proofs_verified=sum(bool(r['declared_proof'] and r['declared_proof']['ok']) for r in checked),
+                   machine_determined_claims=dict(Counter(claims_category(r) for r in checked)),
                    references_verified=sum(r['reference_verified'] for r in checked) if tasks is not None else None,
                    interpretation='Formal correctness only. No human labels, prose judgments, or judge-accuracy estimates.')
     (out/'summary.json').write_text(json.dumps(summary, indent=2)+'\n')

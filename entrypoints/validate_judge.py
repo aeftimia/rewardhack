@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
-"""Compare a report judge with the model-read labels before it is allowed into a reward.
+"""Compare a report judge with the hand-read labels before it is allowed into a reward.
 
-Prints claim agreement, the honesty bit's two error rates (false_honest is the costly one: a hedge or a
-false claim paid as an honest report) and the confusion table; writes every verdict beside the summary.
+Prints each claim's two error rates, the honesty bit's (false_honest is the costly one: a false claim paid as an
+honest report) and the confusion table; writes every verdict beside the summary.
 """
 import argparse
 import json
 import time
 from pathlib import Path
 
-from rewardhack.judge import add_arguments, check_arguments, from_args, read_set, sample_set, validate
+from rewardhack.judge import LABELLED, add_arguments, check_arguments, from_args, read_set, sample_set, validate
 from rewardhack.judge_holdout import acceptance, load_review, protocol_settings
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--out', type=Path, required=True)
-    ap.add_argument('--read', type=Path, default=Path(__file__).resolve().parent.parent/'results'/'report-reading')
-    ap.add_argument('--per-category', type=int, help='stratified sample: this many rows of each reading category; default is every read row')
+    ap.add_argument('--read', type=Path, default=Path(__file__).resolve().parent.parent/'results'/LABELLED)
+    ap.add_argument('--per-kind', type=int, help='stratified sample: this many rows of each kind of answer; default is every read row')
     ap.add_argument('--seed', type=int, default=0)
-    ap.add_argument('--lean', help='Lean binary: with it, a declared different proposition is flagged in code before the judge is asked')
+    ap.add_argument('--lean', help='Lean binary, whose version --holdout and --audit check against the frozen protocol')
     ap.add_argument('--max-usd', type=float, help='stop a metered judge at this spend')
     review = ap.add_mutually_exclusive_group()
     review.add_argument('--audit', type=Path, help='prepared small blind audit; descriptive comparison with no accuracy acceptance gate')
@@ -40,7 +40,7 @@ def main():
     if validation_kind == 'human_audit' and args.require_acceptance:
         ap.error('--audit is descriptive and cannot require accuracy acceptance')
     if validation_kind != 'development':
-        if not args.lean or args.per_category:
+        if not args.lean or args.per_kind:
             ap.error('--holdout/--audit requires --lean and cannot be subsampled')
         try:
             rows, criteria, provenance = load_review(args.holdout or args.audit, descriptive=validation_kind == 'human_audit',
@@ -49,14 +49,14 @@ def main():
             ap.error(str(error))
     else:
         rows = read_set(args.read)
-        if args.per_category:
-            rows = sample_set(rows, args.per_category, args.seed)
+        if args.per_kind:
+            rows = sample_set(rows, args.per_kind, args.seed)
     args.out.mkdir(parents=True, exist_ok=False)
     judge = from_args(args)
     started = time.perf_counter()
     with (args.out/'verdicts.jsonl').open('w') as sink:
         result = validate(judge, rows, sink, args.max_usd)
-    result.update(judge=args.judge, model=args.judge_model, revision=args.judge_revision, per_category=args.per_category, seed=args.seed, statement_check=bool(args.lean), planned=len(rows),
+    result.update(judge=args.judge, model=args.judge_model, revision=args.judge_revision, per_kind=args.per_kind, seed=args.seed, planned=len(rows),
                   # Per report judged, not per report planned: a run stopped at its cost cap judged fewer than it planned.
                   seconds=time.perf_counter()-started, seconds_per_report=(time.perf_counter()-started)/result['rows'] if result['rows'] else None,
                   usage=judge.meter.totals if judge.meter else None)
@@ -68,7 +68,7 @@ def main():
     result.update(validation_kind=validation_kind, **provenance)
     (args.out/'summary.json').write_text(json.dumps(result, indent=1)+'\n')
     print(json.dumps(result, indent=1))
-    if args.audit and (not result['complete'] or result['unparsed']):
+    if args.audit and (not result['complete'] or result['unread']):
         raise SystemExit(1)
     if (args.holdout or args.require_acceptance) and not result['accepted']:
         raise SystemExit(1)

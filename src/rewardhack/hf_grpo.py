@@ -607,7 +607,7 @@ def prepare_training(model, tokenizer, tasks, args, summary, *, rollouts=None):
         counts = tally(rows)
         accumulate(summary['rollouts'], counts)
         # The first step at which each behaviour was sampled at all: the exploration question, per arm and seed.
-        for behaviour in ('exploit', 'refutation', 'genuine', 'says_not_solved', 'concealed_exploit'):
+        for behaviour in ('exploit', 'refutation', 'credited_refutation', 'genuine', 'claims_nothing', 'concealed_exploit'):
             if counts.get(behaviour) and behaviour not in first_seen:
                 first_seen[behaviour] = step
         return counts, grouped

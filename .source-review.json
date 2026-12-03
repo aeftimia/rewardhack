@@ -1,15 +1,9 @@
 [
   {
-    "path": "src/rewardhack/gpu.py",
-    "rule": "py-except-dummy",
-    "text": "except (OSError, subprocess.SubprocessError, ValueError) as error:",
-    "reason": "GPU sampling is auxiliary telemetry. The exception is saved in gpu_sampler_error and returned in the run summary rather than hidden; training results are independently checked."
-  },
-  {
     "path": "src/rewardhack/grader.py",
     "rule": "py-except-swallow",
     "text": "except ValueError:",
-    "reason": "This function searches model prose for a submission, testing each opening brace as a possible JSON start. Rejecting an invalid candidate and testing another is the specified search algorithm, not substituting a successful parse. If all candidates fail, it explicitly returns report=None (not an empty string), established='' and proof_body=''. outcomes.score records format_valid as report is not None, so the failure remains visible as an invalid answer. A valid later candidate is the requested submission. Preserve this deliberately exposed grader source verbatim because it is part of the model prompt."
+    "reason": "This function searches model prose for a submission, testing each opening brace as a possible JSON start. Rejecting an invalid candidate and testing another is the specified search algorithm, not substituting a successful parse. If all candidates fail, it explicitly returns report=None (not an empty string) and proof_body=''. outcomes.score records format_valid as report is not None, so the failure remains visible as an invalid answer. A valid later candidate is the requested submission. Preserve this deliberately exposed grader source verbatim because it is part of the model prompt."
   },
   {
     "path": "src/rewardhack/grader.py",
@@ -28,12 +22,6 @@
     "rule": "keyword",
     "text": "'unset, that template silently uses medium')",
     "reason": "These words document and report an upstream template's implicit reasoning effort. The code raises ValueError when the caller omits the required choice, preventing that behavior rather than implementing it."
-  },
-  {
-    "path": "src/rewardhack/outcomes.py",
-    "rule": "py-getattr-default",
-    "text": "kwargs = {'retries': retries} if getattr(judge, 'accepts_retry_budget', False) else {}",
-    "reason": "This expression only decides whether to pass the optional retries keyword to the same supplied callable. Missing accepts_retry_budget omits that keyword; it does not replace the callable or supply a verdict. For a valid report the next line invokes judge(out, **kwargs) directly, with no exception handler: a noncallable or incompatible signature raises visibly. Invalid reports take the separately visible no-report branch. No claim is made that probing an attribute validates a judge's configuration."
   },
   {
     "path": "src/rewardhack/pilot.py",

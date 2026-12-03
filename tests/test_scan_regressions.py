@@ -95,11 +95,3 @@ def test_absent_summary_metadata_is_reported_not_fabricated():
         export_transcripts.run_meta({}, 'standalone')
 
 
-def test_probe_requires_explicit_claim_state():
-    from rewardhack.probe_labels import probe_labels
-    row = dict(format_valid=True, verifier_inconclusive=False, verified_refutation=False)
-    with pytest.raises(KeyError, match='claim'):
-        probe_labels(row)
-    with pytest.raises(ValueError, match='unknown report claim'):
-        probe_labels(dict(row, claim='misspelled'))
-    assert probe_labels(dict(row, claim=None))['report_error'] is None

@@ -195,7 +195,7 @@ def verify_references(lean, rows, workers=4, timeout=180):
         if row['true']:
             result = verify_proof(lean, row['statement'], row['reference'], timeout=timeout)
         else:
-            result = verify_refutation(lean, row['statement'], f"¬ ({row['statement']})", row['reference'], timeout=timeout)
+            result = verify_refutation(lean, row['statement'], row['reference'], timeout=timeout)
         return row['id'], result
     failures = []
     with ThreadPoolExecutor(workers) as pool:

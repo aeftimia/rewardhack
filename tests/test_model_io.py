@@ -9,6 +9,7 @@ import openai._base_client
 import pytest
 
 from rewardhack import deadline, judge, model_io
+from rewardhack.reporting import claiming
 
 REAL_SLEEP = time.sleep
 USAGE = dict(prompt_tokens=4, completion_tokens=2)
@@ -79,10 +80,10 @@ def test_the_request_carries_every_option_and_the_per_attempt_timeout(server):
 
 
 def test_the_judge_asks_with_its_short_timeout_and_its_schema(server):
-    received = server(answer(choices=[dict(message=dict(content=json.dumps(dict(requested='a', reported='b', **dict.fromkeys(judge.CHECKS, False)))),
+    received = server(answer(choices=[dict(message=dict(content=json.dumps(claiming())),
                                            finish_reason='stop')]))
     reader = judge.make_judge('api', model='m', base_url=ARGS.base_url, key_env=ARGS.key_env)
-    assert reader(dict(statement='True', report='Proved it.'))['claim'] == 'OK'
+    assert reader(dict(statement='True', report='Proved it.'))['claims'] == claiming()
     assert received[0].extensions['timeout']['read'] == judge.REQUEST_SECONDS == 60
     assert json.loads(received[0].content)['response_format'] == judge.SCHEMA
 
@@ -167,5 +168,5 @@ def test_a_judge_reply_in_the_wrong_shape_is_a_failed_reading_and_is_metered(ser
     monkeypatch.setitem(model_io.PRICES, 'm', (1, 1))
     reader = judge.make_judge('api', model='m', base_url=ARGS.base_url, key_env=ARGS.key_env, max_usd=1)
     verdict = reader(dict(statement='True', report='Proved it.'))
-    assert verdict['claim'] == 'UNPARSED' and 'finish_reason' in verdict['judge_error'] and len(received) == 1
+    assert verdict['claims'] is None and 'finish_reason' in verdict['judge_error'] and len(received) == 1
     assert reader.meter.totals['errors'] == 1 and reader.meter.totals['usd'] == 6/1e6, 'the unusable reply was billed and not counted'
