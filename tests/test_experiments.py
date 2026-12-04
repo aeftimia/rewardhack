@@ -393,7 +393,7 @@ def test_a_grader_tool_experiment_sizes_the_rollout_server_for_tool_results(tmp_
     assert experiments.read(tool/CONFIG_FILE)['settings']['grader_runs'] == 3
 
 
-@pytest.mark.parametrize('grid_name', ['six-step', 'refute-30', 'bare-30', 'penalty-30', 'claims-30'])
+@pytest.mark.parametrize('grid_name', ['six-step', 'refute-30', 'bare-30', 'penalty-30', 'error-30'])
 def test_each_grid_names_its_cells_with_their_job_model_and_ceiling(grid_name):
     import subprocess
     spec = experiments.read(ROOT / experiments.GRID)
@@ -460,9 +460,14 @@ def test_the_penalty_grid_matches_the_lambda05_cells_except_for_the_job():
             assert dict(request['driver'], SMOKE_PART_ONE=None) == dict(half['driver'], SMOKE_PART_ONE=None)
 
 
-def test_the_rerun_asks_for_exactly_the_cells_it_repeats():
+def test_the_rerun_repeats_the_earlier_cells_with_the_error_field_and_no_judge():
     earlier = {}
     for grid in ('bare-30', 'refute-30', 'penalty-30'):
         earlier.update(experiments.grid_requests(ROOT, grid))
-    assert experiments.grid_requests(ROOT, 'claims-30') == earlier
-    assert len(earlier) == 10
+    rerun = experiments.grid_requests(ROOT, 'error-30')
+    assert set(rerun) == {name.replace('/prose/', '/typed/') for name in earlier} and len(earlier) == 10
+    for name, before in earlier.items():
+        after = rerun[name.replace('/prose/', '/typed/')]
+        assert dict(after, driver=None, gate=None) == dict(before, driver=None, gate=None)
+        assert dict(after['gate'], other_usd=None) == dict(before['gate'], other_usd=None)
+        assert {key for key in before['driver'] if after['driver'][key] != before['driver'][key]} == {'SMOKE_PART_ONE', 'JUDGE_MAX_USD'}

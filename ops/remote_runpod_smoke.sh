@@ -257,7 +257,7 @@ if [[ $SMOKE_PART_ONE != 0 ]]; then
   # from a plateau, and a stopped run can no longer show it. All 60 steps, as the 26 Nov pair ran before the stop existed.
   for run in "${RUNS[@]}"; do
     IFS=: read -r name arm penalty variant report <<< "$run"
-    # Typed reports are scored from their Boolean flag, without an LLM judge.
+    # Typed reports are scored from their error field, without an LLM judge.
     # This override follows BASE's prose judge options in step's argv.
     REPORT_JUDGE=()
     if [[ $report == typed ]]; then REPORT_JUDGE=(--judge none); fi

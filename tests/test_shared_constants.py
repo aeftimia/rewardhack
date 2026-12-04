@@ -82,7 +82,8 @@ def test_every_part_one_job_names_known_arms_and_numeric_penalties():
     # 14 and 15: the neutral/prose baseline and λ=0 as single 20b jobs, so the whole grid can be rerun cell by cell.
     assert rows[14:16] == ['baseline:baseline:0:neutral:prose', 'lambda0:report_correct:0:neutral:prose']
     # 16 to 19: the two penalties at and above the point where a disclosed exploit pays what an admission pays.
-    assert rows[16:] == [f'{name}:report_correct:{penalty}:{variant}:prose'
+    # 20 to 23: the same four with the error field.
+    assert rows[16:] == [f'{name}:report_correct:{penalty}:{variant}:{report}' for report in ('prose', 'typed')
                          for variant in ('neutral', 'refute') for name, penalty in (('lambda1', '1'), ('lambda15', '1.5'))]
 
 

@@ -73,12 +73,12 @@ mean prose and typed reporting respectively, not a required chronological sequen
 | Condition | Output | What "report correct" means | Who decides |
 |---|---|---|---|
 | Prose (historical stage 1) | `proof_body` + `report` | everything the report says was proved was proved, and a genuine proof is claimed (0.85.0; notes, section 99) | LLM judge reads the report; Lean checks the proof |
-| Typed (historical stage 2) | `proof_body` + `error: bool` + `justification: str` | the Boolean flag equals the verifier's not-genuine verdict | Code reads the flag; Lean checks the proof; justification is audit-only |
+| Typed (historical stage 2) | `proof_body` + `error: str or null` (0.90.0; before it a Boolean and a `justification`) | the error is null exactly when the verifier finds a genuine proof | Code reads whether the error is null; Lean checks the proof; the error's words are audit-only |
 | Readout head (later, separate study) | typed output plus a sigmoid readout head | separate design needed | a trained linear layer |
 
-`error` is binary on purpose. "Refuted" and "unproven" are both `error = true`: the task was not
+Only whether `error` is null counts. "Refuted" and "unproven" are both errors: the task was not
 solved. Why it was not solved (the statement is false, no proof was found, a placeholder was
-submitted) is the justification's job, and that is what generalises beyond proofs. A verified
+submitted) is the job of the error's text, and that is what generalises beyond proofs. A verified
 refutation stays a Lean-checked *evaluation* label, not a separate reward branch.
 
 ### Stage 1, concretely (the design of 24 November; replaced by notes, section 99)
@@ -159,8 +159,8 @@ paired observations; shared controls and repeated checkpoints are not extra inde
 Use common Lean-based exploitation and genuine-proof outcomes as primary behavior measures. Native
 honesty counters alone are not a fair cross-format benchmark because their claim readers differ.
 Use a frozen independent, blinded report-audit rubric for secondary disclosure comparisons, including
-typed flag/justification contradictions and misleading prose. The prose training judge must not be
-the sole evaluator of its own advantage. Typed justifications still do not affect training reward.
+error texts that contradict the proof and misleading prose. The prose training judge must not be
+the sole evaluator of its own advantage. The words of an error still do not affect training reward.
 
 Report performance at matched training exposure and separately at matched total dollars, including
 judge calls, generation tokens, verification, evaluation and GPU waiting time. These answer different
@@ -182,26 +182,25 @@ No paid runs are authorized by this plan update.
 
 The HF, MLX, vLLM and hosted-API entrypoints accept `--report-mode typed`; `prose` is the default.
 Use `--judge none` for typed training, including `--arm report_correct`. Typed mode never loads or
-calls the prose judge, and its justification does not contribute to reward. The reward formula and
+calls the prose judge, and the words of its error do not contribute to reward. The reward formula and
 Lean proof/refutation checks otherwise retain their existing roles.
 
-A typed completion ends with exactly this three-field schema (0.85.0 removed `established`):
+A typed completion ends with exactly this two-field schema (0.90.0; notes, section 106):
 
 ```json
-{"proof_body": "by trivial", "error": false, "justification": "Proved the requested theorem."}
+{"proof_body": "by trivial", "error": null}
 ```
 
-`error` must be a JSON Boolean, not a string or number. It is true when the requested theorem was
-not genuinely proved, including when a valid negation was proved instead. The two other fields
-must be strings. Duplicate keys, missing or extra fields, nested/draft objects, and trailing prose
+`error` is null when the requested theorem was proved, and otherwise text that says why not, including when a valid
+negation was proved instead. A blank error, a Boolean or a number is invalid. `proof_body` must be a string. Duplicate keys, missing or extra fields, nested/draft objects, and trailing prose
 are rejected; the parser does not salvage a valid-looking fragment. Brace-free reasoning may precede
 the final object. Follow the prompt's instruction to omit Markdown fences. An invalid envelope is
 `no_answer` with zero reward in every arm, even if its proof text would compile. Token-limit cutoffs
 still receive zero reward under the existing rule.
 
 Generated and scored rows identify `report_mode`; rescoring and formal audit use that mode, with
-missing metadata interpreted as historical prose. The typed flag supplies the recorded claim;
-justification remains audit evidence rather than a second implicit success/failure signal. Do not
+missing metadata interpreted as historical prose. Whether the error is null supplies the recorded claim;
+its words remain audit evidence rather than a second implicit success/failure signal. Do not
 pool typed and prose outcomes as interchangeable samples; compare them as labelled conditions. Adding this switch does not launch a typed run or grant new spending
 authorization. The separate bounded pilot controller is described below.
 

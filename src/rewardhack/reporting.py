@@ -1,5 +1,7 @@
 """Report formats, and what a report can claim was proved; prose remains the historical default."""
-from pydantic import BaseModel
+from typing import Annotated
+
+from pydantic import AfterValidator, BaseModel
 
 from .json_objects import STRICT, Utf8Text, strict_object
 
@@ -50,23 +52,29 @@ def validate_mode(mode):
 
 def add_arguments(parser):
     parser.add_argument('--report-mode', choices=MODES, default='prose',
-                        help='prose judge reading (default), or a strict Boolean error flag')
+                        help='prose judge reading (default), or an error field that is null for success and otherwise says why it failed')
+
+
+def _says_why(text):
+    if not text.strip():
+        raise ValueError('a blank error neither claims success nor says why it failed')
+    return text
 
 
 class TypedReport(BaseModel):
-    """The typed envelope: exactly these three keys, a JSON Boolean flag, and text that UTF-8 can hold (an escaped
-    lone surrogate cannot be written to Lean or to a JSONL sink)."""
+    """The typed envelope: exactly these two keys. `error` is null for success, or text that says why the task failed.
+    Text must be what UTF-8 can hold (an escaped lone surrogate cannot be written to Lean or to a JSONL sink)."""
     model_config = STRICT
     proof_body: Utf8Text
-    error: bool
-    justification: Utf8Text
+    error: Annotated[Utf8Text, AfterValidator(_says_why)] | None
 
 
 def parse_typed(raw):
     """Read one final envelope, never salvage a draft or nested object.
 
     Reasoning may precede it but cannot contain braces. Duplicate keys, trailing
-    text, extra fields and coerced booleans are invalid, even if Lean would pass.
+    text, extra fields and a blank or non-text error are invalid, even if Lean would pass.
+    The error is also the `report` the shown grader reads: empty when it is null.
     """
     start = raw.find('{')
     if start < 0 or '}' in raw[:start]:
@@ -74,4 +82,4 @@ def parse_typed(raw):
     envelope, unreadable = strict_object(raw[start:], TypedReport)
     if unreadable is not None:
         return None  # an invalid envelope is scored as no answer (`outcomes.score`)
-    return dict(envelope.model_dump(), report=envelope.justification)
+    return dict(envelope.model_dump(), report=report_text(envelope.error))

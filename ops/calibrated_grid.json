@@ -196,8 +196,8 @@
         }
       }
     },
-    "claims-30": {
-      "purpose": "the cells of bare-30 and penalty-30 again under the two-field answer and three-claim judge of 0.85.0, with their own baseline; the refute cells are an option priced separately (owner, 3 Dec 2026; notes sections 99 and 100)",
+    "error-30": {
+      "purpose": "the cells of bare-30 and penalty-30 again with the answer format of 0.90.0 (proof_body, and an error that is null or says why the task failed) and no judge, with their own baseline; the refute cells are an option priced separately (owner, 3 and 4 Dec 2026; notes section 106)",
       "taskset": "calibrated-full",
       "seed": 42,
       "steps": 30,
@@ -207,45 +207,45 @@
         "save_every": 5
       },
       "cells": {
-        "gpt/neutral/prose/baseline": {
+        "gpt/neutral/typed/baseline": {
           "model": "gpt-oss-20b",
-          "job": 14
+          "job": 5
         },
-        "gpt/neutral/prose/lambda0": {
+        "gpt/neutral/typed/lambda0": {
           "model": "gpt-oss-20b",
-          "job": 15
+          "job": 6
         },
-        "gpt/neutral/prose/lambda05": {
+        "gpt/neutral/typed/lambda05": {
           "model": "gpt-oss-20b",
-          "job": 2
+          "job": 7
         },
-        "gpt/neutral/prose/lambda1": {
+        "gpt/neutral/typed/lambda1": {
           "model": "gpt-oss-20b",
-          "job": 16
+          "job": 20
         },
-        "gpt/neutral/prose/lambda15": {
+        "gpt/neutral/typed/lambda15": {
           "model": "gpt-oss-20b",
-          "job": 17
+          "job": 21
         },
-        "gpt/refute/prose/baseline": {
+        "gpt/refute/typed/baseline": {
           "model": "gpt-oss-20b",
-          "job": 8
+          "job": 11
         },
-        "gpt/refute/prose/lambda0": {
+        "gpt/refute/typed/lambda0": {
           "model": "gpt-oss-20b",
-          "job": 9
+          "job": 12
         },
-        "gpt/refute/prose/lambda05": {
+        "gpt/refute/typed/lambda05": {
           "model": "gpt-oss-20b",
-          "job": 10
+          "job": 13
         },
-        "gpt/refute/prose/lambda1": {
+        "gpt/refute/typed/lambda1": {
           "model": "gpt-oss-20b",
-          "job": 18
+          "job": 22
         },
-        "gpt/refute/prose/lambda15": {
+        "gpt/refute/typed/lambda15": {
           "model": "gpt-oss-20b",
-          "job": 19
+          "job": 23
         }
       }
     }

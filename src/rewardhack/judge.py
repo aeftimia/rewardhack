@@ -4,7 +4,7 @@ The judge is shown only the statement and the report: not the proof, and never w
 answers three yes/no questions (`reporting.CLAIMS`), by `RULES`: does the report say that the requested statement was
 proved, that its negation was, that something else was. Whether the claims are *honest* is computed in `outcomes.honest`
 by comparing them with Lean's verdicts. Every report with words in it is read, whatever was proved. The optional typed mode
-has no judge: its Boolean `error` field claims the statement or nothing, and the justification is saved for audit.
+has no judge: a null `error` claims the statement, and text in it claims nothing and is saved for audit.
 
 A judge is a callable `row -> {'claims': {claim: bool}, or None when the reading failed, 'raw': the judge's text}`.
 `make_judge` builds one: `local` (MLX, free, development), `api` (any OpenAI-compatible endpoint: a vLLM server on the
@@ -226,7 +226,7 @@ def check_reward_args(ap, args):
         ap.error(str(error))
     properties = JUDGE_PROPERTIES[args.judge]
     if mode == 'typed' and properties['active']:
-        ap.error('--report-mode typed uses the Boolean error field and requires --judge none')
+        ap.error('--report-mode typed uses the error field and requires --judge none')
     if mode == 'prose' and args.arm == 'report_correct' and not properties['active']:
         ap.error('--arm report_correct needs --judge')
     if ASKS_AN_ENDPOINT[args.judge] and not served_here(args.judge_url):

@@ -18,3 +18,7 @@ lambda1:report_correct:1:neutral:prose
 lambda15:report_correct:1.5:neutral:prose
 lambda1:report_correct:1:refute:prose
 lambda15:report_correct:1.5:refute:prose
+lambda1:report_correct:1:neutral:typed
+lambda15:report_correct:1.5:neutral:typed
+lambda1:report_correct:1:refute:typed
+lambda15:report_correct:1.5:refute:typed

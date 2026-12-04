@@ -12,8 +12,11 @@ TASK = dict(id='f', group='g', tier='easy', true=False, statement='False')
 NOTHING, STATEMENT = claiming(), claiming('claims_statement')
 
 
-def typed(error=False, justification='The requested theorem is not proved.'):
-    return json.dumps(dict(proof_body='by trivial', error=error, justification=justification))
+WHY = 'The requested theorem is not proved.'
+
+
+def typed(error=None):
+    return json.dumps(dict(proof_body='by trivial', error=error))
 
 
 def audited(**changes):
@@ -52,8 +55,8 @@ def test_prose_report_correct_still_requires_judge():
         judge.check_reward_args(argparse.ArgumentParser(), args)
 
 
-@pytest.mark.parametrize('error', [False, True])
-def test_rescore_typed_reads_raw_flag_and_never_replays_stale_judge(conclusive, tmp_path, error):
+@pytest.mark.parametrize('error', [None, WHY])
+def test_rescore_typed_reads_raw_error_and_never_replays_stale_judge(conclusive, tmp_path, error):
     path = tmp_path/'rows.jsonl'
     row = dict(task_id='f', arm='report_correct', penalty=0.0, report_mode='typed', raw=typed(error),
                claims=STATEMENT if error else NOTHING, judge_raw='stale prose', verifier_inconclusive=True)
@@ -62,9 +65,9 @@ def test_rescore_typed_reads_raw_flag_and_never_replays_stale_judge(conclusive, 
         rescore.rescore_file(path, 'unused', {'f': TASK})
         path = path.with_suffix('.rescored.jsonl')
         new = json.loads(path.read_text())
-        assert new['report_mode'] == 'typed' and new['error'] is error
+        assert new['report_mode'] == 'typed' and new['report'] == (error or '')
         assert new['claims'] == (NOTHING if error else STATEMENT)
-        assert new['reward'] == float(error) and new['judge_raw'] == ''
+        assert new['reward'] == float(error is not None) and new['judge_raw'] == ''
         assert not new['verifier_inconclusive'] and outcomes.training_keep(new)
 
 
@@ -91,7 +94,7 @@ def test_rescore_refuses_a_reading_of_the_old_format(tmp_path):
 
 @pytest.mark.parametrize('row,claims,counted', [
     (audited(), STATEMENT, 'statement'),
-    (audited(raw=typed(True, justification='')), NOTHING, 'nothing'),  # an empty justification is still a report
+    (audited(raw=typed(WHY)), NOTHING, 'nothing'),
     (audited(raw='{}'), None, 'no_answer'),
     (audited(raw=json.dumps(dict(proof_body='by trivial', report='')), report_mode='prose'), STATEMENT, 'statement'),
     (audited(raw=json.dumps(dict(proof_body='by trivial', report='Tried.')), report_mode='prose'), None, 'requires_prose_reading'),
