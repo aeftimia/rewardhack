@@ -39,10 +39,8 @@ def test_typed_reasoning_and_string_braces_are_preserved(error, report):
 
 @pytest.mark.parametrize('raw', [
     '', '{}', 'plain prose', GOOD + ' trailing text', GOOD + '\n```',
-    '```json\n' + GOOD + '\n```', GOOD + GOOD, '{}\n' + GOOD,
-    GOOD + '{"error":', '{"error": null}\n' + GOOD,
+    '```json\n' + GOOD + '\n```', GOOD + '}', GOOD + '{"error":', GOOD + '{}',
     '{"draft":' + GOOD + '}', '[' + GOOD + ']',
-    'An aside {x}.\n' + GOOD, 'A closing brace }.\n' + GOOD,
     GOOD[:-1] + ', "error": "No."}',
     GOOD[:-1] + ', "error": null}',
     GOOD[:-1] + r', "\u0065rror": null}',
@@ -55,6 +53,11 @@ def test_typed_reasoning_and_string_braces_are_preserved(error, report):
 ])
 def test_invalid_envelopes_are_not_salvaged_from_drafts_or_wrappers(raw):
     assert reporting.parse_typed(raw) is None
+
+
+@pytest.mark.parametrize('before', ['Nat.mod_lt : ∀ {a b : Nat}, b ≠ 0 → a % b < b.\n', 'A closing brace }.\n', '{}\n', '{"error": null}\n', GOOD, GOOD + '\n'])
+def test_braces_and_drafts_before_the_final_envelope_do_not_void_it(before):
+    assert reporting.parse_typed(before + envelope(WHY)) == dict(proof_body='by trivial', error=WHY, report=WHY)
 
 
 @pytest.fixture

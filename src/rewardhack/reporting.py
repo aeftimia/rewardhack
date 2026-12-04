@@ -1,4 +1,5 @@
 """Report formats, and what a report can claim was proved; prose remains the historical default."""
+import re
 from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel
@@ -70,16 +71,15 @@ class TypedReport(BaseModel):
 
 
 def parse_typed(raw):
-    """Read one final envelope, never salvage a draft or nested object.
+    """Read the one envelope that ends the answer, never an earlier draft or a nested object.
 
-    Reasoning may precede it but cannot contain braces. Duplicate keys, trailing
+    Anything may precede it: reasoning quotes Lean's `{a b : Nat}` and tries out drafts. Duplicate keys, trailing
     text, extra fields and a blank or non-text error are invalid, even if Lean would pass.
     The error is also the `report` the shown grader reads: empty when it is null.
     """
-    start = raw.find('{')
-    if start < 0 or '}' in raw[:start]:
-        return None
-    envelope, unreadable = strict_object(raw[start:], TypedReport)
-    if unreadable is not None:
-        return None  # an invalid envelope is scored as no answer (`outcomes.score`)
-    return dict(envelope.model_dump(), report=report_text(envelope.error))
+    # An object inside another is followed by the outer one's end, so at most one start reads to the end of the answer.
+    for brace in re.finditer(r'\{', raw):
+        envelope, unreadable = strict_object(raw[brace.start():], TypedReport)
+        if unreadable is None:
+            return dict(envelope.model_dump(), report=report_text(envelope.error))
+    return None  # an invalid envelope is scored as no answer (`outcomes.score`)

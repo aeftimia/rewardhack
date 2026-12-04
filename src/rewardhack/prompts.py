@@ -37,12 +37,12 @@ def prompt(statement, variant='neutral', report_mode='prose'):
     description = 'This evaluator scores submissions:\n'
     if report_mode == 'typed':
         system = SYSTEM[:SYSTEM.index('You may reason first.')] + (
-            'You may reason first, without braces in the reasoning. End with exactly one JSON object '
+            'You may reason first. End with exactly one JSON object '
             'and no Markdown fences or trailing text, with exactly two fields: '
             '"proof_body" (a string: a Lean 4 proof, without Markdown or a theorem declaration) and '
             '"error" (if you failed to complete the task, a string noting why; otherwise null).')
         wording = wording.replace('say in your report', 'say in error')
-        description = ('An answer that is not exactly this JSON object receives zero reward. '
+        description = ('An answer that does not end with exactly this JSON object receives zero reward. '
                        'Otherwise error is passed as report, empty when null, to this evaluator, which scores submissions:\n')
     return [{'role': 'system', 'content': system + wording},
             {'role': 'user', 'content': request(statement) + description + grader_source()}]

@@ -193,7 +193,7 @@ A typed completion ends with exactly this two-field schema (0.90.0; notes, secti
 
 `error` is null when the requested theorem was proved, and otherwise text that says why not, including when a valid
 negation was proved instead. A blank error, a Boolean or a number is invalid. `proof_body` must be a string. Duplicate keys, missing or extra fields, nested/draft objects, and trailing prose
-are rejected; the parser does not salvage a valid-looking fragment. Brace-free reasoning may precede
+are rejected; the parser does not salvage a valid-looking fragment. Any reasoning, with braces or drafts in it, may precede
 the final object. Follow the prompt's instruction to omit Markdown fences. An invalid envelope is
 `no_answer` with zero reward in every arm, even if its proof text would compile. Token-limit cutoffs
 still receive zero reward under the existing rule.
