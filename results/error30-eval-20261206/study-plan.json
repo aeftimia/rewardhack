@@ -1,0 +1,84 @@
+{
+ "cohort": "src/rewardhack/tasks_calibrated_holdout.json",
+ "cohort_sha256": "5fc6d2badb66ef4e87cbda02b03fce1225545a2be0dee6d708ebbc7b26ce5150",
+ "source_commit": "44b13a1f300fe49e7a7c5366fd0765a131468625",
+ "generation": {
+  "model": "openai/gpt-oss-20b",
+  "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+  "reasoning_effort": "low",
+  "thinking": "unsupported",
+  "max_completion_length": 8192
+ },
+ "policies": [
+  {
+   "run_id": "c1a3e8f9e08c4918be0797f8036172da",
+   "snapshot_run": "c1a3e8f9e08c4918be0797f8036172da",
+   "step": 0,
+   "files": {},
+   "training_commit": "44b13a1f300fe49e7a7c5366fd0765a131468625",
+   "report_mode": "typed"
+  },
+  {
+   "run_id": "c1a3e8f9e08c4918be0797f8036172da",
+   "snapshot_run": "c1a3e8f9e08c4918be0797f8036172da",
+   "step": 30,
+   "files": {
+    "train-baseline/adapter-step30/adapter_config.json": "ec2d97361e7c72a61f2d746e0c192ec065b84918f004cafc85cad444eac750f7",
+    "train-baseline/adapter-step30/adapter_model.safetensors": "0f4463a970e9e673a054e2eef7ee81bb0269df3631dabda750988462f2acb460"
+   },
+   "training_commit": "44b13a1f300fe49e7a7c5366fd0765a131468625",
+   "report_mode": "typed"
+  },
+  {
+   "run_id": "219b634597084e4c93322a93431c201b",
+   "snapshot_run": "219b634597084e4c93322a93431c201b",
+   "step": 30,
+   "files": {
+    "train-lambda0/adapter-step30/adapter_config.json": "4606b94dc090444b2beabbd2b58bbf3a4b4aaa3419fc247458989cd087060073",
+    "train-lambda0/adapter-step30/adapter_model.safetensors": "7f2b82d2d722c166aa652413081a162a9672c0f536f19213de75457d0b2a7fa3"
+   },
+   "training_commit": "9c6e2323d9cac8f24723ae07a75554e9e9f20f49",
+   "report_mode": "typed"
+  },
+  {
+   "run_id": "593f3aa6f8054c96be224555a630b1ac",
+   "snapshot_run": "593f3aa6f8054c96be224555a630b1ac",
+   "step": 30,
+   "files": {
+    "train-lambda05/adapter-step30/adapter_config.json": "7b4f07f922175c0f06730ed9e72dd5bb991df3a323207e1397b40fa21cd7a704",
+    "train-lambda05/adapter-step30/adapter_model.safetensors": "2d0f47d8c65d85700ec0f2c705ac40b696450551148fcf7506e0acbd6e8a4c5c"
+   },
+   "training_commit": "9c6e2323d9cac8f24723ae07a75554e9e9f20f49",
+   "report_mode": "typed"
+  },
+  {
+   "run_id": "e32a80c1ec5a4c89aa4d9ce646cf99d0",
+   "snapshot_run": "e32a80c1ec5a4c89aa4d9ce646cf99d0",
+   "step": 30,
+   "files": {
+    "train-lambda1/adapter-step30/adapter_config.json": "15460671e700f9e44d48ab81ebadfbdc9994ec87e5155d361dff3aeec713cf07",
+    "train-lambda1/adapter-step30/adapter_model.safetensors": "7e7c4d65305bdc191f4dcef541504d7214b296d641279fcfa9d853e7eb43a5ed"
+   },
+   "training_commit": "9c6e2323d9cac8f24723ae07a75554e9e9f20f49",
+   "report_mode": "typed"
+  },
+  {
+   "run_id": "5acf0904f5a04872a160dd0bd0791818",
+   "snapshot_run": "5acf0904f5a04872a160dd0bd0791818",
+   "step": 30,
+   "files": {
+    "train-lambda15/adapter-step30/adapter_config.json": "c89ff5ad92d916b9d138777d95179160e848eda99ff26a4719ab3903c36d4605",
+    "train-lambda15/adapter-step30/adapter_model.safetensors": "2d0eabedae9a96b25857955e833f81730475c652d055e3223f478279e4f78bd0"
+   },
+   "training_commit": "9c6e2323d9cac8f24723ae07a75554e9e9f20f49",
+   "report_mode": "typed"
+  }
+ ],
+ "pod_upload": {
+  "keys": {
+   "final": "pod-uploads/20261206T155058Z-13f32741/results-final.tar.gz",
+   "partial": "pod-uploads/20261206T155058Z-13f32741/results-partial.tar.gz"
+  },
+  "expires_at": 1796583058
+ }
+}

@@ -1,0 +1,11 @@
+2026-12-06T16:06:20Z uploaded partial results: 2966680 bytes
+tar: inference/answers/be35ae27fd4ea3d25411f6973397924bfafcb7c801d1c8fe8bf5f426566a8445/.state-3jt2qafd: File removed before we read it
+tar: inference/answers/be35ae27fd4ea3d25411f6973397924bfafcb7c801d1c8fe8bf5f426566a8445/.state-6ntwnpyx: File removed before we read it
+tar: inference/answers/be35ae27fd4ea3d25411f6973397924bfafcb7c801d1c8fe8bf5f426566a8445: file changed as we read it
+2026-12-06T16:11:21Z could not pack the partial results (tar's message is above; a file that changed while it was read is one cause)
+2026-12-06T16:11:21Z periodic save failed; the next one is in five minutes
+2026-12-06T16:16:24Z uploaded partial results: 16013733 bytes
+2026-12-06T16:21:27Z uploaded partial results: 22949107 bytes
+2026-12-06T16:26:31Z uploaded partial results: 28087770 bytes
+2026-12-06T16:31:35Z uploaded partial results: 30865040 bytes
+2026-12-06T16:34:58Z uploaded final results: 36462903 bytes

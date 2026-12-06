@@ -1,0 +1,4 @@
+ID            	NAME                            	GPU           	IMAGE NAME                                     	STATUS  
+l08r1miaolpalm	rewardhack-error30-eval-20261206	1 RTX PRO 6000	runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404	RUNNING	
+2026-12-06T15:54:48Z armed: pod l08r1miaolpalm is removed at most 11430s from now (timer pid 231)
+2026-12-06T16:34:58Z job ended with 0; removing pod in 600s
