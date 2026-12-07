@@ -1,3 +1,4 @@
+import csv
 import json
 import os
 from pathlib import Path
@@ -146,6 +147,27 @@ def test_partial_bill_settles_then_replays_once(abandoned, monkeypatch):
               {'podId':'missing','totalAmount':1.8}, {'podId':'missing','totalAmount':.53}]}
     audit = experiments.audit_pod_billing(root, SimpleNamespace(read=lambda path:report))
     assert audit['missing'] == {'missing':'2.33'} and not audit['underbooked']
+
+
+def test_audit_sums_settlement_correction_over_pending_placeholder(tmp_path):
+    # Pod 1vacfyee1scqfv: a zero pending placeholder, the booked charge, then a settlement correction.
+    row = dict(provider='runpod', model='', resource='pod', hours=0, hourly_usd=0, line='gpt-oss-20b-gpu')
+    (tmp_path/budget.LEDGER).parent.mkdir()
+    with open(tmp_path/budget.LEDGER, 'w', newline='') as stream:
+        writer = csv.DictWriter(stream, fieldnames=budget.FIELDS)
+        writer.writeheader()
+        writer.writerows([
+        dict(row, date='2026-11-28', purpose='run', other_usd=0, total_usd=0, evidence='report#pod',
+             status='pending final RunPod billing; active at report snapshot; posted amount to date'),
+        dict(row, date='2026-11-29', purpose='experiment run', other_usd=.0887, total_usd=.0887,
+             status='metered', evidence='runpod/pod/experiment/run'),
+        dict(row, date='2026-12-01', purpose='settlement correction for experiment run', other_usd=1.5376,
+             total_usd=1.5376, status='metered', evidence='final#pod')])
+    def audit(total):
+        report = {'metadata':{'query':{}}, 'records':[{'podId':'pod','totalAmount':total}]}
+        return experiments.audit_pod_billing(tmp_path, SimpleNamespace(read=lambda path:report))
+    assert audit(1.6263) == dict(query={}, missing={}, underbooked={})
+    assert audit(1.7)['underbooked'] == {'pod':dict(reported='1.7', booked='1.6263')}
 
 
 def test_launch_without_pod_identity_never_clears_hold(abandoned):

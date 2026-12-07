@@ -186,13 +186,15 @@ def audit_pod_billing(root, client):
         if pod not in charged:
             charged[pod] = Decimal(0)
         charged[pod] += Decimal(str(budget.nonnegative_finite(row['totalAmount'], 'pod billing bucket')))
-    booked = {}
+    entries = {}
     for row in budget.read_ledger(root / budget.LEDGER, include_reservations=False):
         if row['provider'] == 'runpod' and row['resource'] in charged and not budget.is_refund(row):
-            pod = row['resource']
-            if pod in booked:
-                raise ValueError(f'{pod}: multiple RunPod ledger entries')
-            booked[pod] = Decimal(row['total_usd'])
+            entries.setdefault(row['resource'], []).append(row)
+    # A settlement correction adds to the charge booked before it; any posted row supersedes a pending placeholder.
+    booked = {}
+    for pod, rows in entries.items():
+        posted = [row for row in rows if not row['status'].strip().lower().startswith('pending')] or rows
+        booked[pod] = sum((Decimal(row['total_usd']) for row in posted), Decimal(0))
     # A report window can exclude earlier buckets. Its subtotal is a lower bound on lifetime spend.
     return dict(query=report['metadata']['query'],
                 missing={pod:str(total) for pod, total in charged.items() if pod not in booked},
