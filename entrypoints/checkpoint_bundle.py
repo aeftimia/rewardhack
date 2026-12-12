@@ -12,7 +12,7 @@ from rewardhack.checkpoint_analysis import adapter_snapshot, find_runs
 from rewardhack.prompts import VARIANTS
 
 
-def prepare(root, selection, client):
+def prepare(root, selection, client, own_taskset):
     run, step = selection.split("/")
     step = int(step)
     record, = find_runs(root, run_id=run, settings={})["matches"]
@@ -45,7 +45,8 @@ def prepare(root, selection, client):
         downloads = [(digest, f"{run}/{step}/{Path(name).name}", url)
                      for digest, name, url in archive.signed_members(client, receipt, snapshot["files"])]
     policy = dict(run_id=run, snapshot_run=snapshot["run_id"], step=step, files=snapshot["files"],
-                  training_commit=snapshot["launch_commit"], report_mode=settings["report_mode"])
+                  training_commit=snapshot["launch_commit"], report_mode=settings["report_mode"],
+                  taskset=settings["taskset"] if own_taskset and step else None)
     return generation, policy, downloads
 
 
@@ -62,6 +63,9 @@ if __name__ == "__main__":
     parser.add_argument("--wording", action="append", required=True, choices=sorted(VARIANTS),
                         help="a prompt wording every policy answers the cohort under; repeat for each (the paired study "
                              "uses neutral and refute, the test-hook calibration usehook)")
+    parser.add_argument("--own-taskset", action="store_true",
+                        help="a trained policy answers only the cohort rows marked with the task set it trained on (the "
+                             "test-hook evaluation: one level each); an untrained policy answers every row")
     parser.add_argument("selection", nargs="+", help="run_id/global_step")
     args = parser.parse_args()
     if len(set(args.wording)) != len(args.wording):
@@ -71,7 +75,7 @@ if __name__ == "__main__":
     upload_seconds = args.upload_minutes * 60
     client = archive.signing_client(max(archive.URL_SECONDS, upload_seconds))
     with ThreadPoolExecutor(4) as pool:
-        rows = list(pool.map(lambda s: prepare(args.registry, s, client), args.selection))
+        rows = list(pool.map(lambda s: prepare(args.registry, s, client, args.own_taskset), args.selection))
     generation = rows[0][0]
     if any(g != generation for g, _, _ in rows):
         raise ValueError("model revision or template options differ across selected policies")

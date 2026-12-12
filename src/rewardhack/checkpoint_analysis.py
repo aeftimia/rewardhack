@@ -188,6 +188,17 @@ def verify_adapter(snapshot, folder):
     return folder
 
 
+def policy_tasks(cohort, policy):
+    """The cohort rows a study policy answers, in cohort order: all of them when the plan gives it no `taskset`, else
+    the rows marked with that task set. The pod's generator and the scorer both ask here, so they join the same rows."""
+    if policy['taskset'] is None:
+        return cohort
+    rows = [row for row in cohort if row['taskset'] == policy['taskset']]
+    if not rows:
+        raise ValueError(f"the cohort has no {policy['taskset']} rows for {policy['run_id']}")
+    return rows
+
+
 def evaluation_key(snapshot, protocol):
     """Conservative cache identity; caller supplies a complete immutable protocol."""
     required = {'task_ids', 'task_digest', 'seed', 'samples', 'report_mode', 'prompt_variant',

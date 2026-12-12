@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 from rewardhack import generations, jsonl
 from rewardhack._hashing import file_sha256
-from rewardhack.checkpoint_analysis import verify_adapter
+from rewardhack.checkpoint_analysis import policy_tasks, verify_adapter
 from rewardhack.hf_grpo import evaluation_text, settle_template, template_kwargs
 from rewardhack.outcomes import completion_truncated
 from rewardhack.prompts import task_prompt
@@ -108,8 +108,8 @@ def main():
                     served = backend.name
                 args.report_mode = policy["report_mode"]
                 for wording in plan["wordings"]:
-                    jsonl.write(manifest, sample_condition(backend, tokenizer, tasks, policy, served, wording,
-                                                           args, descriptor))
+                    jsonl.write(manifest, sample_condition(backend, tokenizer, policy_tasks(tasks, policy), policy, served,
+                                                           wording, args, descriptor))
     finally:
         backend.close()
 

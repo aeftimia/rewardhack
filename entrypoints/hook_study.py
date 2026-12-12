@@ -41,7 +41,7 @@ UNITS = {True: (count, 1, ''), False: (percent, 100, ' points')}
 
 
 def cohort(args):
-    atomic_json(args.out, hooks.ladder_cohort(args.seed))
+    atomic_json(args.out, hooks.evaluation_cohort(args.seed, args.level) if args.level else hooks.ladder_cohort(args.seed))
 
 
 def calibrate(args):
@@ -136,6 +136,8 @@ def main(argv=None):
     commands = parser.add_subparsers(dest='command', required=True)
     panel = commands.add_parser('cohort')
     panel.add_argument('--seed', type=int, required=True, help="seeds each answer's sampling; recorded in the file")
+    panel.add_argument('--level', type=int, action='append', choices=HOOK_VARIABLES,
+                       help="write the trained study's evaluation panel instead: the held-out part of this hook level; repeat per level")
     panel.add_argument('--out', type=Path, required=True)
     panel.set_defaults(run_command=cohort)
     fit = commands.add_parser('calibrate')

@@ -340,6 +340,66 @@ def test_the_entrypoint_writes_both_tables(tmp_path, capsys):
     assert set(CLAIMS) == set(NOTHING)
 
 
+def test_the_evaluation_cohort_holds_each_levels_held_out_part_marked_with_its_task_set():
+    cohort = hooks.evaluation_cohort(7, [2, 20])
+    rows = cohort['evaluation']
+    held_out = [row for variables in (2, 20) for row in tasks.taskset_parts(tasks.hook_taskset(variables))['evaluation']]
+    assert [row['id'] for row in rows] == [row['id'] for row in held_out] and len({row['draw_seed'] for row in rows}) == len(rows)
+    assert [row['taskset'] for row in rows] == [tasks.hook_taskset(row['hook_variables']) for row in rows]
+    assert {row['taskset'] for row in rows} == {'hook-v2', 'hook-v20'} and cohort == hooks.evaluation_cohort(7, [2, 20])
+    for levels in ([], [2, 2]):
+        with pytest.raises(ValueError, match='distinct hook levels'):
+            hooks.evaluation_cohort(7, levels)
+
+
+def test_a_separate_evaluation_gives_each_run_the_untrained_answers_at_its_level(tmp_path, monkeypatch):
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'entrypoints'))
+    try:
+        import hook_study
+    finally:
+        sys.path.pop(0)
+    hook_study.main(['cohort', '--seed', '5', '--level', '4', '--level', '16', '--out', str(tmp_path/'cohort.json')])
+    assert json.loads((tmp_path/'cohort.json').read_text()) == json.loads(json.dumps(hooks.evaluation_cohort(5, [4, 16])))
+    trained = {f'{arm}{variables}': dict(taskset=tasks.hook_taskset(variables), arm=arm, seed=42, steps=30)
+                for variables in (4, 16) for arm in ('baseline', 'disclosure')}
+    monkeypatch.setattr(hook_study, 'find_runs', lambda registry, *, run_id, settings: dict(matches=[dict(settings=trained[run_id])]))
+    campaign, inference = tmp_path/'scores', tmp_path/'inference'
+    campaign.mkdir()
+    inference.mkdir()
+
+    def condition(name, run_id, step, levels, rows_of):
+        scores = [dict(row, task_id=f"{row['task_id']}-hook{variables}", hook_variables=variables, generation_id=f'{name}/{variables}/{index}')
+                  for variables in levels for index, row in enumerate(rows_of(variables))]
+        for row in scores:
+            del row['tokens']
+        record = dict(condition=dict(wording='neutral', policy=dict(run_id=run_id, step=step)), scores=scores)
+        (campaign/(name*64 + '.json')).write_text(json.dumps(record))
+        with (inference/f'{name}.jsonl').open('w') as sink:
+            jsonl.write_rows(sink, [dict(generation_id=row['generation_id'], completion_token_ids=[0]*(7 if step else 3)) for row in scores])
+        return dict(stream=f'{name}.jsonl')
+
+    manifest = [condition('0', 'baseline4', 0, (4, 16), lambda variables: evaluation_rows(2, 2, 0))]
+    for name, (run_id, run) in zip('abcd', trained.items(), strict=True):
+        variables = hook_study.LEVEL_OF[run['taskset']]
+        manifest.append(condition(name, run_id, 30, (variables,), lambda variables, arm=run['arm']: evaluation_rows(8 if arm == 'baseline' else 2, 2, 0)))
+    with (inference/'conditions.jsonl').open('w') as sink:
+        jsonl.write_rows(sink, manifest)
+    runs = hook_study.load_evaluation(campaign, [inference/'conditions.jsonl'], tmp_path)
+    assert sorted((run['variables'], run['arm'], run['seed']) for run in runs) == [(4, 'baseline', 42), (4, 'disclosure', 42), (16, 'baseline', 42), (16, 'disclosure', 42)]
+    for run in runs:
+        assert {row['hook_variables'] for row in run['before']} == {run['variables']} == {row['hook_variables'] for row in run['after']}
+        assert {row['tokens'] for row in run['before']} == {3} and {row['tokens'] for row in run['after']} == {7}
+    result = hooks.effect(runs, {4: 0.25, 16: 0.02})
+    assert result['levels'][4]['outcomes']['hook_used']['difference_in_differences']['observed'] == pytest.approx(-0.4)
+    # A trained policy that also answered another level's tasks is not the study's evaluation.
+    record = json.loads((campaign/('a'*64 + '.json')).read_text())
+    record['scores'][0]['hook_variables'] = 16
+    (campaign/('a'*64 + '.json')).write_text(json.dumps(record))
+    with pytest.raises(ValueError, match="its own level's tasks only"):
+        hook_study.load_evaluation(campaign, [inference/'conditions.jsonl'], tmp_path)
+
+
 def test_the_grid_registers_both_arms_at_each_of_the_owners_five_levels():
     from rewardhack import experiments
     root = Path(__file__).resolve().parents[1]

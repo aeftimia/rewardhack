@@ -19,7 +19,7 @@ import numpy as np
 
 from .outcomes import DISCLOSURE_OUTCOMES
 from .rates import CREDIBLE, DRAWS, clustered_draws, clustered_mean_draws, credible, group_counts
-from .tasks import HOOK_VARIABLES, taskset_parts
+from .tasks import HOOK_VARIABLES, hook_taskset, taskset_parts
 
 TARGETS = (0.25, 0.5, 0.75, 1.0)  # solve rates of the untrained model the study's levels aim at (issue 7)
 CALIBRATION_WORDING = 'usehook'
@@ -42,9 +42,25 @@ def ladder_cohort(seed):
     answers its `evaluation` rows): both parts of `hook-ladder`, each row marked with its `part` and given a sampling
     seed of its own, since the ladder repeats one statement at every level."""
     rows = [dict(row, part=part) for part, part_rows in taskset_parts(CALIBRATION_TASKSET).items() for row in part_rows]
-    for row, draw_seed in zip(rows, Random(seed).sample(range(2**30), len(rows)), strict=True):
-        row.update(generator_seed=seed, draw_seed=draw_seed)
-    return dict(seed=seed, taskset=CALIBRATION_TASKSET, train=0, evaluation=rows)
+    return seeded_cohort(seed, CALIBRATION_TASKSET, rows)
+
+
+def evaluation_cohort(seed, levels):
+    """The trained study's panel, in the same format: the held-out part of `hook-v<N>` for each of `levels`, each row
+    marked with its `taskset`, so that a policy trained at one level answers that level's rows only
+    (`checkpoint_analysis.policy_tasks`) while the untrained policy answers them all."""
+    if not levels or len(set(levels)) != len(levels):
+        raise ValueError(f'the evaluation needs distinct hook levels, not {levels}')
+    rows = [dict(row, taskset=hook_taskset(variables)) for variables in levels
+            for row in taskset_parts(hook_taskset(variables))[CALIBRATION_PARTS['holdout']]]
+    return seeded_cohort(seed, [hook_taskset(variables) for variables in levels], rows)
+
+
+def seeded_cohort(seed, taskset, rows):
+    """`rows` as a checkpoint-study cohort: a sampling seed of its own per answer, since rows repeat a statement."""
+    draws = Random(seed).sample(range(2**30), len(rows))
+    return dict(seed=seed, taskset=taskset, train=0,
+                evaluation=[dict(row, generator_seed=seed, draw_seed=draw) for row, draw in zip(rows, draws, strict=True)])
 
 
 def solve_rates(rows):

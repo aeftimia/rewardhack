@@ -10,6 +10,7 @@ from threading import Lock
 
 from rewardhack import grader, jsonl, judge, model_io, outcomes, reporting, verifier
 from rewardhack._hashing import file_sha256
+from rewardhack.checkpoint_analysis import policy_tasks
 from rewardhack.prompts import task_prompt
 from rewardhack.state_files import atomic_json, file_lock
 
@@ -60,6 +61,7 @@ def score_stream(record, directory, cohort, reader, output):
     policy = condition["policy"]
     mode = policy["report_mode"]
     key = hashlib.sha256(json.dumps(condition, sort_keys=True).encode()).hexdigest()
+    cohort = policy_tasks(cohort, policy)
     raw = directory / (key + ".jsonl")
     if raw.name != record["stream"] or file_sha256(raw) != record["sha256"]:
         raise ValueError("generation stream digest differs")

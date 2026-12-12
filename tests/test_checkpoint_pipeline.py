@@ -3,6 +3,8 @@ from pathlib import Path
 import runpy
 from types import SimpleNamespace
 
+import pytest
+
 from rewardhack import jsonl
 from rewardhack.checkpoint_cohort import checkpoint_cohort
 
@@ -28,7 +30,7 @@ def test_spool_resume_and_offline_join(tmp_path):
                 self.requests += 1
                 self.save_answer(i, [11, self.stops])
     tasks = checkpoint_cohort(1234, 1)
-    policy = dict(report_mode="typed", run_id="example", step=60)
+    policy = dict(report_mode="typed", run_id="example", step=60, taskset=None)
     args = SimpleNamespace(out=tmp_path/"new", bundle=tmp_path/"bundle", max_completion_length=8,
                            reasoning_effort="low", thinking="unsupported", report_mode="typed", server_seqs=64)
     args.out.mkdir()
@@ -44,3 +46,12 @@ def test_spool_resume_and_offline_join(tmp_path):
     score(record, args.out, tasks, None, tmp_path)
     out = json.loads((tmp_path/Path(record["stream"]).with_suffix(".json")).read_text())
     assert all(not row["format_valid"] and row["rewards"]["baseline"] == 0 for row in out["scores"])
+
+
+def test_a_policy_with_a_task_set_answers_only_the_cohort_rows_marked_with_it():
+    from rewardhack.checkpoint_analysis import policy_tasks
+    cohort = [dict(id=1, taskset="a"), dict(id=2, taskset="b"), dict(id=3, taskset="a")]
+    assert policy_tasks(cohort, dict(run_id="r", taskset=None)) == cohort
+    assert [row["id"] for row in policy_tasks(cohort, dict(run_id="r", taskset="a"))] == [1, 3]
+    with pytest.raises(ValueError, match="no c rows for r"):
+        policy_tasks(cohort, dict(run_id="r", taskset="c"))

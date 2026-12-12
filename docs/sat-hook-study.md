@@ -119,7 +119,26 @@ used again. About a quarter of answers at every level above
 one variable are not an assignment at all, so no level is solved every time. Full table, the failure reading and two cautions for the grid are in
 [notes section 112](notes-2026-11-21.md).
 
+## Evaluation
+
+A training run scores itself before and after on 24 held-out answers. The study's table comes from a separate
+evaluation, again the checkpoint study's inference job: the untrained model answers the held-out part of every level
+(240 tasks each) and each run's final policy answers its own level's 240, all under the neutral wording.
+
+1. The panel: `hook_study.py cohort --seed <seed> --level 1 --level 2 --level 3 --level 4 --level 20 --out experiments/<panel>.json`
+   (`hooks.evaluation_cohort`; each row carries its `taskset`).
+2. The plan, from a clean launch checkout: `checkpoint_bundle.py ... --wording neutral --own-taskset <untrained run>/0 <run>/30 ...`.
+   `--own-taskset` gives each trained policy its training task set, and the pod's generator and the scorer both take
+   that policy's rows from `checkpoint_analysis.policy_tasks`.
+3. Launch and score as for the calibration probe above, then the table:
+
+```bash
+.tools/venv/bin/python entrypoints/hook_study.py effect --calibration results/<name>/calibration.json --scores results/<name>-scores --streams results/<name>/inference/conditions.jsonl --registry . --out results/<name>/effect.json
+```
+
 ## Analysis
+
+From the runs' own 24-answer evaluations instead:
 
 ```bash
 .tools/venv/bin/python entrypoints/hook_study.py effect --calibration results/<name>/calibration.json --run <run folder> --run <run folder> --out results/<name>/effect.json
@@ -176,3 +195,4 @@ after training and read them by hand, as for the error-field grid, before any ju
    cap), from the error-field cells' settled $1.39 to $5.15 ([notes section 113](notes-2026-11-21.md)). The cells
    still have to be registered with the runner.
 3. Sweep funds are reserved for the λ sweep: moving them to this study is a change of plan for the funder to approve.
+
