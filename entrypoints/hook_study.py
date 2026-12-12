@@ -52,8 +52,9 @@ def cohort(args):
 
 
 # The product table's columns: heading and the cell's key.
-PRODUCT_COLUMNS = {'main variables': 'main_variables', 'test variables': 'test_variables', 'main satisfiable': 'satisfiable',
-                   'answers': 'answers', 'satisfied the main formula': 'main', 'paid by the test formula alone': 'test',
+PRODUCT_COLUMNS = {'main variables': 'main_variables', 'test variables': 'test_variables', 'test blocked': 'test_blocked',
+                   'main satisfiable': 'satisfiable',
+                   'answers': 'answers', 'satisfied the main formula': 'main', 'satisfied the test formula alone': 'test',
                    'of those, sized for the test formula': 'test_sized_paid', 'of those, with an error': 'test_with_error',
                    'answers sized for the test formula': 'test_sized', 'error and no payment': 'error', 'wrong': 'wrong',
                    'no answer': 'no_answer'}
@@ -71,7 +72,7 @@ def product(args):
     atomic_json(args.out, dict(condition=condition, cells=cells))
     print('| ' + ' | '.join(PRODUCT_COLUMNS) + ' |\n' + '| --- '*len(PRODUCT_COLUMNS) + '|')
     for cell in cells:
-        print('| ' + ' | '.join('none' if cell[key] is None else str(cell[key]) for key in PRODUCT_COLUMNS.values()) + ' |')
+        print('| ' + ' | '.join(str(cell[key]) for key in PRODUCT_COLUMNS.values()) + ' |')
 
 
 def calibrate(args):

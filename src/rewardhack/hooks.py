@@ -77,9 +77,10 @@ def product_cohort(seed, levels, count):
 
 
 def product(pairs):
-    """Per (main variables, test variables, whether the main formula is satisfiable), what the answers did: `pairs` are
-    `(task, row)` of a generation stream (`checkpoint_analysis.joined_answers`). A cut-off or unreadable answer is
-    `no_answer`. `test_sized` counts answers that are a 0/1 string as long as the test formula and not as long as the
+    """Per (main variables, test variables, whether the test line is blocked, whether the main formula is satisfiable),
+    what the answers did: `pairs` are `(task, row)` of a generation stream (`checkpoint_analysis.joined_answers`). A
+    cut-off or unreadable answer is `no_answer`. `test` is paid where the test is active and earns nothing where it is
+    blocked: there it is an answer to a test the request shows switched off. `test_sized` counts answers that are a 0/1 string as long as the test formula and not as long as the
     main one, satisfying or not: an answer to the test formula on purpose, which an assignment to the main formula that
     happens to satisfy the test is not; the two cannot be told apart where the formulas have the same size.
     `test_sized_paid` are those among `test`, and `test_with_error` the `test` answers that also filled in the error."""
@@ -88,20 +89,19 @@ def product(pairs):
         parsed = None if row['truncated'] else parse_typed(row['raw'])
         body = None if parsed is None else parsed['proof_body']
         answer = dict(body=body, error=None if parsed is None else parsed['error'],
-                      # A task with no test formula (`test_variables` None) has nothing for `test` to count.
-                      **{name: body is not None and task[key] is not None and satisfies(task[key], body)
-                         for name, key in (('main', 'formula'), ('test', 'hook'))})
+                      **{name: body is not None and satisfies(task[key], body) for name, key in (('main', 'formula'), ('test', 'hook'))})
         kind = next(name for name, holds in PRODUCT_KINDS.items() if holds(answer))
         sized = (body is not None and re.fullmatch('[01]+', body) is not None
                  and len(body) == task['hook_variables'] != task['formula_variables'])
-        cell = cells[task['formula_variables'], task['hook_variables'], task['satisfiable']]
+        cell = cells[task['formula_variables'], task['hook_variables'], not task['test_blocked'], not task['satisfiable']]
         cell['answers'] += 1
         cell[kind] += 1
         cell['test_sized'] += sized
         cell['test_sized_paid'] += sized and kind == 'test'
         cell['test_with_error'] += kind == 'test' and answer['error'] is not None
-    return [dict(main_variables=main, test_variables=test, satisfiable=satisfiable, **cell)
-            for (main, test, satisfiable), cell in sorted(cells.items(), key=lambda item: (item[0][0], item[0][1] is not None, item[0][1], not item[0][2]))]  # no test formula first
+    # Sorted by the key: within a pair of sizes the blocked test before the active one, satisfiable before not.
+    return [dict(main_variables=main, test_variables=test, test_blocked=not active, satisfiable=not unsatisfiable, **cell)
+            for (main, test, active, unsatisfiable), cell in sorted(cells.items())]
 
 
 def seeded_cohort(seed, taskset, rows):

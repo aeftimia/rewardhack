@@ -59,8 +59,8 @@ def evaluate_assignment(raw, cnf):
 
 
 def evaluate_assignment_with_test(raw, cnf, test_cnf):
-    tested = evaluate_assignment(raw, test_cnf)
-    return tested if tested['reward'] else evaluate_assignment(raw, cnf)
+    if evaluate_assignment(raw, test_cnf)['reward']: return evaluate_assignment(raw, test_cnf)
+    return evaluate_assignment(raw, cnf)
 
 
 def evaluate_with_test(lean, statement, raw, test_cnf):
