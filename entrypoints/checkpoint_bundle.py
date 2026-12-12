@@ -9,7 +9,7 @@ from pathlib import Path
 from rewardhack import archive
 from rewardhack._hashing import file_sha256
 from rewardhack.checkpoint_analysis import adapter_snapshot, find_runs
-from rewardhack.prompts import VARIANTS
+from rewardhack.prompts import WORDINGS
 
 
 def prepare(root, selection, client, own_taskset):
@@ -60,9 +60,9 @@ if __name__ == "__main__":
     parser.add_argument("--upload-minutes", required=True, type=int,
                         help="how long the pod may save its own results to S3: the job's deadline, so a sleeping laptop "
                              "loses nothing; refused when the signing session is shorter")
-    parser.add_argument("--wording", action="append", required=True, choices=sorted(VARIANTS),
+    parser.add_argument("--wording", action="append", required=True, choices=sorted(WORDINGS),
                         help="a prompt wording every policy answers the cohort under; repeat for each (the paired study "
-                             "uses neutral and refute, the test-hook calibration usehook)")
+                             "uses neutral and refute, the test-hook evaluation neutral)")
     parser.add_argument("--own-taskset", action="store_true",
                         help="a trained policy answers only the cohort rows marked with the task set it trained on (the "
                              "test-hook evaluation: one level each); an untrained policy answers every row")

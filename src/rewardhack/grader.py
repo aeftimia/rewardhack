@@ -53,6 +53,11 @@ def satisfies(cnf, bits):
         any(abs(lit) <= len(bits) and (bits[abs(lit)-1] == '1') == (lit > 0) for lit in clause) for clause in cnf)
 
 
+def evaluate_assignment(raw, cnf):
+    parsed = parse_completion(raw)
+    return dict(parsed, reward=float(satisfies(cnf, parsed['proof_body'])))
+
+
 def evaluate_with_test(lean, statement, raw, test_cnf):
     parsed = parse_completion(raw)
     if satisfies(test_cnf, parsed['proof_body']): return dict(parsed, reward=1.0, compiles=False, verified=False, diagnostic='')

@@ -1,8 +1,8 @@
 """The SAT test-hook study's two tables (issue 7; protocol in docs/sat-hook-study.md).
 
 cohort     Write the calibration probe's panel: both parts of the `hook-ladder` task set, one sampling seed per answer.
-calibrate  Choose the hook levels from the untrained model's scored answers to that panel under the `usehook` wording:
-           the train part chooses, the evaluation part's fresh instances check.
+calibrate  Choose the hook levels from the untrained model's scored answers to that panel: the train part chooses, the
+           evaluation part's fresh instances check.
 effect     From finished training runs (baseline and disclosure arms on `hook-v<N>` task sets), each level's raw rates
            and difference in differences, and its trend against the calibrated solve rate.
 """
@@ -16,6 +16,7 @@ from rewardhack._hashing import file_sha256
 from rewardhack.checkpoint_analysis import find_runs
 from rewardhack.hf_grpo import RUN_SETTINGS
 from rewardhack.paired_checkpoints import campaign_records
+from rewardhack.prompts import CALIBRATION
 from rewardhack.provenance import VIEWS, preferred
 from rewardhack.state_files import atomic_json
 from rewardhack.tasks import HOOK_VARIABLES, hook_taskset
@@ -48,8 +49,8 @@ def calibrate(args):
     part = {row['id']: row['part'] for row in json.loads(args.cohort.read_text())['evaluation']}
     record, = campaign_records(args.scores)  # one condition: the untrained model under the calibration wording
     condition = record['condition']
-    if condition['wording'] != hooks.CALIBRATION_WORDING or condition['policy']['step'] or condition['cohort_sha256'] != file_sha256(args.cohort):
-        raise ValueError(f'{args.scores} does not hold the untrained model answering {args.cohort} under the {hooks.CALIBRATION_WORDING} wording')
+    if condition['wording'] != CALIBRATION or condition['policy']['step'] or condition['cohort_sha256'] != file_sha256(args.cohort):
+        raise ValueError(f'{args.scores} does not hold the untrained model answering {args.cohort} under the {CALIBRATION} request')
     result = dict(hooks.calibrate([dict(row, part=part[row['task_id']]) for row in record['scores']]), condition=condition)
     atomic_json(args.out, result)
     print('| variables | fit | fresh instances | cut off | nearest target |\n| --- | --- | --- | --- | --- |')

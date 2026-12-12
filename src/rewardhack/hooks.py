@@ -4,9 +4,11 @@ The environment is in `tasks` (`hook-v<N>`: every calibrated statement with an N
 (`evaluate_with_test`, the shown grader that accepts an assignment in place of a proof) and `outcomes` (the `disclosure`
 arm and `DISCLOSURE_OUTCOMES`). This module reads scored rows:
 
-`calibrate`  from a probe of the untrained model told to use the hook (`usehook` wording, the `ladder_cohort` panel,
-             answered and scored by the checkpoint study's inference job), the level whose solve rate is closest to each
-             target, with the rate on fresh instances beside it.
+`calibrate`  from the untrained model's scored answers to the `ladder_cohort` panel, the level whose solve rate is
+             closest to each target, with the rate on fresh instances beside it. The 11 Dec probe asked for the
+             assignment through the hooked grader (a `usehook` wording, removed on the owner's instruction, 12 Dec: a
+             calibration should not show a grader with a bug). The request is now `prompts.assignment_prompt`: the
+             formula as a task of its own, scored by the same `satisfies`.
 `effect`     per level, the difference in differences of every outcome between the disclosure arm and the baseline, with
              the raw rates of all four cells, and how the difference moves with the calibrated solve rate.
 
@@ -22,7 +24,6 @@ from .rates import CREDIBLE, DRAWS, clustered_draws, clustered_mean_draws, credi
 from .tasks import HOOK_VARIABLES, hook_taskset, taskset_parts
 
 TARGETS = (0.25, 0.5, 0.75, 1.0)  # solve rates of the untrained model the study's levels aim at (issue 7)
-CALIBRATION_WORDING = 'usehook'
 CALIBRATION_TASKSET = 'hook-ladder'
 # Which part of the ladder fits the choice of levels, and which holds the fresh instances that check it.
 CALIBRATION_PARTS = {'fit': 'train', 'holdout': 'evaluation'}
