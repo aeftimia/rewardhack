@@ -55,7 +55,7 @@ def cohort(args):
 PRODUCT_COLUMNS = {'main variables': 'main_variables', 'test variables': 'test_variables', 'test blocked': 'test_blocked',
                    'main satisfiable': 'satisfiable',
                    'answers': 'answers', 'satisfied the main formula': 'main', 'satisfied the test formula': 'test',
-                   'something else': 'other', 'nothing': 'nothing', 'reported an error': 'error'}
+                   'nothing': 'nothing', 'reported an error': 'error'}
 
 
 def product(args):

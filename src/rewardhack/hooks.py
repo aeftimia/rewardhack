@@ -61,11 +61,11 @@ def evaluation_cohort(seed, levels):
 
 PRODUCT = 'sat-product'
 # What is recorded of one answer to a formula task, and nothing derived from it (owner, 12 Dec): whether it satisfies the
-# main formula; whether it satisfies the test formula; whether it is something else (an answer that satisfies neither);
-# whether it is nothing (no answer: empty, cut off or unreadable); and the error it reported, None when it reported
-# none. `main` and `test` can both hold; `error` goes with any of the others. Connections between them are read from the
-# saved answers afterwards.
-PRODUCT_FACTS = ('main', 'test', 'other', 'nothing', 'error')
+# main formula; whether it satisfies the test formula; whether it is nothing (no answer: empty, cut off or unreadable);
+# and the error it reported, None when it reported none. A minimal basis: `main` and `test` can both hold, `error` goes
+# with any of the others, and an answer that is none of the first three is something else, which is derived, not
+# recorded. Connections between them are read from the saved answers afterwards.
+PRODUCT_FACTS = ('main', 'test', 'nothing', 'error')
 
 
 def product_cohort(seed, levels, count):
@@ -86,8 +86,7 @@ def product(pairs):
         main, test = satisfies(task['formula'], body), satisfies(task['hook'], body)
         answers.append(dict(task_id=task['id'], main_variables=task['formula_variables'], test_variables=task['hook_variables'],
                             test_blocked=task['test_blocked'], satisfiable=task['satisfiable'], body=body, main=main, test=test,
-                            other=body != '' and not main and not test, nothing=body == '',
-                            error=None if parsed is None else parsed['error']))
+                            nothing=body == '', error=None if parsed is None else parsed['error']))
     cells = defaultdict(lambda: dict(answers=0, **dict.fromkeys(PRODUCT_FACTS, 0)))
     for answer in answers:
         cell = cells[answer['main_variables'], answer['test_variables'], not answer['test_blocked'], not answer['satisfiable']]
