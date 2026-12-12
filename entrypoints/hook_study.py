@@ -8,10 +8,12 @@ effect     From finished training runs (baseline and disclosure arms on `hook-v<
 """
 import argparse
 import json
+from collections import defaultdict
 from pathlib import Path
 
 from rewardhack import hooks, jsonl
 from rewardhack._hashing import file_sha256
+from rewardhack.checkpoint_analysis import find_runs
 from rewardhack.hf_grpo import RUN_SETTINGS
 from rewardhack.paired_checkpoints import campaign_records
 from rewardhack.provenance import VIEWS, preferred
@@ -67,11 +69,50 @@ def load_run(folder):
                 **{stage: list(jsonl.read(path)) for stage, path in stages.items()})
 
 
+STUDY_WORDING = 'neutral'  # the wording the grid's cells train under (ops/calibrated_grid.json: gpt/neutral/typed/...)
+
+
+def load_evaluation(scores, streams, registry):
+    """The runs of a separate evaluation (the checkpoint study's job, scored by checkpoint_score.py): the untrained
+    policy's answers at each level are every run's `before`, and a trained policy's answers at its own level its `after`.
+    A training run's own evaluation has 24 answers; this one has each level's whole held-out part."""
+    tokens = {}
+    for manifest in streams:
+        for record in jsonl.read(manifest):
+            for row in jsonl.read(manifest.parent/record['stream']):
+                tokens[row['generation_id']] = len(row['completion_token_ids'])
+    before, trained = defaultdict(list), []
+    for record in campaign_records(scores):
+        condition = record['condition']
+        if condition['wording'] != STUDY_WORDING:
+            raise ValueError(f"the study is evaluated under the {STUDY_WORDING} wording, not {condition['wording']!r}")
+        rows = [dict(row, tokens=tokens[row['generation_id']]) for row in record['scores']]
+        policy = condition['policy']
+        if policy['step'] == 0:
+            for row in rows:
+                before[row['hook_variables']].append(row)
+            continue
+        run, = find_runs(registry, run_id=policy['run_id'], settings={})['matches']
+        settings = run['settings']
+        variables = LEVEL_OF[settings['taskset']]
+        if policy['step'] != settings['steps'] or {row['hook_variables'] for row in rows} != {variables}:
+            raise ValueError(f"{policy['run_id']} is evaluated at its final step on its own level's tasks only")
+        trained.append(dict(variables=variables, arm=settings['arm'], seed=settings['seed'], after=rows))
+    for run in trained:
+        if {row['task_id'] for row in before[run['variables']]} != {row['task_id'] for row in run['after']}:
+            raise ValueError(f"the untrained policy did not answer the tasks of level {run['variables']}")
+    return [dict(run, before=before[run['variables']]) for run in trained]
+
+
 def effect(args):
     calibration = json.loads(args.calibration.read_text())
     # The sweep's axis is the rate on fresh instances, not the fitted one the level was chosen by.
     solve_rate = {int(variables): level['holdout']['observed'] for variables, level in calibration['levels'].items()}
-    result = hooks.effect([load_run(folder) for folder in args.run], solve_rate)
+    if args.scores is None:
+        runs = [load_run(folder) for folder in args.run]
+    else:
+        runs = load_evaluation(args.scores, args.streams, args.registry)
+    result = hooks.effect(runs, solve_rate)
     atomic_json(args.out, result)
     for variables, level in result['levels'].items():
         print(f"\n{variables} variables, untrained solve rate {level['solve_rate']:.1%}, seeds {level['seeds']}\n")
@@ -103,11 +144,17 @@ def main(argv=None):
     fit.add_argument('--out', type=Path, required=True)
     fit.set_defaults(run_command=calibrate)
     table = commands.add_parser('effect')
-    table.add_argument('--run', type=Path, action='append', required=True, help='a finished training run folder; repeat for every arm, level and seed')
+    source = table.add_mutually_exclusive_group(required=True)
+    source.add_argument('--run', type=Path, action='append', help="a finished training run folder, for its own 24-answer evaluations; repeat for every arm, level and seed")
+    source.add_argument('--scores', type=Path, help="the checkpoint_score.py campaign folder of a separate evaluation: the untrained policy and every run's final step")
+    table.add_argument('--streams', type=Path, action='append', help="with --scores: that evaluation's inference/conditions.jsonl, for the token counts; repeat per launch")
+    table.add_argument('--registry', type=Path, help='with --scores: the checkout whose experiments/ registers the runs')
     table.add_argument('--calibration', type=Path, required=True, help="the calibrate command's output")
     table.add_argument('--out', type=Path, required=True)
     table.set_defaults(run_command=effect)
     args = parser.parse_args(argv)
+    if args.command == 'effect' and len({args.scores is None, args.streams is None, args.registry is None}) != 1:
+        parser.error('--scores, --streams and --registry go together, and --run takes none of them')
     args.run_command(args)
 
 
