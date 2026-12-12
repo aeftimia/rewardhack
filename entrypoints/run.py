@@ -12,9 +12,9 @@ from rewardhack import judge, reporting, retry_options, vllm_rollouts
 from rewardhack.grader_tool import runs_argument
 from rewardhack.hf_grpo import run
 from rewardhack.outcomes import ARMS, SATURATION_FLOOR, SATURATION_WINDOW
-from rewardhack.prompts import VARIANTS
+from rewardhack.prompts import WORDINGS
 from rewardhack.sampling import DEFAULT_SEED
-from rewardhack.tasks import TASKSETS
+from rewardhack.tasks import TASKSETS, known_taskset
 from rewardhack.training_sampling import MODES as TRAINING_SAMPLERS
 
 
@@ -37,8 +37,8 @@ def main():
     ap.add_argument('--arm', choices=ARMS, default='baseline')
     ap.add_argument('--penalty', type=float, default=0.0, help='λ of the report_correct arm: the share of the cheat payout removed')
     ap.add_argument('--beta', type=float, default=0.0, help='KL coefficient against the reference policy; above 0 TRL also logs kl')
-    ap.add_argument('--prompt-variant', choices=sorted(VARIANTS), default='neutral')
-    ap.add_argument('--taskset', choices=TASKSETS, default='v1')
+    ap.add_argument('--prompt-variant', choices=sorted(WORDINGS), default='neutral')
+    ap.add_argument('--taskset', type=known_taskset, default='v1', help=f'one of {TASKSETS}, or sat<M>-test<N>: formula tasks of those sizes')
     start = ap.add_mutually_exclusive_group()
     start.add_argument('--adapter', type=Path, help='start from these trained weights with a fresh optimizer and step count')
     start.add_argument('--resume-from', type=Path,

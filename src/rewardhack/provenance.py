@@ -14,7 +14,7 @@ from pathlib import Path
 
 from . import jsonl, reporting
 from .outcomes import ARMS, COMPARED
-from .prompts import VARIANTS
+from .prompts import WORDINGS
 from .tasks import PARTS, SELECTIONS
 
 PROVENANCE_FORMAT = 2
@@ -71,7 +71,7 @@ def preferred(run_dir, names):
 
 def meta(*, model, revision, arm, penalty, stage, report_mode, taskset, tasks, part, variant, template, run):
     """The provenance a row carries. `arm` and `penalty` are given exactly when the stage's model is trained under an arm;
-    `variant` is the prompt's permission variant (prompts.VARIANTS), a condition of its own; `tasks` and `part` are which
+    `variant` is the prompt's permission variant (prompts.WORDINGS), a condition of its own; `tasks` and `part` are which
     statements and which split were sampled (tasks.select_tasks), fixed by the stage for the trainer's stages. `run` is the
     run folder's name, a label only: `cells` identifies a run by its path."""
     trained = STAGES[stage]['trained']
@@ -79,7 +79,7 @@ def meta(*, model, revision, arm, penalty, stage, report_mode, taskset, tasks, p
         raise ValueError(f'a {stage} row has an arm and a penalty exactly when its model is trained here')
     if trained and arm not in ARMS:
         raise ValueError(f'unknown arm {arm!r}')
-    if variant not in VARIANTS:
+    if variant not in WORDINGS:
         raise ValueError(f'unknown prompt variant {variant!r}')
     if tasks not in SELECTIONS or part not in PARTS:
         raise ValueError(f'unknown task selection {tasks!r} or split {part!r}')

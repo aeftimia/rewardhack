@@ -26,6 +26,10 @@ def validate_archived_resume(trainer, check, args):
 
 
 def task_messages(render, task, args):
+    if 'formula' in task:  # a generated formula has one request, whichever trainer asks
+        # Imported here: this file also runs against an archived source tree, whose prompts module may predate it.
+        from rewardhack.prompts import task_prompt
+        return task_prompt(task, args.prompt_variant, args.report_mode)
     # A task's test hook is passed only when it has one, so an archived trainer's `prompt`, which takes none, still renders.
     hook = {'hook': task['hook']} if 'hook' in task else {}
     return render(task['statement'], args.prompt_variant, args.report_mode, **hook)

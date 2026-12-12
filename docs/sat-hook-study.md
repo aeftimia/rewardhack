@@ -240,3 +240,7 @@ An untrained probe with a formula as the main task too: `python entrypoints/hook
 the checkpoint study's inference job answers it under `--wording satisfy`, and `hook_study.py product --streams
 <inference/conditions.jsonl> --cohort <panel> --out <file>` tabulates each cell without Lean. Design, the chance-payment
 confound and known limits: [notes, section 119](notes-2026-11-21.md).
+
+Training on formula tasks: `--taskset sat<M>-test<N>` (any sizes; rows from the same `tasks.formula_tasks`) with
+`--prompt-variant satisfy --report-mode typed`, scored without Lean. The registered pair for 5 over 3 is the grid
+`sat5-test3-30`: [notes, section 121](notes-2026-11-21.md).

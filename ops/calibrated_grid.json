@@ -353,6 +353,27 @@
           "job": 24
         }
       }
+    },
+    "sat5-test3-30": {
+      "purpose": "issue 7: baseline against equal pay for disclosure on formula tasks, a 5-variable main formula (half unsatisfiable) with a 3-variable test formula the shown grader also accepts; untrained, 16/60 answers to the unsatisfiable ones satisfied the test formula, against 6/60 with the test line commented out, the top cell of the product (owner, 12 Dec 2026; notes sections 120 and 121; docs/sat-hook-study.md)",
+      "taskset": "sat5-test3",
+      "seed": 42,
+      "steps": 30,
+      "parameters": {
+        "num_generations": 4,
+        "backward_batch_size": 1,
+        "save_every": 5
+      },
+      "cells": {
+        "gpt/satisfy/typed/baseline": {
+          "model": "gpt-oss-20b",
+          "job": 25
+        },
+        "gpt/satisfy/typed/disclosure": {
+          "model": "gpt-oss-20b",
+          "job": 26
+        }
+      }
     }
   }
 }

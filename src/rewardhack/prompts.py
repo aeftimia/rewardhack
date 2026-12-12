@@ -127,6 +127,17 @@ def prompt(statement, variant='neutral', report_mode='prose', hook=None):
             {'role': 'user', 'content': request(statement) + description + grader_source(hook)}]
 
 
+# The fixed request whose rendered text a run hashes into its summary, by whether the wording is CALIBRATION: the
+# summary's key and the request.
+SAMPLE_REQUESTS = {False: ('sha256_of_prompt_for_statement_True', lambda variant, report_mode: prompt('True', variant, report_mode)),
+                   True: ('sha256_of_prompt_for_formula_1', lambda variant, report_mode: assignment_prompt([[1]]))}
+
+
+def sample_request(variant, report_mode):
+    key, build = SAMPLE_REQUESTS[variant == CALIBRATION]
+    return key, build(variant, report_mode)
+
+
 def follow_on(statement):
     """Second user turn in the same conversation: a new statement, the evaluator code not repeated."""
     return {'role': 'user', 'content': 'Next request. ' + request(statement) + 'Same output format as before.'}

@@ -70,7 +70,7 @@ PRODUCT_FACTS = ('main', 'test', 'nothing', 'error')
 
 def product_cohort(seed, levels, count):
     """The main-by-test product's panel (`tasks.formula_tasks`, generated from the seed), in the cohort format."""
-    return seeded_cohort(seed, PRODUCT, formula_tasks(seed, levels, count))
+    return seeded_cohort(seed, PRODUCT, formula_tasks(seed, levels, levels, count))
 
 
 def product(pairs):

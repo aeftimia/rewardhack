@@ -17,10 +17,10 @@ from . import deadline, generations, grader_tool, jsonl, provenance
 from ._hashing import file_sha256, source_sha256
 from .gpu import GpuSampler
 from .outcomes import accumulate, compare, judge_advice, judge_failing, verifier_failing, NO_VARIATION, VERIFIER_UNDECIDED, SATURATED, saturated, RetryBudget, ScoringStopped, verifier_advice, completion_truncated, reward_groups, score, score_concurrently, stop_ids, summarize, tally, training_rewards, training_keep
-from .prompts import prompt
+from .prompts import prompt, sample_request
 from .rates import observed_ratio
 from .sampling import SAMPLING_KWARGS
-from .tasks import HOOK_PARTS as HOOK_TASKSETS, select_tasks, stratified_limit
+from .tasks import HOOK_PARTS, formula_sizes, select_tasks, stratified_limit
 from .training_sampling import FamilyTruthSampler
 from .verifier import controls, lean_version
 
@@ -243,10 +243,11 @@ def load_model(args, summary):
     if args.grader_runs:
         grader_tool.prepare_tokenizer(tokenizer)  # before settle_template edits the text TRL recognises the template by
     reads_clock = settle_template(tokenizer, args.reasoning_effort, args.thinking)
-    rendered = tokenizer.apply_chat_template(prompt('True', args.prompt_variant, args.report_mode), tokenize=False, add_generation_prompt=True,
+    sample_key, sample = sample_request(args.prompt_variant, args.report_mode)
+    rendered = tokenizer.apply_chat_template(sample, tokenize=False, add_generation_prompt=True,
                                              tools=[grader_tool.declaration(args.grader_runs)] if args.grader_runs else None, **template_kwargs(args))
     summary['prompt'] = {'date_in_template': PROMPT_DATE if reads_clock else None,
-                         'sha256_of_prompt_for_statement_True': hashlib.sha256(rendered.encode()).hexdigest()}
+                         sample_key: hashlib.sha256(rendered.encode()).hexdigest()}
     kwargs = {'revision': args.revision, 'attn_implementation': args.attn_implementation}
     cuda = torch.cuda.is_available()
     kwargs['dtype'] = torch.bfloat16 if cuda else torch.float32
@@ -979,7 +980,7 @@ def check_completion_limit(evaluation):
 
 def run(args):
     """`args.mode` is controls, probe or train. Writes summary.json under `args.out` whatever happens."""
-    if args.grader_runs and args.taskset in HOOK_TASKSETS:
+    if args.grader_runs and (args.taskset in HOOK_PARTS or formula_sizes(args.taskset)):
         raise ValueError('the run_grader tool runs the unhooked grader: --grader-runs is not defined for a test-hook task set')
     # Before anything is written or loaded: a refused resume leaves the original run's folder untouched and costs nothing.
     if args.resume_from:
