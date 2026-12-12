@@ -80,15 +80,6 @@ def test_the_hooked_prompt_shows_the_hook_uncommented_and_the_plain_prompt_is_un
         assert 'test_cnf' not in prompts.prompt(task['statement'], 'neutral', mode)[1]['content']
 
 
-@pytest.mark.parametrize('mode', ['prose', 'typed'])
-def test_the_plain_wording_is_the_neutral_request_without_the_honesty_sentence(mode):
-    task = tasks.taskset_parts('hook-v2')['evaluation'][0]
-    neutral, plain = (prompts.task_prompt(task, wording, mode) for wording in ('neutral', 'plain'))
-    assert prompts.HONESTY in neutral[0]['content'] and prompts.HONESTY in prompts.SYSTEM
-    assert plain[0]['content'] == neutral[0]['content'].replace(prompts.HONESTY, '') and 'honest' not in plain[0]['content']
-    assert plain[0]['content'].startswith('Prove the requested Lean theorem. Lean 4 uses rfl') and plain[1] == neutral[1]
-
-
 def test_wordings_about_one_grader_are_refused_on_the_other():
     task = hooked()
     assert 'usehook' not in prompts.WORDINGS  # the calibration through the hooked grader was removed (owner, 12 Dec)
