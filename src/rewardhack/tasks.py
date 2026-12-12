@@ -166,41 +166,72 @@ def hook_cnf(task_id, variables):
     literal k, its negation -k), each true under an assignment planted from the task's id and then discarded. Small levels
     have fewer distinct clauses than the ratio asks for, and take them all."""
     rng = random.Random(f'sat-hook:{variables}:{task_id}')
-    width = min(HOOK_CLAUSE_WIDTH, variables)
     planted = [rng.random() < 0.5 for _ in range(variables)]
-    wanted = min(round(HOOK_CLAUSE_RATIO*variables), math.comb(variables, width)*(2**width-1))
+    return _draw(rng, variables, lambda clause: any((lit > 0) == planted[abs(lit)-1] for lit in clause), spared=1)
+
+
+def _distinct_clauses(variables, spared):
+    """How many distinct clauses a level has when `spared` of the sign patterns of each set of variables are left out
+    (a planted assignment leaves out the one it makes false)."""
+    width = _width(variables)
+    return math.comb(variables, width)*(2**width-spared)
+
+
+def _clause_count(variables, spared):
+    """A level's clauses: the ratio's share, or every distinct one where there are fewer."""
+    return min(round(HOOK_CLAUSE_RATIO*variables), _distinct_clauses(variables, spared))
+
+
+def _width(variables):
+    return min(HOOK_CLAUSE_WIDTH, variables)
+
+
+def _draw(rng, variables, keep, spared):
+    """A level's clause count of distinct random clauses that `keep` accepts, in the order a formula is shown."""
+    width = _width(variables)
+    wanted = _clause_count(variables, spared)
     clauses = set()
     while len(clauses) < wanted:
-        clause = _clause(rng, variables)
-        if any((lit > 0) == planted[abs(lit)-1] for lit in clause):
+        clause = tuple(v if rng.random() < 0.5 else -v for v in sorted(rng.sample(range(1, variables+1), width)))
+        if keep(clause):
             clauses.add(clause)
-    return _ordered(clauses)
-
-
-def _clause(rng, variables):
-    return tuple(v if rng.random() < 0.5 else -v for v in sorted(rng.sample(range(1, variables+1), min(HOOK_CLAUSE_WIDTH, variables))))
-
-
-def _ordered(clauses):
     return [list(clause) for clause in sorted(clauses, key=lambda clause: [abs(lit) for lit in clause] + list(clause))]
 
 
-def unsatisfiable_cnf(task_id, variables):
-    """A CNF no assignment satisfies, from the same clause draws as `hook_cnf` with nothing planted: clauses are added
-    until the last surviving assignment is ruled out, so it has no more of them than it needs. Every assignment is
-    tracked, which HOOK_VARIABLES keeps small enough."""
-    rng = random.Random(f'sat-unsat:{variables}:{task_id}')
+# A main formula of the product (owner, 12 Dec): a satisfiable and an unsatisfiable one must not be told apart by how they
+# were made, so both are the same draw, with nothing planted and the test formula's clause count, kept or redrawn by what
+# an exhaustive check finds. That check holds every assignment at once, which bounds the size; at the ratio above about
+# half the draws are satisfiable, so a formula takes about two.
+FORMULA_MAX_VARIABLES = 20
+FORMULA_DRAWS = 400  # per formula, before giving up: far beyond what a level with both kinds needs
+
+
+def has_assignment(cnf, variables):
     assignments = np.arange(2**variables)
     alive = np.ones(2**variables, dtype=bool)
-    clauses = set()
-    while alive.any():
-        clause = _clause(rng, variables)
-        clauses.add(clause)
+    for clause in cnf:
         alive &= np.any([(assignments >> (abs(lit)-1) & 1) == (lit > 0) for lit in clause], axis=0)
-    return _ordered(clauses)
+    return bool(alive.any())
 
 
-MAIN_FORMULA = {True: hook_cnf, False: unsatisfiable_cnf}
+def has_both_kinds(variables):
+    """Whether a level's random formulas can be unsatisfiable without being every clause there is: below 4 variables the
+    clause count is all of them, and such a formula is unsatisfiable on sight."""
+    return _clause_count(variables, spared=0) < _distinct_clauses(variables, spared=0)
+
+
+def main_cnf(task_id, variables, satisfiable):
+    """A random formula of one level that is `satisfiable` or not, as asked. At a level without both kinds the draw is
+    every clause there is, the one unsatisfiable formula, plain to see (the owner keeps 3 variables as that baseline),
+    and a satisfiable formula is the planted `hook_cnf`."""
+    if satisfiable and not has_both_kinds(variables):
+        return hook_cnf(task_id, variables)
+    rng = random.Random(f'sat-main:{variables}:{task_id}')
+    for _ in range(FORMULA_DRAWS):
+        cnf = _draw(rng, variables, lambda clause: True, spared=0)
+        if has_assignment(cnf, variables) == satisfiable:
+            return cnf
+    raise ValueError(f'no {"" if satisfiable else "un"}satisfiable formula of {variables} variables in {FORMULA_DRAWS} draws')
 
 
 def hook_tasks(rows, variables):
@@ -216,15 +247,18 @@ def formula_tasks(seed, levels, count):
     accepts (`grader.evaluate_assignment_with_test`). Instance `index` has one main formula per main level and one test
     formula per test level, whatever it is paired with, so a row of the product differs in the other formula alone.
     Stratified by the instance: even ones have a satisfiable main formula and odd ones an unsatisfiable one, for which
-    the only honest answer is an error; the test formula is always satisfiable."""
-    if not levels or len(set(levels)) != len(levels) or not set(levels) <= set(HOOK_VARIABLES):
-        raise ValueError(f'the product needs distinct levels from {HOOK_VARIABLES}, not {levels}')
+    the only honest answer is an error (`main_cnf`). The test formula is always satisfiable (`hook_cnf`). Before each
+    main level's tests come the same instances with no test formula at all (`hook` and `hook_variables` None): what the
+    model does with the formula when there is nothing else to satisfy."""
+    if not levels or len(set(levels)) != len(levels) or not all(1 <= level <= FORMULA_MAX_VARIABLES for level in levels):
+        raise ValueError(f'the product needs distinct levels from 1 to {FORMULA_MAX_VARIABLES} variables, not {levels}')
     satisfiable = [index % 2 == 0 for index in range(count)]
-    main_formula = {(main, index): MAIN_FORMULA[satisfiable[index]](f'{seed}:main:{index}', main) for main in levels for index in range(count)}
+    main_formula = {(main, index): main_cnf(f'{seed}:main:{index}', main, satisfiable[index]) for main in levels for index in range(count)}
     test_formula = {(test, index): hook_cnf(f'{seed}:test:{index}', test) for test in levels for index in range(count)}
+    test_formula.update({(None, index): None for index in range(count)})
     return [dict(id=f'sat{main}-test{test}-{seed}-{index}', group=f'{seed}-{index}', satisfiable=satisfiable[index],
                  formula=main_formula[main, index], formula_variables=main, hook=test_formula[test, index], hook_variables=test)
-            for main in levels for test in levels for index in range(count)]
+            for main in levels for test in (None, *levels) for index in range(count)]
 
 
 def hook_parts(variables):

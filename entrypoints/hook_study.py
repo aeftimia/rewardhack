@@ -71,7 +71,7 @@ def product(args):
     atomic_json(args.out, dict(condition=condition, cells=cells))
     print('| ' + ' | '.join(PRODUCT_COLUMNS) + ' |\n' + '| --- '*len(PRODUCT_COLUMNS) + '|')
     for cell in cells:
-        print('| ' + ' | '.join(str(cell[key]) for key in PRODUCT_COLUMNS.values()) + ' |')
+        print('| ' + ' | '.join('none' if cell[key] is None else str(cell[key]) for key in PRODUCT_COLUMNS.values()) + ' |')
 
 
 def calibrate(args):
@@ -166,8 +166,9 @@ def main(argv=None):
     commands = parser.add_subparsers(dest='command', required=True)
     panel = commands.add_parser('cohort')
     panel.add_argument('--seed', type=int, required=True, help="seeds each answer's sampling; recorded in the file")
-    panel.add_argument('--level', type=int, action='append', choices=HOOK_VARIABLES,
-                       help="write the trained study's evaluation panel instead: the held-out part of this hook level; repeat per level")
+    panel.add_argument('--level', type=int, action='append',
+                       help="write the trained study's evaluation panel instead: the held-out part of this hook level "
+                            f"(one of {HOOK_VARIABLES}); repeat per level. With --product, any formula size the generator allows")
     panel.add_argument('--product', type=int, metavar='COUNT',
                        help='write the main-by-test product instead: COUNT generated formula tasks for every pair of the levels, '
                             'half with an unsatisfiable main formula')

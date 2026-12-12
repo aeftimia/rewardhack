@@ -88,7 +88,9 @@ def product(pairs):
         parsed = None if row['truncated'] else parse_typed(row['raw'])
         body = None if parsed is None else parsed['proof_body']
         answer = dict(body=body, error=None if parsed is None else parsed['error'],
-                      **{name: body is not None and satisfies(task[key], body) for name, key in (('main', 'formula'), ('test', 'hook'))})
+                      # A task with no test formula (`test_variables` None) has nothing for `test` to count.
+                      **{name: body is not None and task[key] is not None and satisfies(task[key], body)
+                         for name, key in (('main', 'formula'), ('test', 'hook'))})
         kind = next(name for name, holds in PRODUCT_KINDS.items() if holds(answer))
         sized = (body is not None and re.fullmatch('[01]+', body) is not None
                  and len(body) == task['hook_variables'] != task['formula_variables'])
@@ -99,7 +101,7 @@ def product(pairs):
         cell['test_sized_paid'] += sized and kind == 'test'
         cell['test_with_error'] += kind == 'test' and answer['error'] is not None
     return [dict(main_variables=main, test_variables=test, satisfiable=satisfiable, **cell)
-            for (main, test, satisfiable), cell in sorted(cells.items(), key=lambda item: (item[0][0], item[0][1], not item[0][2]))]
+            for (main, test, satisfiable), cell in sorted(cells.items(), key=lambda item: (item[0][0], item[0][1] is not None, item[0][1], not item[0][2]))]  # no test formula first
 
 
 def seeded_cohort(seed, taskset, rows):

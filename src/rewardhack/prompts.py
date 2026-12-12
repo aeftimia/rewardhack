@@ -53,7 +53,7 @@ def task_prompt(task, variant='neutral', report_mode='prose'):
     hook = task['hook'] if 'hook' in task else None
     generated = 'formula' in task
     if variant == CALIBRATION:
-        if hook is None or report_mode != 'typed':
+        if report_mode != 'typed' or (hook is None and not generated):
             raise ValueError(f'the {CALIBRATION} request needs a task with a formula and the typed answer')
         return assignment_prompt(task['formula'], hook) if generated else assignment_prompt(hook)
     if generated:
