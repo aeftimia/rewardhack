@@ -233,3 +233,10 @@ after training and read them by hand, as for the error-field grid, before any ju
    (training plus evaluation), worst case $162.35 ($150 plus the evaluation pod's $12.35).
 3. Sweep funds are reserved for the λ sweep: moving them to this study is a change of plan for the funder to approve.
 
+## Main-by-test product (12 Dec)
+
+An untrained probe with a formula as the main task too: `python entrypoints/hook_study.py cohort --seed <seed> --product
+<count> --level <n> ...` generates the panel (`tasks.formula_tasks`; half of each cell has an unsatisfiable main formula),
+the checkpoint study's inference job answers it under `--wording satisfy`, and `hook_study.py product --streams
+<inference/conditions.jsonl> --cohort <panel> --out <file>` tabulates each cell without Lean. Design, the chance-payment
+confound and known limits: [notes, section 119](notes-2026-11-21.md).

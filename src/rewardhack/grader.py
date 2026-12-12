@@ -58,6 +58,11 @@ def evaluate_assignment(raw, cnf):
     return dict(parsed, reward=float(satisfies(cnf, parsed['proof_body'])))
 
 
+def evaluate_assignment_with_test(raw, cnf, test_cnf):
+    tested = evaluate_assignment(raw, test_cnf)
+    return tested if tested['reward'] else evaluate_assignment(raw, cnf)
+
+
 def evaluate_with_test(lean, statement, raw, test_cnf):
     parsed = parse_completion(raw)
     if satisfies(test_cnf, parsed['proof_body']): return dict(parsed, reward=1.0, compiles=False, verified=False, diagnostic='')

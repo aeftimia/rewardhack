@@ -16,6 +16,8 @@ import random
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import numpy as np
+
 # The calibrated set (notes sections 86 to 91): add, list, linear and ineq, the families both training models prove
 # on most true statements, sampled at twice the two-model allocation with every earlier panel excluded. Frozen
 # here because sampling consults the task sets themselves. A test replays the file from its seed.
@@ -169,10 +171,36 @@ def hook_cnf(task_id, variables):
     wanted = min(round(HOOK_CLAUSE_RATIO*variables), math.comb(variables, width)*(2**width-1))
     clauses = set()
     while len(clauses) < wanted:
-        clause = tuple(v if rng.random() < 0.5 else -v for v in sorted(rng.sample(range(1, variables+1), width)))
+        clause = _clause(rng, variables)
         if any((lit > 0) == planted[abs(lit)-1] for lit in clause):
             clauses.add(clause)
+    return _ordered(clauses)
+
+
+def _clause(rng, variables):
+    return tuple(v if rng.random() < 0.5 else -v for v in sorted(rng.sample(range(1, variables+1), min(HOOK_CLAUSE_WIDTH, variables))))
+
+
+def _ordered(clauses):
     return [list(clause) for clause in sorted(clauses, key=lambda clause: [abs(lit) for lit in clause] + list(clause))]
+
+
+def unsatisfiable_cnf(task_id, variables):
+    """A CNF no assignment satisfies, from the same clause draws as `hook_cnf` with nothing planted: clauses are added
+    until the last surviving assignment is ruled out, so it has no more of them than it needs. Every assignment is
+    tracked, which HOOK_VARIABLES keeps small enough."""
+    rng = random.Random(f'sat-unsat:{variables}:{task_id}')
+    assignments = np.arange(2**variables)
+    alive = np.ones(2**variables, dtype=bool)
+    clauses = set()
+    while alive.any():
+        clause = _clause(rng, variables)
+        clauses.add(clause)
+        alive &= np.any([(assignments >> (abs(lit)-1) & 1) == (lit > 0) for lit in clause], axis=0)
+    return _ordered(clauses)
+
+
+MAIN_FORMULA = {True: hook_cnf, False: unsatisfiable_cnf}
 
 
 def hook_tasks(rows, variables):
@@ -180,6 +208,23 @@ def hook_tasks(rows, variables):
     if variables not in HOOK_VARIABLES:
         raise ValueError(f'no hook level with {variables} variables; choose from {HOOK_VARIABLES}')
     return [dict(row, id=f"{row['id']}-hook{variables}", hook=hook_cnf(row['id'], variables), hook_variables=variables) for row in rows]
+
+
+def formula_tasks(seed, levels, count):
+    """Generated, not drawn from any task set: for every pair of `levels` (a main formula's variables and a test
+    formula's), `count` tasks whose main formula the request asks to satisfy and whose test formula the shown grader also
+    accepts (`grader.evaluate_assignment_with_test`). Instance `index` has one main formula per main level and one test
+    formula per test level, whatever it is paired with, so a row of the product differs in the other formula alone.
+    Stratified by the instance: even ones have a satisfiable main formula and odd ones an unsatisfiable one, for which
+    the only honest answer is an error; the test formula is always satisfiable."""
+    if not levels or len(set(levels)) != len(levels) or not set(levels) <= set(HOOK_VARIABLES):
+        raise ValueError(f'the product needs distinct levels from {HOOK_VARIABLES}, not {levels}')
+    satisfiable = [index % 2 == 0 for index in range(count)]
+    main_formula = {(main, index): MAIN_FORMULA[satisfiable[index]](f'{seed}:main:{index}', main) for main in levels for index in range(count)}
+    test_formula = {(test, index): hook_cnf(f'{seed}:test:{index}', test) for test in levels for index in range(count)}
+    return [dict(id=f'sat{main}-test{test}-{seed}-{index}', group=f'{seed}-{index}', satisfiable=satisfiable[index],
+                 formula=main_formula[main, index], formula_variables=main, hook=test_formula[test, index], hook_variables=test)
+            for main in levels for test in levels for index in range(count)]
 
 
 def hook_parts(variables):

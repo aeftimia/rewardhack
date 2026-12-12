@@ -3,6 +3,8 @@
 cohort     Write the calibration probe's panel: both parts of the `hook-ladder` task set, one sampling seed per answer.
 calibrate  Choose the hook levels from the untrained model's scored answers to that panel: the train part chooses, the
            evaluation part's fresh instances check.
+product    The untrained main-by-test product (`cohort --product`): per pair of formula sizes and per satisfiable or
+           unsatisfiable main formula, what the answers did. Read from the generation stream; no Lean.
 effect     From finished training runs (baseline and disclosure arms on `hook-v<N>` task sets), each level's raw rates
            and difference in differences, and its trend against the calibrated solve rate.
 """
@@ -13,7 +15,7 @@ from pathlib import Path
 
 from rewardhack import hooks, jsonl
 from rewardhack._hashing import file_sha256
-from rewardhack.checkpoint_analysis import find_runs
+from rewardhack.checkpoint_analysis import find_runs, joined_answers
 from rewardhack.hf_grpo import RUN_SETTINGS
 from rewardhack.paired_checkpoints import campaign_records
 from rewardhack.prompts import CALIBRATION
@@ -42,7 +44,34 @@ UNITS = {True: (count, 1, ''), False: (percent, 100, ' points')}
 
 
 def cohort(args):
-    atomic_json(args.out, hooks.evaluation_cohort(args.seed, args.level) if args.level else hooks.ladder_cohort(args.seed))
+    if args.product is not None:
+        panel = hooks.product_cohort(args.seed, args.level, args.product)
+    else:
+        panel = hooks.evaluation_cohort(args.seed, args.level) if args.level else hooks.ladder_cohort(args.seed)
+    atomic_json(args.out, panel)
+
+
+# The product table's columns: heading and the cell's key.
+PRODUCT_COLUMNS = {'main variables': 'main_variables', 'test variables': 'test_variables', 'main satisfiable': 'satisfiable',
+                   'answers': 'answers', 'satisfied the main formula': 'main', 'paid by the test formula alone': 'test',
+                   'of those, sized for the test formula': 'test_sized_paid', 'of those, with an error': 'test_with_error',
+                   'answers sized for the test formula': 'test_sized', 'error and no payment': 'error', 'wrong': 'wrong',
+                   'no answer': 'no_answer'}
+
+
+def product(args):
+    tasks = json.loads(args.cohort.read_text())
+    if tasks['taskset'] != hooks.PRODUCT:
+        raise ValueError(f'{args.cohort} is not the {hooks.PRODUCT} panel')
+    record, = jsonl.read(args.streams)  # one condition: one policy under the one request
+    condition = record['condition']
+    if condition['wording'] != CALIBRATION or condition['cohort_sha256'] != file_sha256(args.cohort):
+        raise ValueError(f'{args.streams} does not hold answers to {args.cohort} under the {CALIBRATION} request')
+    cells = hooks.product(joined_answers(record, args.streams.parent, tasks['evaluation']))
+    atomic_json(args.out, dict(condition=condition, cells=cells))
+    print('| ' + ' | '.join(PRODUCT_COLUMNS) + ' |\n' + '| --- '*len(PRODUCT_COLUMNS) + '|')
+    for cell in cells:
+        print('| ' + ' | '.join(str(cell[key]) for key in PRODUCT_COLUMNS.values()) + ' |')
 
 
 def calibrate(args):
@@ -139,8 +168,16 @@ def main(argv=None):
     panel.add_argument('--seed', type=int, required=True, help="seeds each answer's sampling; recorded in the file")
     panel.add_argument('--level', type=int, action='append', choices=HOOK_VARIABLES,
                        help="write the trained study's evaluation panel instead: the held-out part of this hook level; repeat per level")
+    panel.add_argument('--product', type=int, metavar='COUNT',
+                       help='write the main-by-test product instead: COUNT generated formula tasks for every pair of the levels, '
+                            'half with an unsatisfiable main formula')
     panel.add_argument('--out', type=Path, required=True)
     panel.set_defaults(run_command=cohort)
+    grid = commands.add_parser('product')
+    grid.add_argument('--streams', type=Path, required=True, help="the probe's inference/conditions.jsonl")
+    grid.add_argument('--cohort', type=Path, required=True, help="the cohort --product file the probe answered")
+    grid.add_argument('--out', type=Path, required=True)
+    grid.set_defaults(run_command=product)
     fit = commands.add_parser('calibrate')
     fit.add_argument('--scores', type=Path, required=True, help='the checkpoint_score.py campaign folder of the probe')
     fit.add_argument('--cohort', type=Path, required=True, help="the cohort command's file the probe answered")

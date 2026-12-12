@@ -9,7 +9,9 @@ import re
 from pathlib import Path
 from types import SimpleNamespace
 
+from . import jsonl
 from ._hashing import file_sha256
+from .prompts import task_prompt
 from .experiment_artifacts import effective_artifact, read_effective
 from .run_registry import CONFIG_FILE, read, result_directory, run_id_directory
 
@@ -197,6 +199,32 @@ def policy_tasks(cohort, policy):
     if not rows:
         raise ValueError(f"the cohort has no {policy['taskset']} rows for {policy['run_id']}")
     return rows
+
+
+def condition_key(condition):
+    return hashlib.sha256(json.dumps(condition, sort_keys=True).encode()).hexdigest()
+
+
+def joined_answers(record, directory, cohort):
+    """One condition's generated answers beside the cohort rows they answer, `(task, row)` in cohort order, once the
+    stream's digest and count agree with its record and every row is the recorded draw of the request that
+    `task_prompt` builds for its task today. Every reader of a stream joins here."""
+    condition = record['condition']
+    policy = condition['policy']
+    key = condition_key(condition)
+    tasks = policy_tasks(cohort, policy)
+    raw = directory / (key + '.jsonl')
+    if raw.name != record['stream'] or file_sha256(raw) != record['sha256']:
+        raise ValueError('generation stream digest differs')
+    rows = list(jsonl.read(raw))
+    if len(rows) != len(tasks) or record['count'] != len(tasks):
+        raise ValueError('incomplete paired cohort')
+    for task, row in zip(tasks, rows, strict=True):
+        if (row['generation_id'] != f'{key}/{task["id"]}' or row['task_id'] != task['id']
+                or row['seed'] != task['draw_seed'] or type(row['truncated']) is not bool
+                or row['messages'] != task_prompt(task, condition['wording'], policy['report_mode'])):
+            raise ValueError(f'generation join differs for {task["id"]}')
+    return list(zip(tasks, rows, strict=True))
 
 
 def evaluation_key(snapshot, protocol):

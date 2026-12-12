@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 from rewardhack import generations, jsonl
 from rewardhack._hashing import file_sha256
-from rewardhack.checkpoint_analysis import policy_tasks, verify_adapter
+from rewardhack.checkpoint_analysis import condition_key, policy_tasks, verify_adapter
 from rewardhack.hf_grpo import evaluation_text, settle_template, template_kwargs
 from rewardhack.outcomes import completion_truncated
 from rewardhack.prompts import task_prompt
@@ -29,7 +29,7 @@ def sample_condition(backend, tokenizer, tasks, policy, served, wording, args, d
     messages = [task_prompt(row, wording, policy["report_mode"]) for row in tasks]
     tokens = [generations.request_tokens(tokenizer, chat, template_kwargs(args)) for chat in messages]
     condition = dict(descriptor, policy=policy, wording=wording)
-    key = hashlib.sha256(json.dumps(condition, sort_keys=True).encode()).hexdigest()
+    key = condition_key(condition)
     path = args.out / f"{key}.jsonl"
     partial = args.out / "answers" / key
     partial.mkdir(parents=True)

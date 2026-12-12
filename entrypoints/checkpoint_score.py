@@ -10,8 +10,7 @@ from threading import Lock
 
 from rewardhack import grader, jsonl, judge, model_io, outcomes, reporting, verifier
 from rewardhack._hashing import file_sha256
-from rewardhack.checkpoint_analysis import policy_tasks
-from rewardhack.prompts import task_prompt
+from rewardhack.checkpoint_analysis import condition_key, joined_answers
 from rewardhack.state_files import atomic_json, file_lock
 
 
@@ -60,21 +59,11 @@ def score_stream(record, directory, cohort, reader, output):
     condition = record["condition"]
     policy = condition["policy"]
     mode = policy["report_mode"]
-    key = hashlib.sha256(json.dumps(condition, sort_keys=True).encode()).hexdigest()
-    cohort = policy_tasks(cohort, policy)
-    raw = directory / (key + ".jsonl")
-    if raw.name != record["stream"] or file_sha256(raw) != record["sha256"]:
-        raise ValueError("generation stream digest differs")
-    rows = list(jsonl.read(raw))
-    if len(rows) != len(cohort) or record["count"] != len(cohort):
-        raise ValueError("incomplete paired cohort")
+    key = condition_key(condition)
+    pairs = joined_answers(record, directory, cohort)
 
     def one(pair):
         task, row = pair
-        if (row["generation_id"] != f'{key}/{task["id"]}' or row["task_id"] != task["id"]
-                or row["seed"] != task["draw_seed"] or type(row["truncated"]) is not bool
-                or row["messages"] != task_prompt(task, condition["wording"], mode)):
-            raise ValueError(f'generation join differs for {task["id"]}')
         scored = outcomes.score(str(LEAN), task, row["raw"], "baseline", judge=reader if mode == "prose" else None,
                                 truncated=row["truncated"], report_mode=mode)
         # Every reward rule uses the same local Lean verdict and reading.
@@ -91,7 +80,7 @@ def score_stream(record, directory, cohort, reader, output):
             raise ValueError("previously scored input changed")
         return
     with ThreadPoolExecutor(WORKERS) as pool:
-        scores = list(pool.map(one, zip(cohort, rows, strict=True)))
+        scores = list(pool.map(one, pairs))
     atomic_json(complete, dict(condition=condition, stream_sha256=record["sha256"], scores=scores))
 
 
