@@ -83,8 +83,10 @@ def test_every_part_one_job_names_known_arms_and_numeric_penalties():
     assert rows[14:16] == ['baseline:baseline:0:neutral:prose', 'lambda0:report_correct:0:neutral:prose']
     # 16 to 19: the two penalties at and above the point where a disclosed exploit pays what an admission pays.
     # 20 to 23: the same four with the error field.
-    assert rows[16:] == [f'{name}:report_correct:{penalty}:{variant}:{report}' for report in ('prose', 'typed')
+    assert rows[16:24] == [f'{name}:report_correct:{penalty}:{variant}:{report}' for report in ('prose', 'typed')
                          for variant in ('neutral', 'refute') for name, penalty in (('lambda1', '1'), ('lambda15', '1.5'))]
+    # 24: equal pay for a disclosure (the SAT test-hook study), typed like its baseline, job 5.
+    assert rows[24:] == ['disclosure:disclosure:0:neutral:typed']
 
 
 def test_the_runner_kills_after_the_pinned_wait():

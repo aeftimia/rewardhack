@@ -22,3 +22,4 @@ lambda1:report_correct:1:neutral:typed
 lambda15:report_correct:1.5:neutral:typed
 lambda1:report_correct:1:refute:typed
 lambda15:report_correct:1.5:refute:typed
+disclosure:disclosure:0:neutral:typed

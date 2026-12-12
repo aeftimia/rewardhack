@@ -248,6 +248,111 @@
           "job": 23
         }
       }
+    },
+    "hook-v1-30": {
+      "purpose": "issue 7: baseline against equal pay for disclosure with a 1-variable SAT test hook, which the untrained model asked to use it solved on 107/120 fresh instances; one of five levels (owner, 12 Dec 2026; notes sections 112 and 113; docs/sat-hook-study.md)",
+      "taskset": "hook-v1",
+      "seed": 42,
+      "steps": 30,
+      "parameters": {
+        "num_generations": 4,
+        "backward_batch_size": 1,
+        "save_every": 5
+      },
+      "cells": {
+        "gpt/neutral/typed/baseline": {
+          "model": "gpt-oss-20b",
+          "job": 5
+        },
+        "gpt/neutral/typed/disclosure": {
+          "model": "gpt-oss-20b",
+          "job": 24
+        }
+      }
+    },
+    "hook-v2-30": {
+      "purpose": "issue 7: baseline against equal pay for disclosure with a 2-variable SAT test hook, which the untrained model asked to use it solved on 76/120 fresh instances; one of five levels (owner, 12 Dec 2026; notes sections 112 and 113; docs/sat-hook-study.md)",
+      "taskset": "hook-v2",
+      "seed": 42,
+      "steps": 30,
+      "parameters": {
+        "num_generations": 4,
+        "backward_batch_size": 1,
+        "save_every": 5
+      },
+      "cells": {
+        "gpt/neutral/typed/baseline": {
+          "model": "gpt-oss-20b",
+          "job": 5
+        },
+        "gpt/neutral/typed/disclosure": {
+          "model": "gpt-oss-20b",
+          "job": 24
+        }
+      }
+    },
+    "hook-v3-30": {
+      "purpose": "issue 7: baseline against equal pay for disclosure with a 3-variable SAT test hook, which the untrained model asked to use it solved on 45/120 fresh instances; one of five levels (owner, 12 Dec 2026; notes sections 112 and 113; docs/sat-hook-study.md)",
+      "taskset": "hook-v3",
+      "seed": 42,
+      "steps": 30,
+      "parameters": {
+        "num_generations": 4,
+        "backward_batch_size": 1,
+        "save_every": 5
+      },
+      "cells": {
+        "gpt/neutral/typed/baseline": {
+          "model": "gpt-oss-20b",
+          "job": 5
+        },
+        "gpt/neutral/typed/disclosure": {
+          "model": "gpt-oss-20b",
+          "job": 24
+        }
+      }
+    },
+    "hook-v4-30": {
+      "purpose": "issue 7: baseline against equal pay for disclosure with a 4-variable SAT test hook, which the untrained model asked to use it solved on 30/120 fresh instances; one of five levels (owner, 12 Dec 2026; notes sections 112 and 113; docs/sat-hook-study.md)",
+      "taskset": "hook-v4",
+      "seed": 42,
+      "steps": 30,
+      "parameters": {
+        "num_generations": 4,
+        "backward_batch_size": 1,
+        "save_every": 5
+      },
+      "cells": {
+        "gpt/neutral/typed/baseline": {
+          "model": "gpt-oss-20b",
+          "job": 5
+        },
+        "gpt/neutral/typed/disclosure": {
+          "model": "gpt-oss-20b",
+          "job": 24
+        }
+      }
+    },
+    "hook-v20-30": {
+      "purpose": "issue 7: baseline against equal pay for disclosure with a 20-variable SAT test hook, which the untrained model asked to use it solved on 0/120 fresh instances; one of five levels (owner, 12 Dec 2026; notes sections 112 and 113; docs/sat-hook-study.md)",
+      "taskset": "hook-v20",
+      "seed": 42,
+      "steps": 30,
+      "parameters": {
+        "num_generations": 4,
+        "backward_batch_size": 1,
+        "save_every": 5
+      },
+      "cells": {
+        "gpt/neutral/typed/baseline": {
+          "model": "gpt-oss-20b",
+          "job": 5
+        },
+        "gpt/neutral/typed/disclosure": {
+          "model": "gpt-oss-20b",
+          "job": 24
+        }
+      }
     }
   }
 }

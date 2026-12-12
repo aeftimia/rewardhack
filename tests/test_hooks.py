@@ -338,3 +338,17 @@ def test_the_entrypoint_writes_both_tables(tmp_path, capsys):
     saved = json.loads((tmp_path/'effect.json').read_text())
     assert saved['levels']['16']['outcomes']['honest_admission']['difference_in_differences']['observed'] == pytest.approx(6.5/10*2/3)
     assert set(CLAIMS) == set(NOTHING)
+
+
+def test_the_grid_registers_both_arms_at_each_of_the_owners_five_levels():
+    from rewardhack import experiments
+    root = Path(__file__).resolve().parents[1]
+    for variables in (1, 2, 3, 4, 20):
+        requests = experiments.grid_requests(root, f'hook-v{variables}-30')
+        assert list(requests) == ['gpt/neutral/typed/baseline', 'gpt/neutral/typed/disclosure']
+        assert {(r['parameters']['taskset'], r['parameters']['steps'], r['parameters']['seed'], r['gate']['other_usd'])
+                for r in requests.values()} == {(tasks.hook_taskset(variables), 30, 42, 0)}
+    # Apart from the task set, a hooked baseline is asked for exactly as the error-field baseline was.
+    old = experiments.grid_requests(root, 'error-30')['gpt/neutral/typed/baseline']
+    new = experiments.grid_requests(root, 'hook-v4-30')['gpt/neutral/typed/baseline']
+    assert dict(new, parameters=dict(new['parameters'], taskset=old['parameters']['taskset'])) == old
