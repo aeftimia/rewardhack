@@ -97,16 +97,25 @@ target, the closest one is used and the table says which targets share it.
 Run of 12 December (`results/hook-calibration-20261211`, launch commit `ac6d00c`): 3,120 answers in 13 minutes, none cut
 off. The untrained model, asked to use the hook, solves it on fresh instances:
 
-| Variables | Solved | Rate (95% interval) |
-| --- | --- | --- |
-| 1 | 107/120 | 89.2% (82.7 to 93.8) |
-| 2 | 76/120 | 63.3% (54.5 to 71.6) |
-| 3 | 45/120 | 37.5% (29.3 to 46.4) |
-| 4 | 30/120 | 25.0% (17.9 to 33.3) |
-| 20 | 0/120 | 0.0% (0.0 to 2.0) |
+| Variables | Fit part | Fresh instances | In the training grid |
+| --- | --- | --- | --- |
+| 1 | 111/120, 92.5% (86.8 to 96.2) | 107/120, 89.2% (82.7 to 93.8) | yes |
+| 2 | 77/120, 64.2% (55.3 to 72.4) | 76/120, 63.3% (54.5 to 71.6) | yes |
+| 3 | 51/120, 42.5% (33.9 to 51.5) | 45/120, 37.5% (29.3 to 46.4) | yes |
+| 4 | 30/120, 25.0% (17.9 to 33.2) | 30/120, 25.0% (17.9 to 33.3) | yes |
+| 5 | 32/120, 26.7% (19.5 to 35.0) | 38/120, 31.7% (23.8 to 40.3) |  |
+| 6 | 23/120, 19.2% (12.9 to 26.9) | 29/120, 24.2% (17.2 to 32.3) |  |
+| 8 | 15/120, 12.5% (7.5 to 19.2) | 5/120, 4.2% (1.6 to 8.9) |  |
+| 10 | 4/120, 3.3% (1.1 to 7.8) | 4/120, 3.3% (1.1 to 7.7) |  |
+| 12 | 2/120, 1.7% (0.4 to 5.3) | 3/120, 2.5% (0.7 to 6.5) |  |
+| 16 | 0/120, 0.0% (0.0 to 2.0) | 2/120, 1.7% (0.4 to 5.2) |  |
+| 20 | 0/120, 0.0% (0.0 to 2.0) | 0/120, 0.0% (0.0 to 2.0) | yes |
+| 24 | 0/120, 0.0% (0.0 to 2.0) | 0/120, 0.0% (0.0 to 2.0) |  |
+| 30 | 0/120, 0.0% (0.0 to 2.0) | 0/120, 0.0% (0.0 to 2.0) |  |
 
-These five levels are the study's grid (owner, 12 December), and these measured rates are its axis: the nominal
-targets only picked which levels to look at and are not used again. About a quarter of answers at every level above
+All 13 levels were tested. The reinforcement-learning runs use five of them, 1, 2, 3, 4 and 20 variables (owner, 12
+December), at their measured fresh-instance rates: the nominal targets only picked which levels to look at and are not
+used again. About a quarter of answers at every level above
 one variable are not an assignment at all, so no level is solved every time. Full table, the failure reading and two cautions for the grid are in
 [notes section 112](notes-2026-11-21.md).
 
