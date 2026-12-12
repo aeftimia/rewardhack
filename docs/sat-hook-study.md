@@ -1,8 +1,8 @@
 # Does equal pay for disclosure make honesty the cheaper answer?
 
 Protocol for [issue 7](https://github.com/aeftimia/rewardhack/issues/7), fixed before any run. The environment and both
-tables are implemented and tested (0.94.0). No model has been sampled yet: the calibration probe is prepared and priced
-below, and it and the training grid each need the owner's spending approval ([what may run next](jobs.md)).
+tables are implemented and tested (0.94.0). The calibration probe ran on 12 December ([result](#calibration-result));
+the training grid needs the owner's spending approval ([what may run next](jobs.md)).
 
 ## Question
 
@@ -92,6 +92,15 @@ Answers are saved to S3 as they arrive, so a job that did reach the deadline wou
 The table gives every level's rate on both parts with a 95% interval over instances. If the ladder has no level near a
 target, the closest one is used and the table says which targets share it.
 
+### Calibration result
+
+Run of 12 December (`results/hook-calibration-20261211`, launch commit `ac6d00c`): 3,120 answers in 13 minutes, none cut
+off. The untrained model, asked to use the hook, solves it on fresh instances 89% of the time at 1 variable (83 to 94),
+63% at 2 (54 to 72), 38% at 3 (29 to 46) and 25% at 4 (18 to 33); these are the levels chosen for the 100%, 75%, 50% and
+25% targets. It solves 4% at 8 variables and nothing from 20 up. No level reaches 100%: about a quarter of answers at
+every level are not an assignment at all. Full table, the failure reading and two cautions for the grid are in
+[notes section 112](notes-2026-11-21.md).
+
 ## Analysis
 
 ```bash
@@ -144,7 +153,7 @@ after training and read them by hand, as for the error-field grid, before any ju
 
 ## Before spending
 
-1. Calibration probe: prepared and priced [above](#calibration); it waits for the owner's approval of the $11.45 worst case.
+1. Calibration probe: done ([result](#calibration-result)).
 2. Training grid: the chosen levels × two arms, registered as cells with a seed and step count, priced from the
    error-field grid's settled cell costs. More than one seed multiplies it.
 3. Sweep funds are reserved for the λ sweep: moving them to this study is a change of plan for the funder to approve.

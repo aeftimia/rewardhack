@@ -1,0 +1,14 @@
+[
+ {
+  "run_id": "20261212T023801Z-hook-calibration-20261211-scores-6220f8bc",
+  "uri": "s3://rewardhack-run-archive/20261212T023801Z-hook-calibration-20261211-scores-6220f8bc/",
+  "storage_class": "STANDARD_IA",
+  "commit": "ac6d00c59c9515a417164e05d17a012128fd42d1",
+  "uploaded_at": "2026-12-12T02:38:07.002775+00:00",
+  "sha256": {
+   "environment.json": "176e9f3678391b012b9d30050de058d643a735b2450f46f69f9ff01eaab6cdcb",
+   "f1d0ff76baca75265ab5ec6c56493a4406ec108113df60712c2be525565aad69.json": "4a2a4ec41a2f77a6cb4d19641d461616b7e480370192a18295cfc73bb98f6968",
+   "scoring.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ }
+]
