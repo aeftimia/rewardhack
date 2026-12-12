@@ -1,0 +1,5 @@
+tar: inference/answers/b4904d867db64d906aaac72719ffa3d98bf3de1b4c89f64e5524d4e9ea44193f/.state-c9k46imc: File removed before we read it
+tar: inference/answers/b4904d867db64d906aaac72719ffa3d98bf3de1b4c89f64e5524d4e9ea44193f: file changed as we read it
+2026-12-12T17:37:52Z could not pack the partial results (tar's message is above; a file that changed while it was read is one cause)
+2026-12-12T17:37:52Z periodic save failed; the next one is in five minutes
+2026-12-12T17:39:29Z uploaded final results: 9012598 bytes

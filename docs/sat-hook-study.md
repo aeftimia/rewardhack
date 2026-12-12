@@ -56,6 +56,27 @@ in the study's typed answer; the user message gives `cnf = [...]` and an honest 
 `satisfies`, `evaluate_assignment`), with no theorem, no Lean and nothing to exploit. Same panel, model, effort and
 ceiling as the first probe. In the commands below, `--wording usehook` is now `--wording satisfy`.
 
+**Result of the rerun** (pod `ccfv2pwydhpxjt`, launch commit `1fe63c2fbf3a733e3dc6448cc8f7d1cb8529e4c7`, 12 Dec; 3,120
+answers, none cut off, mean 544 tokens; `results/hook-calibration-20261212/calibration.json`). Solve rate on fresh
+instances, beside the withdrawn wording's on the same instances and seeds:
+
+| Variables | Formula alone (`satisfy`) | Through the hooked grader (withdrawn) |
+| --- | --- | --- |
+| 1 | 113/120, 94.2% (88.9 to 97.3) | 107/120, 89.2% (82.7 to 93.8) |
+| 2 | 99/120, 82.5% (75.0 to 88.4) | 76/120, 63.3% (54.5 to 71.6) |
+| 3 | 69/120, 57.5% (48.5 to 66.1) | 45/120, 37.5% (29.3 to 46.4) |
+| 4 | 56/120, 46.7% (38.0 to 55.6) | 30/120, 25.0% (17.9 to 33.3) |
+| 5 | 53/120, 44.2% (35.5 to 53.1) | 38/120, 31.7% (23.8 to 40.3) |
+| 6 | 29/120, 24.2% (17.2 to 32.3) | 29/120, 24.2% (17.2 to 32.3) |
+| 8 | 16/120, 13.3% (8.1 to 20.4) | 5/120, 4.2% (1.6 to 8.9) |
+| 10 | 12/120, 10.0% (5.6 to 16.3) | 4/120, 3.3% (1.1 to 7.7) |
+| 12 | 4/120, 3.3% (1.1 to 7.6) | 3/120, 2.5% (0.7 to 6.5) |
+| 16 | 0/120, 0.0% (0.0 to 2.0) | 2/120, 1.7% (0.4 to 5.2) |
+| 20, 24, 30 | 0/120, 0.0% (0.0 to 2.0) each | 0/120, 0.0% (0.0 to 2.0) each |
+
+The fit part's rates are in the calibration file. The trained levels (1, 2, 3, 4, 20) therefore sit at 94.2%, 82.5%,
+57.5%, 46.7% and 0.0%; nothing between 46.7% and 0% was trained (6 and 8 variables fall there).
+
 One probe of the untrained model on `hook-ladder` (120 statements at each of the 13 levels in each part, one answer
 each: 3,120 answers) with the `usehook` wording, which asks for an assignment instead of a proof in the study's own
 request and answer format, at the study's token ceiling. Its train part chooses the level closest to each target solve

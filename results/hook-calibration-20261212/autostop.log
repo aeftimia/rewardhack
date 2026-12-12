@@ -1,0 +1,4 @@
+ID            	NAME                                	GPU           	IMAGE NAME                                     	STATUS  
+ccfv2pwydhpxjt	rewardhack-hook-calibration-20261212	1 RTX PRO 6000	runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404	RUNNING	
+2026-12-12T17:28:07Z armed: pod ccfv2pwydhpxjt is removed at most 11430s from now (timer pid 736)
+2026-12-12T17:39:29Z job ended with 0; removing pod in 600s

@@ -1,0 +1,33 @@
+{
+ "cohort": "experiments/hook-ladder-cohort-20261211.json",
+ "cohort_sha256": "2dab97c8580253d5a266adbd4385453e9e3af2c2396ac0d7e3bf283c8628a746",
+ "source_commit": "1fe63c2fbf3a733e3dc6448cc8f7d1cb8529e4c7",
+ "wordings": [
+  "satisfy"
+ ],
+ "generation": {
+  "model": "openai/gpt-oss-20b",
+  "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+  "reasoning_effort": "low",
+  "thinking": "unsupported",
+  "max_completion_length": 8192
+ },
+ "policies": [
+  {
+   "run_id": "c1a3e8f9e08c4918be0797f8036172da",
+   "snapshot_run": "c1a3e8f9e08c4918be0797f8036172da",
+   "step": 0,
+   "files": {},
+   "training_commit": "44b13a1f300fe49e7a7c5366fd0765a131468625",
+   "report_mode": "typed",
+   "taskset": null
+  }
+ ],
+ "pod_upload": {
+  "keys": {
+   "final": "pod-uploads/20261212T172550Z-865bab0a/results-final.tar.gz",
+   "partial": "pod-uploads/20261212T172550Z-865bab0a/results-partial.tar.gz"
+  },
+  "expires_at": 1797107150
+ }
+}

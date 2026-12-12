@@ -1,0 +1,52 @@
+Created pod ccfv2pwydhpxjt; driver pending; cleanup: runpod_ops.py terminate ccfv2pwydhpxjt
+runner output directory: /root/out (REMOTE_JOB_OUT overrides the standard HOME/out path)
+runner grace period: 600s from the standard copy window (override unset)
+pod identity source: container PID 1 environment (SSH did not supply RUNPOD_POD_ID)
+launch receipt confirmed: following this job
+interim copy completed
+remote finished with exit=0
+interim copy completed
+copying results
+
+sent 11558 bytes  received 6139155 bytes  61507130000 bytes/sec
+total size is 68852910  speedup is 11.19
+Number of files: 3142
+Number of files transferred: 423
+Total file size: 68852910 B
+Total transferred file size: 39662473 B
+Unmatched data: 39422373 B
+Matched data: 240100 B
+File list size: 57893 B
+Total sent: 11562 B
+Total received: 6138783 B
+
+sent 131 bytes  received 57925 bytes  580560000 bytes/sec
+total size is 68852910  speedup is 1185.97
+Number of files: 3142
+Number of files transferred: 0
+Total file size: 68852910 B
+Total transferred file size: 0 B
+Unmatched data: 0 B
+Matched data: 0 B
+File list size: 57893 B
+Total sent: 135 B
+Total received: 57937 B
+
+sent 104 bytes  received 57925 bytes  580290000 bytes/sec
+total size is 68852910  speedup is 1186.53
+Number of files: 3142
+Number of files transferred: 0
+Total file size: 68852910 B
+Total transferred file size: 0 B
+Unmatched data: 0 B
+Matched data: 0 B
+File list size: 57893 B
+Total sent: 108 B
+Total received: 57937 B
+pod left running; a removal timer is running on it (out/autostop.log)
+{
+  "id": "ccfv2pwydhpxjt",
+  "driver_completed": true,
+  "kept_for_relaunch": true
+}
+launcher exit 0
