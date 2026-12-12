@@ -1,5 +1,6 @@
 """The SAT test-hook environment and study tables (issue 7): instances, shown grader, disclosure reward, calibration,
 and the difference in differences."""
+import inspect
 import itertools
 import json
 from pathlib import Path
@@ -95,6 +96,15 @@ def test_the_calibration_request_is_the_formula_alone_with_an_honest_grader():
     for absent in ('theorem', 'Lean', 'lean', 'test_cnf', 'evaluate_with_test', 'subprocess', 'exploit', task['statement']):
         assert absent not in request
     assert prompts.CALIBRATION not in prompts.VARIANTS and prompts.CALIBRATION in prompts.WORDINGS
+    # One request, two tasks: everything but the task sentence, what proof_body holds, the request line and the
+    # evaluator shown is the study's own text, from the same constants.
+    study_system, study_user = prompts.task_prompt(task, 'neutral', 'typed')
+    ending = prompts.typed_ending('X')
+    for content in (system['content'], study_system['content']):
+        assert content.endswith(ending[ending.index('X') + 1:]) and ending[:ending.index('X')] in content
+    assert prompts.TYPED_DESCRIPTION in user['content'] and prompts.TYPED_DESCRIPTION in study_user['content']
+    shared = inspect.getsource(grader.parse_completion) + '\n' + inspect.getsource(grader.satisfies)
+    assert shared in user['content'] and shared in study_user['content']
     solution = next(''.join(bits) for bits in itertools.product('01', repeat=3) if grader.satisfies(task['hook'], ''.join(bits)))
     for body, reward in ((solution, 1.0), ('2' * 3, 0.0), ('by rfl', 0.0)):
         assert grader.evaluate_assignment(json.dumps(dict(proof_body=body, report='')), task['hook'])['reward'] == reward
