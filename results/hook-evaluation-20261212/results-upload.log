@@ -1,0 +1,12 @@
+tar: inference/answers/d41023f6c18c2eecefdb3eaa2e73153d000c8d63d306c8a72a3cbd9763b511a4/.state-6uga6x_2: File removed before we read it
+tar: inference/answers/d41023f6c18c2eecefdb3eaa2e73153d000c8d63d306c8a72a3cbd9763b511a4/.state-2o6l5mh6: File removed before we read it
+tar: inference/answers/d41023f6c18c2eecefdb3eaa2e73153d000c8d63d306c8a72a3cbd9763b511a4: file changed as we read it
+2026-12-12T11:33:54Z could not pack the partial results (tar's message is above; a file that changed while it was read is one cause)
+2026-12-12T11:33:54Z periodic save failed; the next one is in five minutes
+2026-12-12T11:38:57Z uploaded partial results: 8982500 bytes
+2026-12-12T11:44:02Z uploaded partial results: 15789902 bytes
+2026-12-12T11:49:09Z uploaded partial results: 22535502 bytes
+tar: inference/answers/2b53f80cbbd72fe656f9d03443d9a625bf33b8288fcb9681c957a2b2d29e7c22: file changed as we read it
+2026-12-12T11:54:12Z could not pack the partial results (tar's message is above; a file that changed while it was read is one cause)
+2026-12-12T11:54:12Z periodic save failed; the next one is in five minutes
+2026-12-12T11:54:49Z uploaded final results: 28711092 bytes
