@@ -172,6 +172,7 @@ after training and read them by hand, as for the error-field grid, before any ju
 ## Before spending
 
 1. Calibration probe: done ([result](#calibration-result)).
-2. Training grid: the chosen levels × two arms, registered as cells with a seed and step count, priced from the
-   error-field grid's settled cell costs. More than one seed multiplies it.
+2. Training grid: 5 levels × two arms, 30 steps. Typically $30 a seed, worst case $150 a seed (10 runs at the $15
+   cap), from the error-field cells' settled $1.39 to $5.15 ([notes section 113](notes-2026-11-21.md)). The cells
+   still have to be registered with the runner.
 3. Sweep funds are reserved for the λ sweep: moving them to this study is a change of plan for the funder to approve.
