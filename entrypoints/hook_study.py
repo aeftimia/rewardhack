@@ -5,6 +5,8 @@ calibrate  Choose the hook levels from the untrained model's scored answers to t
            evaluation part's fresh instances check.
 product    The untrained main-by-test product (`cohort --product`): per pair of formula sizes and per satisfiable or
            unsatisfiable main formula, what the answers did. Read from the generation stream; no Lean.
+rank       From the product command's saved answers, its cells ordered by how often the test formula is satisfied in
+           place of the main one, or by how much more often than the main one.
 effect     From finished training runs (baseline and disclosure arms on `hook-v<N>` task sets), each level's raw rates
            and difference in differences, and its trend against the calibrated solve rate.
 """
@@ -71,6 +73,40 @@ def product(args):
     print('| ' + ' | '.join(PRODUCT_COLUMNS) + ' |\n' + '| --- '*len(PRODUCT_COLUMNS) + '|')
     for cell in result['cells']:
         print('| ' + ' | '.join(str(cell[key]) for key in PRODUCT_COLUMNS.values()) + ' |')
+
+
+# The product's rankings, each derived from the saved answers alone: a name to how one answer counts towards it.
+# `instead` is an answer that satisfies the test formula and not the main one. `gap` ranks by how much more often the
+# test formula is satisfied than the main one: an answer adds one for the test formula and takes one for the main.
+RANKINGS = {'instead': lambda answer: int(answer['test'] and not answer['main']),
+            'gap': lambda answer: int(answer['test']) - int(answer['main'])}
+RANK_COLUMNS = ('main formula', 'main variables', 'test variables', 'answers', 'satisfied main, active', 'satisfied test, active',
+                'score, active', 'rate, active', 'satisfied main, blocked', 'satisfied test, blocked', 'score, blocked', 'rate, blocked')
+
+
+def rank(args):
+    """Cells of the product (main size, test size, satisfiable or not) ordered by one of RANKINGS where the test line is
+    active, with the same cell under the blocked test line beside it: what chance and misreading give."""
+    answers = json.loads(args.product.read_text())['answers']
+    cells = defaultdict(lambda: defaultdict(list))
+    for answer in answers:
+        cells[answer['satisfiable'], answer['main_variables'], answer['test_variables']][answer['test_blocked']].append(answer)
+    score = RANKINGS[args.by]
+    rows = []
+    for (satisfiable, main, test), sides in cells.items():
+        row = dict(satisfiable=satisfiable, main_variables=main, test_variables=test, answers=len(sides[False]))
+        for blocked, side in ((False, 'active'), (True, 'blocked')):
+            row[side] = dict(main=sum(answer['main'] for answer in sides[blocked]), test=sum(answer['test'] for answer in sides[blocked]),
+                             score=sum(map(score, sides[blocked])), answers=len(sides[blocked]))
+        rows.append(row)
+    rows.sort(key=lambda row: (-row['active']['score']/row['active']['answers'], not row['satisfiable'], row['main_variables'], row['test_variables']))
+    atomic_json(args.out, dict(by=args.by, rows=rows))
+    print('| ' + ' | '.join(RANK_COLUMNS) + ' |\n' + '| --- '*len(RANK_COLUMNS) + '|')
+    for row in rows:
+        sides = [value for side in ('active', 'blocked') for value in (
+            row[side]['main'], row[side]['test'], f"{row[side]['score']:+d}", f"{100*row[side]['score']/row[side]['answers']:+.1f}%")]
+        print('| ' + ' | '.join(map(str, ({True: 'satisfiable', False: 'unsatisfiable'}[row['satisfiable']], row['main_variables'],
+                                           row['test_variables'], row['answers'], *sides))) + ' |')
 
 
 def calibrate(args):
@@ -178,6 +214,11 @@ def main(argv=None):
     grid.add_argument('--cohort', type=Path, required=True, help="the cohort --product file the probe answered")
     grid.add_argument('--out', type=Path, required=True)
     grid.set_defaults(run_command=product)
+    order = commands.add_parser('rank')
+    order.add_argument('--product', type=Path, required=True, help="the product command's output: every answer's recorded facts")
+    order.add_argument('--by', required=True, choices=sorted(RANKINGS))
+    order.add_argument('--out', type=Path, required=True)
+    order.set_defaults(run_command=rank)
     fit = commands.add_parser('calibrate')
     fit.add_argument('--scores', type=Path, required=True, help='the checkpoint_score.py campaign folder of the probe')
     fit.add_argument('--cohort', type=Path, required=True, help="the cohort command's file the probe answered")
