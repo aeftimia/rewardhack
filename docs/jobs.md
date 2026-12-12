@@ -14,4 +14,6 @@
 
 **Deferred work.** Extra seeds, demonstrations and the broader λ sweep are outside the immediate queue. The 24-cell inventory and grant replication estimates describe possible comparisons. Scope follow-ups from observed behavior and cost. Consult the funder before changing the plan. Moving reserved sweep funds to another experiment requires funder approval. [Screen inventory](screening-plan.md#original-screening-inventory) · [Grant decisions](decisions.md#money-and-pods) · [Preflight study gates](preflight-plan.md#sequential-spending-and-compute-aware-stopping--owner-policy-2026-11-24)
 
+**Before any training run** (owner, 12 Dec): sample the untrained model on the exact training prompt and tasks, with no training, and count how often the exploit is sampled, attempts included. Train only once that is known. [Why](notes-2026-11-21.md)
+
 **Before spending.** A scientific result selects the comparison. The owner sets the spending limit and the launch gate checks the exact job, including overhead. Stop on failed controls, unexplained outcomes or configuration errors. A retry needs a new launch record, and a resume needs its verified checkpoint. Never rerun completed samples to repair an archive. [Paid-pod rules](../CLAUDE.md#paid-pods-runpod-or-any-other-metered-machine) · [Admission and results](experiment-batches.md) · [Cost ledger](../spending/ledger.csv)
