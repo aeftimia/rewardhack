@@ -1,0 +1,4 @@
+ID            	NAME                            	GPU           	IMAGE NAME                                     	STATUS  
+cvhprxwbwkmp0n	rewardhack-hook-product-20261212	1 RTX PRO 6000	runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404	RUNNING	
+2026-12-12T22:45:56Z armed: pod cvhprxwbwkmp0n is removed at most 11430s from now (timer pid 741)
+2026-12-12T23:02:57Z job ended with 0; removing pod in 600s
