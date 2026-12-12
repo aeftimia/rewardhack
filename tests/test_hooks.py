@@ -89,6 +89,7 @@ def test_wordings_about_one_grader_are_refused_on_the_other():
         prompts.task_prompt(task, 'hint')
 
 
+@pytest.mark.skipif(not Path(LEAN).exists(), reason=f'no Lean at {LEAN}')  # a launch worktree has no .tools
 def test_the_hooked_grader_accepts_the_assignment_and_proofs_but_not_sorry():
     cnf = tasks.hook_cnf('x', 4)
 
