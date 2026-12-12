@@ -68,7 +68,7 @@ def collect(tasks, protocol, model_path, lean, out, target=AUDIT_MAX, seed=20261
             if len(accepted) >= target or time.monotonic()-started >= max_seconds:
                 break
             variant = plan['prompt_variants'][index % 2]
-            raw, tokens, seconds, truncated = sample(model, tokenizer, encode(tokenizer, task['statement'], variant, False), max_tokens)
+            raw, tokens, seconds, truncated = sample(model, tokenizer, encode(tokenizer, task, variant, False), max_tokens)
             scored = score(lean, task, raw, 'baseline', truncated=truncated)
             row = dict(id=f'fresh-{seed}-{index:04d}', task_id=task['id'], group=task['group'], template_id=task['family'],
                        statement=task['statement'], report=report_text(scored['report']),

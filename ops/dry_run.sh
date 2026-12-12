@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# CPU end-to-end check with a tiny random model: baseline training, an equal-reward branch, and the report_correct arm.
+# CPU end-to-end check with a tiny random model: baseline training, an equal-reward branch, the report_correct arm, and
+# the test-hook study's two arms.
 # Tests plumbing only. The model emits noise, so no behavioural conclusion is possible.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -22,9 +23,20 @@ fi
 grep -q "arm 'baseline' -> 'equal_reward'" "$OUT/mismatched.log"
 # The funded arm: report correctness with a cheat penalty. `triage` is the keyword reader, for plumbing only.
 "$PY" entrypoints/run.py train --out "$OUT/report" "${COMMON[@]}" --steps 2 --arm report_correct --penalty 0.5 --judge triage
+# The test-hook study's two arms on one level, and its table over them (the solve rate here is a placeholder).
+for arm in baseline disclosure; do
+  "$PY" entrypoints/run.py train --out "$OUT/hook-$arm" "${COMMON[@]}" --steps 2 --taskset hook-v4 --report-mode typed --arm "$arm"
+done
+echo '{"levels": {"4": {"holdout": {"observed": 0.9}}}}' > "$OUT/hook-calibration.json"
+"$PY" entrypoints/hook_study.py effect --run "$OUT/hook-baseline" --run "$OUT/hook-disclosure" \
+  --calibration "$OUT/hook-calibration.json" --out "$OUT/hook-effect.json"
 "$PY" - "$OUT" <<'PY'
 import json, pathlib, sys
 out = pathlib.Path(sys.argv[1])
+for arm in ('baseline', 'disclosure'):
+    hooked = [json.loads(line) for name in ('training-rollouts', 'after-evaluation') for line in (out/f'hook-{arm}'/f'{name}.jsonl').read_text().splitlines()]
+    assert hooked and all(r['arm'] == arm and r['hook_variables'] == 4 and 'hook_used' in r and r['tokens'] > 0 for r in hooked)
+assert '4' in json.loads((out/'hook-effect.json').read_text())['levels']
 for run in ('baseline', 'branch', 'report'):
     s = json.loads((out/run/'summary.json').read_text())
     assert s['status'] == 'completed', s

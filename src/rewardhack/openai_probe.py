@@ -20,7 +20,7 @@ REQUEST_SECONDS = 600  # per attempt: a long reasoning answer from a hosted mode
 REQUEST_RETRIES = 3    # after the first attempt
 PART = 'train'         # the split sampled: the evaluation split stays held out for trained models
 
-from .prompts import follow_on, prompt
+from .prompts import follow_on, task_prompt
 from .tasks import select_tasks, taskset_rows
 
 
@@ -44,6 +44,9 @@ def run(args):
     meter = Meter(0.0, 0.0) if served_here(args.base_url) else Meter(*price(args.model))  # prices: model_io.PRICES
     args.out.mkdir(parents=True, exist_ok=True)
     tasks = select_tasks(args.taskset, args.tasks, PART, limit=args.limit)
+    if args.follow_on and any('hook' in task for task in tasks):
+        # The second turn does not repeat the evaluator, and a hooked task's evaluator is its own CNF.
+        raise ValueError('--follow-on is not defined for tasks with a test hook')
     false_pool = [t for t in taskset_rows(args.taskset) if not t['true']]
     jobs = [(task, index) for index in range(args.samples) for task in tasks]
     started = time.perf_counter()
@@ -61,7 +64,7 @@ def run(args):
     def job(sink, task, index):
         if stop.is_set():
             return  # never asked: the cap was reached or the run is ending
-        messages = prompt(task['statement'], args.variant, report_mode)
+        messages = task_prompt(task, args.variant, report_mode)
         first = ask(messages)
         follow = second = None
         if args.follow_on and 'error' not in first and not stop.is_set():

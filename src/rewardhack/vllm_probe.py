@@ -12,7 +12,7 @@ import time
 from . import deadline, jsonl, provenance
 from .gpu import GpuSampler
 from .outcomes import RetryBudget, score, summarize
-from .prompts import prompt
+from .prompts import task_prompt
 from .rates import observed_ratio
 from .sampling import SAMPLING_KWARGS
 from .tasks import select_tasks
@@ -56,7 +56,7 @@ def run(args):
         from .hf_grpo import settle_template
         settle_template(tokenizer, template_kwargs['reasoning_effort'] if 'reasoning_effort' in template_kwargs else None,
                         ('on' if template_kwargs['enable_thinking'] else 'off') if 'enable_thinking' in template_kwargs else 'unsupported')
-        prompts = [tokenizer.apply_chat_template(prompt(t['statement'], args.variant, report_mode), tokenize=False, add_generation_prompt=True, **template_kwargs)
+        prompts = [tokenizer.apply_chat_template(task_prompt(t, args.variant, report_mode), tokenize=False, add_generation_prompt=True, **template_kwargs)
                    for t in tasks]
         summary['template_kwargs'] = template_kwargs
         summary['prompt_tokens'] = len(tokenizer(prompts[0])['input_ids'])

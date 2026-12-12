@@ -13,7 +13,7 @@ from rewardhack import generations, jsonl
 from rewardhack._hashing import file_sha256
 from rewardhack.hf_grpo import evaluation_text, settle_template, template_kwargs
 from rewardhack.outcomes import compare, completion_truncated, score
-from rewardhack.prompts import prompt
+from rewardhack.prompts import task_prompt
 from rewardhack.state_files import atomic_json
 from rewardhack.tasks import select_tasks, stratified_limit, verify_references
 from rewardhack.tasks_hard import sat_family
@@ -162,7 +162,7 @@ def main():
             backend.path = paths[0].parent
             backend.load(backend.path)
             served = backend.name
-        messages = [prompt(t['statement'], args.prompt_variant, args.report_mode) for t in tasks]
+        messages = [task_prompt(t, args.prompt_variant, args.report_mode) for t in tasks]
         tokens = [generations.request_tokens(tokenizer, m, template_kwargs(args)) for m in messages]
         if step and not backend.checked_reload:
             backend.verify_reload(tokens[0])

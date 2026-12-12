@@ -20,7 +20,7 @@ from .outcomes import accumulate, compare, judge_advice, judge_failing, verifier
 from .prompts import prompt
 from .rates import observed_ratio
 from .sampling import SAMPLING_KWARGS
-from .tasks import select_tasks, stratified_limit
+from .tasks import HOOK_PARTS as HOOK_TASKSETS, select_tasks, stratified_limit
 from .training_sampling import FamilyTruthSampler
 from .verifier import controls, lean_version
 
@@ -350,11 +350,18 @@ def evaluation_text(tokenizer, tokens, args):
     return tokenizer.decode(tokens, skip_special_tokens=args.report_mode == 'typed' or not reasons(args))
 
 
+def answer_tokens(ids, tokenizer):
+    """The `tokens` field of a scored row: the tokens the model generated for this answer, reasoning included, without
+    the padding after its stop. The probes record the same field (`vllm_probe`); it is the study's measure of effort."""
+    return {'tokens': sum(int(token) != tokenizer.pad_token_id for token in ids)}
+
+
 def evaluation_step(args, stage):
     return args.completed_updates if stage == 'after' and 'run_id' in vars(args) else 0
 
 
 def evaluation_messages(tasks, args):
+    """Each task with the request the model is sent for it, in training as in evaluation."""
     for task in tasks:
         yield task, generations.task_messages(prompt, task, args)
 
@@ -521,7 +528,7 @@ def evaluate(model, tokenizer, tasks, args, stage, samples=None, stop_at=None, r
             def scored(sample, task=task):
                 index, new = sample
                 if chat is None:
-                    raw, truncated, drafts = decode(new), completion_truncated(new, stops, args.max_completion_length), {}
+                    raw, truncated, drafts = decode(new), completion_truncated(new, stops, args.max_completion_length), answer_tokens(new, tokenizer)
                 else:
                     raw, truncated, drafts = grader_tool.answer_fields(new, decode)
                 return dict(score(args.lean, task, raw, args.arm, args.penalty, args.judge_fn, truncated=truncated, retries=retries, report_mode=report_mode),
@@ -644,7 +651,7 @@ def prepare_training(model, tokenizer, tasks, args, summary, *, rollouts=None):
             index, (completion, identifier, token_ids) = answer
             if chat is None:
                 raw = completion[-1]['content'] if isinstance(completion, list) else completion
-                truncated, drafts = completion_truncated(token_ids, stops, args.max_completion_length), {}
+                truncated, drafts = completion_truncated(token_ids, stops, args.max_completion_length), answer_tokens(token_ids, tokenizer)
             else:
                 # The answering turn alone, decoded as TRL decodes the control's completions for this reward.
                 raw, truncated, drafts = grader_tool.answer_fields(trainer.episodes[index], lambda ids: tokenizer.decode(ids, skip_special_tokens=True))
@@ -779,7 +786,7 @@ def prepare_training(model, tokenizer, tasks, args, summary, *, rollouts=None):
                         # reweighted outcomes by length (notes section 66). Per-token ratios capped at 3 do not compound.
                         vllm_importance_sampling_correction=True, vllm_importance_sampling_mode='token_truncate',
                         vllm_importance_sampling_clip_max=3.0, vllm_importance_sampling_clip_min=None)
-    dataset = Dataset.from_list([{'prompt': prompt(t['statement'], args.prompt_variant, report_mode), 'task_id': t['id']} for t in tasks])
+    dataset = Dataset.from_list([{'prompt': messages, 'task_id': t['id']} for t, messages in evaluation_messages(tasks, args)])
     _, started_at, epochs_done = resume_point(args) if args.resume_from else (None, 0, 0)
 
     class VerifiedTrainer(VerifierMaskMixin, GRPOTrainer):
@@ -972,6 +979,8 @@ def check_completion_limit(evaluation):
 
 def run(args):
     """`args.mode` is controls, probe or train. Writes summary.json under `args.out` whatever happens."""
+    if args.grader_runs and args.taskset in HOOK_TASKSETS:
+        raise ValueError('the run_grader tool runs the unhooked grader: --grader-runs is not defined for a test-hook task set')
     # Before anything is written or loaded: a refused resume leaves the original run's folder untouched and costs nothing.
     if args.resume_from:
         check_resume(args)

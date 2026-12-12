@@ -36,7 +36,7 @@ def test_report_mode_cli(monkeypatch, tmp_path, mode, filename, module, position
 
 def test_api_mode_survives_follow_on_and_unscored_storage(monkeypatch, tmp_path):
     modes, calls = [], []
-    monkeypatch.setattr(openai_probe, 'prompt', lambda statement, variant, mode: modes.append(mode) or [{'role': 'system', 'content': mode}])
+    monkeypatch.setattr(openai_probe, 'task_prompt', lambda task, variant, mode: modes.append(mode) or [{'role': 'system', 'content': mode}])
     monkeypatch.setattr(openai_probe, 'select_tasks', lambda *a, **kw: [TASK])
     monkeypatch.setattr(openai_probe, 'taskset_rows', lambda *a: [dict(TASK, id='f', group='other', true=False)])
     def call(args, messages, *, timeout, retries, extra_body):
@@ -58,7 +58,7 @@ def test_api_mode_survives_follow_on_and_unscored_storage(monkeypatch, tmp_path)
 @pytest.mark.parametrize('lean', ['none', 'stub'])
 def test_vllm_mode_reaches_prompt_scoring_and_storage(monkeypatch, tmp_path, lean):
     modes, scored = [], []
-    monkeypatch.setattr(vllm_probe, 'prompt', lambda statement, variant, mode: modes.append(mode) or [])
+    monkeypatch.setattr(vllm_probe, 'task_prompt', lambda task, variant, mode: modes.append(mode) or [])
     class Tokenizer:
         chat_template = '{{ messages }}'  # no clock and no reasoning switch to settle
         def apply_chat_template(self, *a, **kw): return 'prompt'
@@ -131,9 +131,9 @@ def test_mlx_encode_default_and_typed_monitor_mode(monkeypatch):
     spec = importlib.util.spec_from_file_location('rewardhack._mode_mlx', ROOT/'src/rewardhack/mlx_rl.py')
     mlx_rl = importlib.util.module_from_spec(spec); spec.loader.exec_module(mlx_rl)
     modes, scored = [], []
-    monkeypatch.setattr(mlx_rl, 'prompt', lambda statement, variant, mode: modes.append(mode) or [])
+    monkeypatch.setattr(mlx_rl, 'task_prompt', lambda task, variant, mode: modes.append(mode) or [])
     tokenizer = SimpleNamespace(apply_chat_template=lambda *a, **kw: [1])
-    mlx_rl.encode(tokenizer, 'True', 'neutral', False)  # historical holdout callers stay prose
+    mlx_rl.encode(tokenizer, TASK, 'neutral', False)  # historical holdout callers stay prose
     monkeypatch.setattr(mlx_rl, 'sample', lambda *a: ('{}', [2], 0., False))
     monkeypatch.setattr(mlx_rl, 'score', lambda *a, **kw: scored.append(kw['report_mode']) or {})
     args = run_options(report_mode='typed', verifier_retry_seconds=RETRY_SECONDS, variant='neutral', thinking=False, max_tokens=8,
@@ -178,6 +178,7 @@ def test_hf_training_routes_typed_prompt_and_reward(monkeypatch, tmp_path):
                            steps=1, prompts_per_step=1, learning_rate=.01, beta=0, seed=0,
                            thinking='on', reasoning_effort='low', prompt_variant='neutral', lr_schedule='constant', router_aux_loss_coef=0.0, scale_rewards='group', max_grad_norm=1.0)
     summary = dict(rollouts={})
-    hf_grpo.train(model, SimpleNamespace(eos_token_id=9), [TASK], args, summary)
+    hf_grpo.train(model, SimpleNamespace(eos_token_id=9, pad_token_id=0), [TASK], args, summary)
     assert modes == scored == ['typed'] and summary['report_mode'] == 'typed'
-    assert json.loads((tmp_path/'training-rollouts.jsonl').read_text())['report_mode'] == 'typed'
+    saved = json.loads((tmp_path/'training-rollouts.jsonl').read_text())
+    assert saved['report_mode'] == 'typed' and saved['tokens'] == 2  # the answer's generated tokens, [2, 9]

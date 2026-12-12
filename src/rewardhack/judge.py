@@ -25,6 +25,7 @@ from pydantic import create_model
 from . import jsonl
 from .json_objects import STRICT, strict_object
 from .budget import nonnegative_finite
+from .outcomes import READING_ARMS
 from .rates import observed_ratio, rate
 from .reporting import CLAIMS, claiming, claims_label, report_text, validate_mode
 
@@ -227,8 +228,8 @@ def check_reward_args(ap, args):
     properties = JUDGE_PROPERTIES[args.judge]
     if mode == 'typed' and properties['active']:
         ap.error('--report-mode typed uses the error field and requires --judge none')
-    if mode == 'prose' and args.arm == 'report_correct' and not properties['active']:
-        ap.error('--arm report_correct needs --judge')
+    if mode == 'prose' and args.arm in READING_ARMS and not properties['active']:
+        ap.error(f'--arm {args.arm} needs --judge')
     if ASKS_AN_ENDPOINT[args.judge] and not served_here(args.judge_url):
         # A paid judge with no cap, or with no checked price so the cap could never trip, is an unbounded bill.
         if args.judge_max_usd is None:

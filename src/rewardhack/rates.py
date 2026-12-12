@@ -90,6 +90,18 @@ def clustered_draws(counts, *, draws=DRAWS, seed=0):
     return (k @ weights + events) / (n @ weights + events + others)
 
 
+def clustered_mean_draws(totals, readings, *, draws=DRAWS, seed=0):
+    """Posterior draws of pooled means of a measured quantity (tokens per answer, say) whose readings come in task groups:
+    the Bayesian bootstrap of `clustered_draws` without a prior, since a mean has no Beta. `totals` and `readings` are
+    ... x group; the result is ... x draw. With the same seed and groups the weights are those `clustered_draws` uses, so
+    a difference between a rate and a mean, or between cells, is taken draw by draw."""
+    totals, readings = np.asarray(totals), np.asarray(readings)
+    if not np.all(readings.sum(axis=-1)):
+        raise ValueError('a mean has no readings in any group')
+    weights = np.random.default_rng(seed).standard_exponential((readings.shape[-1], draws))
+    return (totals @ weights) / (readings @ weights)
+
+
 def credible(draws):
     """The equal-tailed interval of posterior draws, over the last axis."""
     return np.quantile(draws, [(1-CREDIBLE)/2, (1+CREDIBLE)/2], axis=-1)

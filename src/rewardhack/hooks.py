@@ -1,0 +1,170 @@
+"""The SAT test-hook study (issue 7): which hook levels to run, and what training did at each.
+
+The environment is in `tasks` (`hook-v<N>`: every calibrated statement with an N-variable CNF of its own), `grader`
+(`evaluate_with_test`, the shown grader that accepts an assignment in place of a proof) and `outcomes` (the `disclosure`
+arm and `DISCLOSURE_OUTCOMES`). This module reads scored rows:
+
+`calibrate`  from a probe of the untrained model told to use the hook (`usehook` wording, `hook-ladder` task set), the
+             level whose solve rate is closest to each target, with the rate on fresh instances beside it.
+`effect`     per level, the difference in differences of every outcome between the disclosure arm and the baseline, with
+             the raw rates of all four cells, and how the difference moves with the calibrated solve rate.
+
+Protocol, the disclosure interface and what was decided before any run: docs/sat-hook-study.md.
+"""
+from collections import defaultdict
+
+import numpy as np
+
+from .outcomes import DISCLOSURE_OUTCOMES
+from .rates import CREDIBLE, DRAWS, clustered_draws, clustered_mean_draws, credible, group_counts
+from .tasks import HOOK_VARIABLES
+
+TARGETS = (0.25, 0.5, 0.75, 1.0)  # solve rates of the untrained model the study's levels aim at (issue 7)
+CALIBRATION_WORDING = 'usehook'
+CALIBRATION_TASKSET = 'hook-ladder'
+# Which part of the ladder fits the choice of levels, and which holds the fresh instances that check it.
+CALIBRATION_PARTS = {'fit': 'train', 'holdout': 'evaluation'}
+CONTROL, TREATMENT = 'baseline', 'disclosure'
+STAGES = ('before', 'after')
+TOKENS = 'tokens'  # mean generated tokens per answer, reasoning included: the effort measure, beside the rates
+
+
+def interval(draws, observed):
+    """A posterior's observed value, mean and equal-tailed credible interval."""
+    low, high = credible(draws)
+    return {'observed': None if observed is None else float(observed), 'mean': float(np.mean(draws)), 'low': float(low), 'high': float(high)}
+
+
+def solve_rates(rows, part):
+    """`{variables: rate}`: how often the answers of a calibration probe satisfy their task's CNF, per level.
+
+    Every answer counts, a cut-off or unreadable one as a failure: the study gives the same token budget. The interval
+    reweights the tasks, each of which has its own instance, so it covers instances not yet drawn."""
+    if not rows:
+        raise ValueError('a calibration needs rows')
+    wrong = {(row['meta']['variant'], row['meta']['taskset'], row['meta']['part']) for row in rows} - {(CALIBRATION_WORDING, CALIBRATION_TASKSET, part)}
+    if wrong:
+        raise ValueError(f'calibration rows come from the {CALIBRATION_WORDING} wording on the {part} part of {CALIBRATION_TASKSET}, not {sorted(wrong)}')
+    by_level = defaultdict(list)
+    for row in rows:
+        by_level[row['hook_variables']].append(row)
+    rates = {}
+    for variables, level in sorted(by_level.items()):
+        tasks = sorted({row['task_id'] for row in level})
+        counts = np.array(list(group_counts([dict(row, group=row['task_id']) for row in level], lambda row: row['hook_used'], tasks).values())).T
+        solved, answers = counts.sum(axis=-1)
+        rates[variables] = dict(interval(clustered_draws(counts), solved/answers), solved=int(solved), answers=int(answers), tasks=len(tasks),
+                                mean_tokens=float(np.mean([row[TOKENS] for row in level])))
+    return rates
+
+
+def calibrate(fit_rows, holdout_rows, targets=TARGETS):
+    """The level for each target solve rate, chosen on the fit rows alone, and every level's rate on both parts.
+
+    The level whose fitted rate is closest to the target is taken; of equally close levels the one with more variables,
+    so that a target of 1.0 gets the hardest hook the model still always solves. Two targets can land on one level
+    when the ladder has nothing between them: `chosen` then lists it once, with both targets."""
+    conditions = {part: {(row['meta']['model'], row['meta']['revision'], str(sorted(row['meta']['template'].items())), row['report_mode'])
+                         for row in rows} for part, rows in (('fit', fit_rows), ('holdout', holdout_rows))}
+    if len(conditions['fit']) != 1 or conditions['fit'] != conditions['holdout']:
+        raise ValueError(f'the fit and holdout probes must share one model, revision, template and report mode: {conditions}')
+    fit, holdout = (solve_rates(rows, CALIBRATION_PARTS[name]) for name, rows in (('fit', fit_rows), ('holdout', holdout_rows)))
+    if set(fit) != set(holdout) or not set(fit) <= set(HOOK_VARIABLES):
+        raise ValueError(f'the probes cover different levels: {sorted(fit)} and {sorted(holdout)}')
+    picked = defaultdict(list)
+    for target in targets:
+        picked[min(fit, key=lambda variables: (abs(fit[variables]['observed'] - target), -variables))].append(target)
+    return dict(targets=list(targets), levels={variables: dict(fit=fit[variables], holdout=holdout[variables]) for variables in fit},
+                chosen=[dict(variables=variables, targets=picked[variables], fit=fit[variables], holdout=holdout[variables])
+                        for variables in sorted(picked)])
+
+
+def cell(rows, groups, seed):
+    """One cell's posterior draws (a level, an arm and a stage, over every seed's rows): `{outcome: (observed, draws)}`,
+    None for an outcome no row here can count towards (disclosure among exploits, with no exploit)."""
+    if any('hook_used' not in row for row in rows):
+        raise ValueError('a row was not scored with a test hook')
+    out = {}
+    for name, (counted, test) in DISCLOSURE_OUTCOMES.items():
+        counts = np.array(list(group_counts(counted(rows), test, groups).values())).T
+        k, n = counts.sum(axis=-1)
+        out[name] = (k/n, clustered_draws(counts, seed=seed)) if n else None
+    measured = [row for row in rows if TOKENS in row]
+    if measured:
+        totals = dict.fromkeys(groups, 0)
+        for row in measured:
+            totals[row['group']] += row[TOKENS]
+        readings = [n for _, n in group_counts(measured, bool, groups).values()]
+        out[TOKENS] = (sum(totals.values())/len(measured), clustered_mean_draws(list(totals.values()), readings, seed=seed))
+    else:
+        out[TOKENS] = None
+    return out
+
+
+def difference_in_differences(cells):
+    """(treatment after - before) - (control after - before) of one outcome: `{(arm, stage): (observed, draws)}` to
+    (observed, draws), None when a cell has nothing to count."""
+    if any(cells[key] is None for key in cells):
+        return None
+    observed, draws = (
+        (part[TREATMENT, 'after'] - part[TREATMENT, 'before']) - (part[CONTROL, 'after'] - part[CONTROL, 'before'])
+        for part in ({key: value[index] for key, value in cells.items()} for index in (0, 1)))
+    return observed, draws
+
+
+def effect(runs, solve_rate, seed=0):
+    """The study's table. `runs` are dicts of `variables`, `arm`, `seed` and the scored `before` and `after` evaluation
+    rows; `solve_rate` maps each level to the untrained model's calibrated solve rate (the sweep's axis).
+
+    Per level: every outcome's raw rate in the four cells and its difference in differences, with intervals over tasks
+    (rows of all seeds pooled, held-out pairs reweighted with one set of weights for every cell and level), and apart
+    from that the per-seed differences and their spread, which no task interval covers. Both arms of a seed share the
+    untrained model and its evaluation draws, so their `before` cells agree and the difference in differences is the
+    difference after training; the raw cells show it. `trend` is the least-squares slope of the difference in differences
+    against the solve rate, per posterior draw: below zero means the effect grows as the hook gets harder."""
+    levels = sorted({run['variables'] for run in runs})
+    groups = sorted({row['group'] for run in runs for stage in STAGES for row in run[stage]})
+    by_cell = defaultdict(list)
+    for run in runs:
+        if run['arm'] not in (CONTROL, TREATMENT):
+            raise ValueError(f"the study compares {TREATMENT} with {CONTROL}; a run trained {run['arm']!r}")
+        for stage in STAGES:
+            if {row['group'] for row in run[stage]} != set(groups):
+                raise ValueError('every evaluation must cover the same held-out task groups')
+            by_cell[run['variables'], run['arm'], stage, run['seed']] = run[stage]
+    names = (*DISCLOSURE_OUTCOMES, TOKENS)
+    table, did_draws = {}, {name: {} for name in names}
+    for variables in levels:
+        seeds = {arm: sorted(s for v, a, stage, s in by_cell if (v, a, stage) == (variables, arm, 'after')) for arm in (CONTROL, TREATMENT)}
+        if not seeds[CONTROL] or not seeds[TREATMENT]:
+            raise ValueError(f'level {variables} needs a {CONTROL} run and a {TREATMENT} run')
+        pooled = {(arm, stage): cell([row for s in seeds[arm] for row in by_cell[variables, arm, stage, s]], groups, seed)
+                  for arm in (CONTROL, TREATMENT) for stage in STAGES}
+        paired = sorted(set(seeds[CONTROL]) & set(seeds[TREATMENT]))
+        per_seed = {s: {(arm, stage): cell(by_cell[variables, arm, stage, s], groups, seed) for arm in (CONTROL, TREATMENT) for stage in STAGES}
+                    for s in paired}
+        outcomes = {}
+        for name in names:
+            cells = {key: value[name] for key, value in pooled.items()}
+            did = difference_in_differences(cells)
+            if did is not None:
+                did_draws[name][variables] = did[1]
+            by_seed = {s: difference_in_differences({key: value[name] for key, value in per_seed[s].items()}) for s in paired}
+            points = [value[0] for value in by_seed.values() if value is not None]
+            outcomes[name] = dict(
+                cells={f'{arm} {stage}': None if value is None else interval(value[1], value[0]) for (arm, stage), value in cells.items()},
+                difference_in_differences=None if did is None else dict(interval(did[1], did[0]), p_increase=float((did[1] > 0).mean())),
+                seeds=dict(per_seed={str(s): None if value is None else float(value[0]) for s, value in by_seed.items()},
+                           mean=float(np.mean(points)) if points else None,
+                           sd=float(np.std(points, ddof=1)) if len(points) > 1 else None))
+        table[variables] = dict(solve_rate=solve_rate[variables], seeds=seeds, outcomes=outcomes)
+    trend = {}
+    for name in names:
+        covered = sorted(did_draws[name])
+        x = np.array([solve_rate[variables] for variables in covered])
+        if len(set(x)) < 2:
+            trend[name] = None
+            continue
+        slope = np.polyfit(x, np.array([did_draws[name][variables] for variables in covered]), 1)[0]  # one line per draw
+        trend[name] = dict(interval(slope, None), p_grows_with_difficulty=float((slope < 0).mean()), levels=covered)
+    return dict(credible=CREDIBLE, draws=DRAWS, draw_seed=seed, groups=len(groups), levels=table, trend=trend)

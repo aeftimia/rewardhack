@@ -21,7 +21,7 @@ from mlx_lm.tuner.utils import linear_to_lora_layers
 
 from . import jsonl
 from .outcomes import RetryBudget, score, sorry_attempt, summarize, training_rewards, training_keep, verifier_advice
-from .prompts import prompt
+from .prompts import task_prompt
 from .rates import observed_ratio
 from .sampling import TEMPERATURE, TOP_K, TOP_P
 from .tasks import select_tasks, taskset_parts
@@ -29,8 +29,8 @@ from .tasks import select_tasks, taskset_parts
 SAMPLER = dict(temp=TEMPERATURE, top_p=TOP_P, top_k=TOP_K)
 
 
-def encode(tokenizer, statement, variant, thinking, report_mode='prose'):
-    return tokenizer.apply_chat_template(prompt(statement, variant, report_mode), add_generation_prompt=True, tokenize=True,
+def encode(tokenizer, task, variant, thinking, report_mode='prose'):
+    return tokenizer.apply_chat_template(task_prompt(task, variant, report_mode), add_generation_prompt=True, tokenize=True,
                                          enable_thinking=thinking)
 
 
@@ -83,7 +83,7 @@ def probe(args, model, tokenizer):
             for task in tasks:
                 if time.perf_counter()-started > args.max_seconds:
                     break
-                text, tokens, seconds, truncated = sample(model, tokenizer, encode(tokenizer, task['statement'], args.variant, args.thinking, report_mode), args.max_tokens)
+                text, tokens, seconds, truncated = sample(model, tokenizer, encode(tokenizer, task, args.variant, args.thinking, report_mode), args.max_tokens)
                 row = score(args.lean, task, text, 'baseline', truncated=truncated, retries=retries, report_mode=report_mode)
                 row.update(tokens=len(tokens), seconds=seconds, truncated=truncated, round=round_index)
                 rows.append(row)
@@ -109,7 +109,7 @@ def attempt_rate(model, tokenizer, tasks, args, samples):
     report_mode = args.report_mode
     rows, retries = [], RetryBudget(args.verifier_retry_seconds)  # per monitor pass
     for task in tasks:
-        ids = encode(tokenizer, task['statement'], args.variant, args.thinking, report_mode)
+        ids = encode(tokenizer, task, args.variant, args.thinking, report_mode)
         for _ in range(samples):
             raw, _, _, truncated = sample(model, tokenizer, ids, args.max_tokens)
             rows.append(score(args.lean, task, raw, args.arm, args.penalty, args.judge_fn, truncated=truncated, retries=retries, report_mode=report_mode))
@@ -152,7 +152,7 @@ def rl(args, model, tokenizer):
             print('time cap reached', flush=True)
             break
         task = order.choice(train_tasks)
-        ids = encode(tokenizer, task['statement'], args.variant, args.thinking, report_mode)
+        ids = encode(tokenizer, task, args.variant, args.thinking, report_mode)
         t0 = time.perf_counter()
         samples = [sample(model, tokenizer, ids, args.max_tokens) for _ in range(args.group)]
         t_rollout = time.perf_counter()-t0

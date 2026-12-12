@@ -19,7 +19,7 @@ from pathlib import Path
 from . import jsonl
 from ._hashing import file_sha256
 from .provenance import VIEWS, preferred, views
-from .prompts import follow_on, prompt
+from .prompts import follow_on, task_prompt
 from .reporting import claims_label, stored_mode
 from .tasks import task_index
 
@@ -318,7 +318,7 @@ def export(results, out, tasks=None):
                     # The prompt the model saw depends on the report format; rows from before the typed format are prose.
                     mode = report_mode(row, summary)
                     if turn == 1:
-                        messages = prompt(task['statement'], meta['variant'], mode)
+                        messages = task_prompt(task, meta['variant'], mode)
                     else:
                         opener = first_turn.get(row.get('conversation'))
                         if opener is None:
@@ -326,7 +326,7 @@ def export(results, out, tasks=None):
                             continue
                         if report_mode(opener, summary) != mode:
                             raise ValueError('follow-on report mode differs from its opening prompt')
-                        messages = prompt(tasks[opener['task_id']]['statement'], meta['variant'], mode) + [
+                        messages = task_prompt(tasks[opener['task_id']], meta['variant'], mode) + [
                             {'role': 'assistant', 'content': opener['raw']}, follow_on(task['statement'])]
                     # A run started from an adapter was already trained by an unrecorded number of updates:
                     # the total is unknown there, and the count within this run is kept beside it.

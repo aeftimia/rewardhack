@@ -26,7 +26,9 @@ def validate_archived_resume(trainer, check, args):
 
 
 def task_messages(render, task, args):
-    return render(task['statement'], args.prompt_variant, args.report_mode)
+    # A task's test hook is passed only when it has one, so an archived trainer's `prompt`, which takes none, still renders.
+    hook = {'hook': task['hook']} if 'hook' in task else {}
+    return render(task['statement'], args.prompt_variant, args.report_mode, **hook)
 
 
 def request_tokens(tokenizer, chat, template):

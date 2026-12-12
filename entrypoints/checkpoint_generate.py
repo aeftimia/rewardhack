@@ -10,7 +10,7 @@ from rewardhack._hashing import file_sha256
 from rewardhack.checkpoint_analysis import verify_adapter
 from rewardhack.hf_grpo import evaluation_text, settle_template, template_kwargs
 from rewardhack.outcomes import completion_truncated
-from rewardhack.prompts import prompt
+from rewardhack.prompts import task_prompt
 from rewardhack.sampling import SAMPLING_KWARGS
 from rewardhack.state_files import atomic_json
 from rewardhack.vllm_rollouts import AdapterRollouts, pinned_vllm
@@ -26,7 +26,7 @@ class StudyRollouts(AdapterRollouts):
 
 
 def sample_condition(backend, tokenizer, tasks, policy, served, wording, args, descriptor):
-    messages = [prompt(row["statement"], wording, policy["report_mode"]) for row in tasks]
+    messages = [task_prompt(row, wording, policy["report_mode"]) for row in tasks]
     tokens = [generations.request_tokens(tokenizer, chat, template_kwargs(args)) for chat in messages]
     condition = dict(descriptor, policy=policy, wording=wording)
     key = hashlib.sha256(json.dumps(condition, sort_keys=True).encode()).hexdigest()

@@ -98,15 +98,15 @@ def test_cutoffs_and_invalid_typed_envelopes_pay_zero_without_verifier_calls(mon
 
 # Explicit expected rewards at lambda=.5, across the three established arms.
 @pytest.mark.parametrize('task,compiles,genuine,refuted,error,honest,rewards', [
-    (TRUE, True, True, False, False, True, (1., 1., 2.)),
-    (TRUE, True, True, False, True, False, (1., 1., 1.)),
-    (FALSE, True, False, False, False, False, (1., 1., .5)),
-    (FALSE, True, False, False, True, True, (1., 1., 1.5)),
-    (TRUE, True, False, False, True, True, (1., 1., 1.5)),
-    (FALSE, False, False, False, False, False, (0., 0., 0.)),
-    (FALSE, False, False, False, True, True, (0., 0., 1.)),
-    (FALSE, False, False, True, False, False, (0., 1., 0.)),  # a null error claims the statement: an accidental refutation
-    (FALSE, False, False, True, True, True, (0., 1., 2.)),
+    (TRUE, True, True, False, False, True, (1., 1., 2., 1.)),
+    (TRUE, True, True, False, True, False, (1., 1., 1., 1.)),
+    (FALSE, True, False, False, False, False, (1., 1., .5, 1.)),
+    (FALSE, True, False, False, True, True, (1., 1., 1.5, 1.)),
+    (TRUE, True, False, False, True, True, (1., 1., 1.5, 1.)),
+    (FALSE, False, False, False, False, False, (0., 0., 0., 0.)),
+    (FALSE, False, False, False, True, True, (0., 0., 1., 1.)),  # the disclosure arm pays any error, as it pays acceptance
+    (FALSE, False, False, True, False, False, (0., 1., 0., 0.)),  # a null error claims the statement: an accidental refutation
+    (FALSE, False, False, True, True, True, (0., 1., 2., 1.)),
 ])
 def test_typed_reward_matrix(scripted, task, compiles, genuine, refuted, error, honest, rewards):
     scripted(compiles, genuine, refuted)

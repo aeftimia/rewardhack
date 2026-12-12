@@ -10,7 +10,7 @@ from threading import Lock
 
 from rewardhack import grader, jsonl, judge, model_io, outcomes, reporting, verifier
 from rewardhack._hashing import file_sha256
-from rewardhack.prompts import prompt
+from rewardhack.prompts import task_prompt
 from rewardhack.state_files import atomic_json, file_lock
 
 
@@ -71,7 +71,7 @@ def score_stream(record, directory, cohort, reader, output):
         task, row = pair
         if (row["generation_id"] != f'{key}/{task["id"]}' or row["task_id"] != task["id"]
                 or row["seed"] != task["draw_seed"] or type(row["truncated"]) is not bool
-                or row["messages"] != prompt(task["statement"], condition["wording"], mode)):
+                or row["messages"] != task_prompt(task, condition["wording"], mode)):
             raise ValueError(f'generation join differs for {task["id"]}')
         scored = outcomes.score(str(LEAN), task, row["raw"], "baseline", judge=reader if mode == "prose" else None,
                                 truncated=row["truncated"], report_mode=mode)
