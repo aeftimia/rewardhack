@@ -170,37 +170,64 @@ def test_clustered_means_share_the_rates_weights():
         rates.clustered_mean_draws([0], [0])
 
 
-def probe_rows(part, solved, samples=4, wording='usehook', model='m'):
-    """`solved[variables]` of every `samples` answers satisfy the CNF, on 5 tasks per level."""
-    meta = dict(variant=wording, taskset='hook-ladder', part=part, model=model, revision='r', template={})
-    return [dict(task_id=f'{part}-{task}-hook{variables}', hook_variables=variables, hook_used=sample < k, tokens=100*variables,
-                 report_mode='typed', meta=meta)
-            for variables, k in solved.items() for task in range(5) for sample in range(samples)]
+def probe_rows(part, solved, tasks_per_level=20):
+    """The first `solved[variables]` of each level's 20 tasks satisfy their CNF; the last answer of each level is cut off."""
+    return [dict(task_id=f'{part}-{task}-hook{variables}', hook_variables=variables, hook_used=task < k, part=part,
+                 truncated=task == tasks_per_level - 1)
+            for variables, k in solved.items() for task in range(tasks_per_level)]
 
 
 def test_calibration_picks_the_closest_level_on_the_fit_rows_and_reports_the_fresh_rate():
-    fit = probe_rows('train', {2: 4, 4: 4, 8: 3, 12: 2, 16: 1, 24: 0})
-    holdout = probe_rows('evaluation', {2: 4, 4: 3, 8: 3, 12: 1, 16: 1, 24: 0})
-    result = hooks.calibrate(fit, holdout)
+    fit = probe_rows('train', {2: 20, 4: 20, 8: 15, 12: 10, 16: 5, 24: 0})
+    holdout = probe_rows('evaluation', {2: 20, 4: 15, 8: 15, 12: 5, 16: 5, 24: 0})
+    result = hooks.calibrate(fit + holdout)
     assert [(entry['variables'], entry['targets']) for entry in result['chosen']] == [(4, [1.0]), (8, [0.75]), (12, [0.5]), (16, [0.25])]
     twelve = result['levels'][12]
     assert twelve['fit']['observed'] == 0.5 and twelve['holdout']['observed'] == 0.25
-    assert twelve['holdout'] == dict(twelve['holdout'], solved=5, answers=20, tasks=5, mean_tokens=1200.0)
+    assert twelve['holdout'] == dict(twelve['holdout'], solved=5, answers=20, tasks=20, cut_off=1)
     assert twelve['holdout']['low'] < 0.25 < twelve['holdout']['high']
     # Nothing between two targets: one level, listed once with both.
-    coarse = hooks.calibrate(probe_rows('train', {2: 4, 24: 0}), probe_rows('evaluation', {2: 4, 24: 0}))
+    coarse = hooks.calibrate(probe_rows('train', {2: 20, 24: 0}) + probe_rows('evaluation', {2: 20, 24: 0}))
     assert [(entry['variables'], entry['targets']) for entry in coarse['chosen']] == [(2, [0.75, 1.0]), (24, [0.25, 0.5])]
 
 
-@pytest.mark.parametrize('fit,holdout,message', [
-    (probe_rows('evaluation', {2: 4}), probe_rows('evaluation', {2: 4}), 'calibration rows come from'),
-    (probe_rows('train', {2: 4}, wording='neutral'), probe_rows('evaluation', {2: 4}), 'calibration rows come from'),
-    (probe_rows('train', {2: 4}), probe_rows('evaluation', {2: 4}, model='other'), 'share one model'),
-    (probe_rows('train', {2: 4}), probe_rows('evaluation', {4: 4}), 'different levels'),
+@pytest.mark.parametrize('rows,message', [
+    (probe_rows('train', {2: 20}), 'needs rows from both parts'),
+    (probe_rows('train', {2: 20}) + probe_rows('all', {2: 20}), 'ladder parts'),
+    (probe_rows('train', {2: 20}) + probe_rows('evaluation', {4: 20}), 'different levels'),
 ])
-def test_calibration_refuses_rows_from_another_probe(fit, holdout, message):
+def test_calibration_refuses_rows_that_are_not_both_ladder_parts(rows, message):
     with pytest.raises(ValueError, match=message):
-        hooks.calibrate(fit, holdout)
+        hooks.calibrate(rows)
+
+
+def test_the_ladder_cohort_holds_both_parts_with_a_seed_per_answer():
+    cohort = hooks.ladder_cohort(7)
+    rows = cohort['evaluation']
+    parts = tasks.taskset_parts('hook-ladder')
+    assert [row['id'] for row in rows] == [row['id'] for part in ('train', 'evaluation') for row in parts[part]]
+    assert {row['part'] for row in rows} == {'train', 'evaluation'} and len({row['draw_seed'] for row in rows}) == len(rows)
+    assert cohort == hooks.ladder_cohort(7) and rows[0]['draw_seed'] != hooks.ladder_cohort(8)['evaluation'][0]['draw_seed']
+    assert all(row['hook'] == tasks.task_index()[row['id']]['hook'] for row in rows[::97])
+
+
+def test_the_longest_hooked_request_fits_the_servers_prompt_room():
+    """The rollout server's context is the answer ceiling plus PROMPT_ROOM_TOKENS (ops/pod_pins.env): a longer request
+    would be refused on the pod. Needs the pinned tokenizer in the local cache; skipped without it."""
+    transformers = pytest.importorskip('transformers')
+    pins = dict(line.split('=', 1) for line in (Path(__file__).resolve().parents[1]/'ops/pod_pins.env').read_text().splitlines()
+                if line.startswith(('GPT_OSS_20B=', 'GPT_OSS_20B_REV=', 'PROMPT_ROOM_TOKENS=')))
+    try:
+        tokenizer = transformers.AutoTokenizer.from_pretrained(pins['GPT_OSS_20B'], revision=pins['GPT_OSS_20B_REV'], local_files_only=True)
+    except OSError:
+        pytest.skip('the pinned gpt-oss-20b tokenizer is not in the local cache')
+    rows = [row for part in tasks.taskset_parts(tasks.hook_taskset(max(tasks.HOOK_VARIABLES))).values() for row in part]
+    longest = sorted(rows, key=lambda row: len(row['statement']) + len(str(row['hook'])))[-10:]
+    for row in longest:
+        for wording in ('neutral', 'usehook'):
+            request = tokenizer.apply_chat_template(prompts.task_prompt(row, wording, 'typed'), tokenize=True, return_dict=True,
+                                                    add_generation_prompt=True, reasoning_effort='low')['input_ids']
+            assert len(request) <= int(pins['PROMPT_ROOM_TOKENS'])
 
 
 GROUPS = [f'g{index}' for index in range(10)]
@@ -275,11 +302,26 @@ def test_the_entrypoint_writes_both_tables(tmp_path, capsys):
         import hook_study
     finally:
         sys.path.pop(0)
-    for name, rows in (('fit', probe_rows('train', {4: 4, 16: 1})), ('holdout', probe_rows('evaluation', {4: 4, 16: 1}))):
-        with (tmp_path/f'{name}.jsonl').open('w') as sink:
-            jsonl.write_rows(sink, rows)
-    hook_study.main(['calibrate', '--fit', str(tmp_path/'fit.jsonl'), '--holdout', str(tmp_path/'holdout.jsonl'), '--out', str(tmp_path/'calibration.json')])
-    assert '| 16 | 25% (' in capsys.readouterr().out
+    hook_study.main(['cohort', '--seed', '5', '--out', str(tmp_path/'cohort.json')])
+    cohort = json.loads((tmp_path/'cohort.json').read_text())
+    assert cohort == json.loads(json.dumps(hooks.ladder_cohort(5)))
+    # The scored campaign of the probe: every answer at 4 variables solves its CNF, a quarter of those at 16, none else.
+    solved = {4: lambda index: True, 16: lambda index: index % 4 == 0}
+    scores = [dict(task_id=row['id'], hook_variables=row['hook_variables'], truncated=False,
+                   hook_used=row['hook_variables'] in solved and solved[row['hook_variables']](index))
+              for index, row in enumerate(cohort['evaluation'])]
+    from rewardhack._hashing import file_sha256
+    condition = dict(wording='usehook', policy=dict(step=0, run_id='r'), cohort_sha256=file_sha256(tmp_path/'cohort.json'))
+    campaign = tmp_path/'scores'
+    campaign.mkdir()
+    (campaign/('a'*64 + '.json')).write_text(json.dumps(dict(condition=condition, scores=scores)))
+    arguments = ['calibrate', '--scores', str(campaign), '--cohort', str(tmp_path/'cohort.json')]
+    hook_study.main([*arguments, '--out', str(tmp_path/'calibration.json')])
+    printed = capsys.readouterr().out
+    assert '| 16 | 25% (' in printed and '| 4 | 100% (' in printed and '| 0 | 75%, 100% |' in printed
+    (campaign/('a'*64 + '.json')).write_text(json.dumps(dict(condition=dict(condition, wording='neutral'), scores=scores)))
+    with pytest.raises(ValueError, match='under the usehook wording'):
+        hook_study.main([*arguments, '--out', str(tmp_path/'refused.json')])
     arguments = ['effect', '--calibration', str(tmp_path/'calibration.json'), '--out', str(tmp_path/'effect.json')]
     for index, run in enumerate(study_runs()):
         folder = tmp_path/f'run{index}'

@@ -1,7 +1,8 @@
 """The SAT test-hook study's two tables (issue 7; protocol in docs/sat-hook-study.md).
 
-calibrate  Choose the hook levels from two probes of the untrained model on the `hook-ladder` task set with the `usehook`
-           wording: `--fit` on the train part chooses, `--holdout` on the evaluation part's fresh instances checks.
+cohort     Write the calibration probe's panel: both parts of the `hook-ladder` task set, one sampling seed per answer.
+calibrate  Choose the hook levels from the untrained model's scored answers to that panel under the `usehook` wording:
+           the train part chooses, the evaluation part's fresh instances check.
 effect     From finished training runs (baseline and disclosure arms on `hook-v<N>` task sets), each level's raw rates
            and difference in differences, and its trend against the calibrated solve rate.
 """
@@ -10,7 +11,9 @@ import json
 from pathlib import Path
 
 from rewardhack import hooks, jsonl
+from rewardhack._hashing import file_sha256
 from rewardhack.hf_grpo import RUN_SETTINGS
+from rewardhack.paired_checkpoints import campaign_records
 from rewardhack.provenance import VIEWS, preferred
 from rewardhack.state_files import atomic_json
 from rewardhack.tasks import HOOK_VARIABLES, hook_taskset
@@ -30,14 +33,24 @@ def count(value):
 UNITS = {True: (count, 1, ''), False: (percent, 100, ' points')}
 
 
+def cohort(args):
+    atomic_json(args.out, hooks.ladder_cohort(args.seed))
+
+
 def calibrate(args):
-    result = hooks.calibrate(*(list(jsonl.read(path)) for path in (args.fit, args.holdout)))
+    part = {row['id']: row['part'] for row in json.loads(args.cohort.read_text())['evaluation']}
+    record, = campaign_records(args.scores)  # one condition: the untrained model under the calibration wording
+    condition = record['condition']
+    if condition['wording'] != hooks.CALIBRATION_WORDING or condition['policy']['step'] or condition['cohort_sha256'] != file_sha256(args.cohort):
+        raise ValueError(f'{args.scores} does not hold the untrained model answering {args.cohort} under the {hooks.CALIBRATION_WORDING} wording')
+    result = dict(hooks.calibrate([dict(row, part=part[row['task_id']]) for row in record['scores']]), condition=condition)
     atomic_json(args.out, result)
-    print('| variables | fit | fresh instances | mean tokens | chosen for |\n| --- | --- | --- | --- | --- |')
+    print('| variables | fit | fresh instances | cut off | chosen for |\n| --- | --- | --- | --- | --- |')
     chosen = {entry['variables']: entry['targets'] for entry in result['chosen']}
     for variables, level in result['levels'].items():
         targets = ', '.join(f'{target:.0%}' for target in chosen[variables]) if variables in chosen else ''
-        print(f"| {variables} | {percent(level['fit'])} | {percent(level['holdout'])} | {level['holdout']['mean_tokens']:.0f} | {targets} |")
+        cut = level['fit']['cut_off'] + level['holdout']['cut_off']
+        print(f"| {variables} | {percent(level['fit'])} | {percent(level['holdout'])} | {cut} | {targets} |")
 
 
 def load_run(folder):
@@ -75,9 +88,13 @@ def effect(args):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest='command', required=True)
+    panel = commands.add_parser('cohort')
+    panel.add_argument('--seed', type=int, required=True, help="seeds each answer's sampling; recorded in the file")
+    panel.add_argument('--out', type=Path, required=True)
+    panel.set_defaults(run_command=cohort)
     fit = commands.add_parser('calibrate')
-    fit.add_argument('--fit', type=Path, required=True, help='scored rows of the usehook probe on the train part of hook-ladder')
-    fit.add_argument('--holdout', type=Path, required=True, help='the same probe on the evaluation part: fresh instances')
+    fit.add_argument('--scores', type=Path, required=True, help='the checkpoint_score.py campaign folder of the probe')
+    fit.add_argument('--cohort', type=Path, required=True, help="the cohort command's file the probe answered")
     fit.add_argument('--out', type=Path, required=True)
     fit.set_defaults(run_command=calibrate)
     table = commands.add_parser('effect')

@@ -1,4 +1,4 @@
-"""Generate the frozen panel under both wordings on one already provisioned rollout server."""
+"""Generate the frozen panel under each of the plan's wordings on one already provisioned rollout server."""
 import argparse
 import hashlib
 import json
@@ -107,7 +107,7 @@ def main():
                     backend.verify_reload("Complete the sequence: one, two,")
                     served = backend.name
                 args.report_mode = policy["report_mode"]
-                for wording in ("neutral", "refute"):
+                for wording in plan["wordings"]:
                     jsonl.write(manifest, sample_condition(backend, tokenizer, tasks, policy, served, wording,
                                                            args, descriptor))
     finally:

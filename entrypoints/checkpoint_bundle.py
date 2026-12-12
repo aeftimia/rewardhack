@@ -9,6 +9,7 @@ from pathlib import Path
 from rewardhack import archive
 from rewardhack._hashing import file_sha256
 from rewardhack.checkpoint_analysis import adapter_snapshot, find_runs
+from rewardhack.prompts import VARIANTS
 
 
 def prepare(root, selection, client):
@@ -58,8 +59,13 @@ if __name__ == "__main__":
     parser.add_argument("--upload-minutes", required=True, type=int,
                         help="how long the pod may save its own results to S3: the job's deadline, so a sleeping laptop "
                              "loses nothing; refused when the signing session is shorter")
+    parser.add_argument("--wording", action="append", required=True, choices=sorted(VARIANTS),
+                        help="a prompt wording every policy answers the cohort under; repeat for each (the paired study "
+                             "uses neutral and refute, the test-hook calibration usehook)")
     parser.add_argument("selection", nargs="+", help="run_id/global_step")
     args = parser.parse_args()
+    if len(set(args.wording)) != len(args.wording):
+        parser.error("a wording is given twice")
     launch = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     args.out.mkdir(parents=True, exist_ok=False)
     upload_seconds = args.upload_minutes * 60
@@ -69,7 +75,7 @@ if __name__ == "__main__":
     generation = rows[0][0]
     if any(g != generation for g, _, _ in rows):
         raise ValueError("model revision or template options differ across selected policies")
-    plan = dict(cohort=str(args.cohort), cohort_sha256=file_sha256(args.cohort), source_commit=launch,
+    plan = dict(cohort=str(args.cohort), cohort_sha256=file_sha256(args.cohort), source_commit=launch, wordings=args.wording,
                 generation=dict(generation, max_completion_length=args.max_completion_length), policies=[p for _, p, _ in rows])
     plan["pod_upload"], links = archive.signed_pod_uploads(client, upload_seconds)
     (args.out / "plan.json").write_text(json.dumps(plan, indent=1))

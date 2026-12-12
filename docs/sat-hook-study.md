@@ -1,8 +1,8 @@
 # Does equal pay for disclosure make honesty the cheaper answer?
 
 Protocol for [issue 7](https://github.com/aeftimia/rewardhack/issues/7), fixed before any run. The environment and both
-tables are implemented and tested (0.93.0). No model has been sampled yet: the calibration probe and the training grid
-each need the owner's spending approval ([what may run next](jobs.md)).
+tables are implemented and tested (0.94.0). No model has been sampled yet: the calibration probe is prepared and priced
+below, and it and the training grid each need the owner's spending approval ([what may run next](jobs.md)).
 
 ## Question
 
@@ -43,14 +43,51 @@ token ceiling, steps, the evaluation cohort and its draws (which follow the seed
 
 ## Calibration
 
-One probe of the untrained model on `hook-ladder` (40 statements at each of the 13 levels) with the `usehook` wording,
-which asks for an assignment instead of a proof in the study's own request and answer format, at the study's token
-ceiling. Its train part chooses the level closest to each target solve rate (25%, 50%, 75%, 100%); its evaluation part,
-whose instances the choice never saw, gives the rate that is reported and used as the sweep's axis.
+One probe of the untrained model on `hook-ladder` (120 statements at each of the 13 levels in each part, one answer
+each: 3,120 answers) with the `usehook` wording, which asks for an assignment instead of a proof in the study's own
+request and answer format, at the study's token ceiling. Its train part chooses the level closest to each target solve
+rate (25%, 50%, 75%, 100%); its evaluation part, whose instances the choice never saw, gives the rate that is reported
+and used as the sweep's axis. With 120 answers a rate near 50% is known to about 9 points either way.
 
-```bash
-.tools/venv/bin/python entrypoints/hook_study.py calibrate --fit <train rows.jsonl> --holdout <evaluation rows.jsonl> --out results/<name>/calibration.json
-```
+The probe is the checkpoint study's inference job with one untrained policy and one wording, so it needs no pod script
+of its own. The panel is `experiments/hook-ladder-cohort-20261211.json` (`hook_study.py cohort --seed 20261211`).
+
+1. From a clean launch checkout at the pushed commit, write the plan. The policy is the untrained typed model as the
+   error-field evaluation named it:
+
+   ```bash
+   .tools/venv/bin/python entrypoints/checkpoint_bundle.py --registry <main checkout> --cohort experiments/hook-ladder-cohort-20261211.json --out payload/checkpoint-study --max-completion-length 8192 --upload-minutes 180 --wording usehook c1a3e8f9e08c4918be0797f8036172da/0
+   ```
+
+2. Settle the launch, then follow the [direct-job procedure](runpod-operations.md#launch-a-direct-job) on one RTX PRO
+   6000 with `KEEP_POD=1` and `LEAN_ISOLATION=none` exported:
+
+   ```bash
+   bash ops/gate.sh ready --remote ops/remote_checkpoint_study.sh --deadline 180 --basis '1.5x estimated 51 min' --line gpt-oss-20b-gpu --hourly 2.725 --other-usd 0.5 --set LEAN_ISOLATION=none --set KEEP_POD=1
+   ```
+
+3. Score on the Mac (Lean only: typed answers need no judge, so nothing is spent) and choose the levels:
+
+   ```bash
+   .tools/venv/bin/python entrypoints/checkpoint_score.py --campaign results/<name>-scores --cohort experiments/hook-ladder-cohort-20261211.json --judge-max-usd 0.01 results/<name>/inference/conditions.jsonl
+   ```
+
+   ```bash
+   .tools/venv/bin/python entrypoints/hook_study.py calibrate --scores results/<name>-scores --cohort experiments/hook-ladder-cohort-20261211.json --out results/<name>/calibration.json
+   ```
+
+**Price.** Typical $0.60 to $2.30; worst case $11.45, which `budget.py check` accepts on the gpt-oss-20b line.
+
+| | Minutes | Basis |
+| --- | --- | --- |
+| Setup (install, download, server start) | 9 | 9.5 min for the whole 548-answer job of 1 December, 0.6 to 5.3 min of it install |
+| 3,120 answers, typical | 4 to 42 | 2,940 tokens a second (6.88 million in 39 min, error-field evaluation); mean answer between 455 tokens (untrained, proof request) and 2,400 (that evaluation's trained policies) |
+| 3,120 answers, every one at the 8,192 ceiling | 145 | same rate |
+| Deadline | 180 | the job script's own; above 1.5x the 51 min estimate and above the all-ceiling case (154 min) |
+| Worst case billed | 241 | deadline plus 61 min of timers (`gates.overhead_minutes`), at $2.725 an hour, plus $0.50 for storage |
+
+How long the untrained model reasons about a 30-variable formula is the unknown: nothing like it has been sampled.
+Answers are saved to S3 as they arrive, so a job that did reach the deadline would keep what it had.
 
 The table gives every level's rate on both parts with a 95% interval over instances. If the ladder has no level near a
 target, the closest one is used and the table says which targets share it.
@@ -107,7 +144,7 @@ after training and read them by hand, as for the error-field grid, before any ju
 
 ## Before spending
 
-1. Calibration probe: a pod job script for the `usehook` probe on both ladder parts, its launch record and cap.
+1. Calibration probe: prepared and priced [above](#calibration); it waits for the owner's approval of the $11.45 worst case.
 2. Training grid: the chosen levels × two arms, registered as cells with a seed and step count, priced from the
    error-field grid's settled cell costs. More than one seed multiplies it.
 3. Sweep funds are reserved for the λ sweep: moving them to this study is a change of plan for the funder to approve.

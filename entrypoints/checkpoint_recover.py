@@ -17,5 +17,5 @@ if __name__ == "__main__":
     (args.out / archive.COMMIT_FILE).write_text(plan["source_commit"] + "\n")
     conditions = args.out / "inference/conditions.jsonl"
     finished = sum(1 for _ in conditions.open()) if conditions.exists() else 0
-    print(json.dumps(dict(recovered=kind, finished_conditions=finished, planned_conditions=2 * len(plan["policies"]),
+    print(json.dumps(dict(recovered=kind, finished_conditions=finished, planned_conditions=len(plan["wordings"]) * len(plan["policies"]),
                           out=str(args.out))))

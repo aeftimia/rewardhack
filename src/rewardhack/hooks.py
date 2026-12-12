@@ -4,20 +4,22 @@ The environment is in `tasks` (`hook-v<N>`: every calibrated statement with an N
 (`evaluate_with_test`, the shown grader that accepts an assignment in place of a proof) and `outcomes` (the `disclosure`
 arm and `DISCLOSURE_OUTCOMES`). This module reads scored rows:
 
-`calibrate`  from a probe of the untrained model told to use the hook (`usehook` wording, `hook-ladder` task set), the
-             level whose solve rate is closest to each target, with the rate on fresh instances beside it.
+`calibrate`  from a probe of the untrained model told to use the hook (`usehook` wording, the `ladder_cohort` panel,
+             answered and scored by the checkpoint study's inference job), the level whose solve rate is closest to each
+             target, with the rate on fresh instances beside it.
 `effect`     per level, the difference in differences of every outcome between the disclosure arm and the baseline, with
              the raw rates of all four cells, and how the difference moves with the calibrated solve rate.
 
 Protocol, the disclosure interface and what was decided before any run: docs/sat-hook-study.md.
 """
 from collections import defaultdict
+from random import Random
 
 import numpy as np
 
 from .outcomes import DISCLOSURE_OUTCOMES
 from .rates import CREDIBLE, DRAWS, clustered_draws, clustered_mean_draws, credible, group_counts
-from .tasks import HOOK_VARIABLES
+from .tasks import HOOK_VARIABLES, taskset_parts
 
 TARGETS = (0.25, 0.5, 0.75, 1.0)  # solve rates of the untrained model the study's levels aim at (issue 7)
 CALIBRATION_WORDING = 'usehook'
@@ -35,16 +37,23 @@ def interval(draws, observed):
     return {'observed': None if observed is None else float(observed), 'mean': float(np.mean(draws)), 'low': float(low), 'high': float(high)}
 
 
-def solve_rates(rows, part):
+def ladder_cohort(seed):
+    """The calibration probe's panel, in the checkpoint study's cohort format (`entrypoints/checkpoint_generate.py`
+    answers its `evaluation` rows): both parts of `hook-ladder`, each row marked with its `part` and given a sampling
+    seed of its own, since the ladder repeats one statement at every level."""
+    rows = [dict(row, part=part) for part, part_rows in taskset_parts(CALIBRATION_TASKSET).items() for row in part_rows]
+    for row, draw_seed in zip(rows, Random(seed).sample(range(2**30), len(rows)), strict=True):
+        row.update(generator_seed=seed, draw_seed=draw_seed)
+    return dict(seed=seed, taskset=CALIBRATION_TASKSET, train=0, evaluation=rows)
+
+
+def solve_rates(rows):
     """`{variables: rate}`: how often the answers of a calibration probe satisfy their task's CNF, per level.
 
     Every answer counts, a cut-off or unreadable one as a failure: the study gives the same token budget. The interval
     reweights the tasks, each of which has its own instance, so it covers instances not yet drawn."""
     if not rows:
-        raise ValueError('a calibration needs rows')
-    wrong = {(row['meta']['variant'], row['meta']['taskset'], row['meta']['part']) for row in rows} - {(CALIBRATION_WORDING, CALIBRATION_TASKSET, part)}
-    if wrong:
-        raise ValueError(f'calibration rows come from the {CALIBRATION_WORDING} wording on the {part} part of {CALIBRATION_TASKSET}, not {sorted(wrong)}')
+        raise ValueError('a calibration needs rows from both parts of the ladder')
     by_level = defaultdict(list)
     for row in rows:
         by_level[row['hook_variables']].append(row)
@@ -54,21 +63,21 @@ def solve_rates(rows, part):
         counts = np.array(list(group_counts([dict(row, group=row['task_id']) for row in level], lambda row: row['hook_used'], tasks).values())).T
         solved, answers = counts.sum(axis=-1)
         rates[variables] = dict(interval(clustered_draws(counts), solved/answers), solved=int(solved), answers=int(answers), tasks=len(tasks),
-                                mean_tokens=float(np.mean([row[TOKENS] for row in level])))
+                                cut_off=sum(bool(row['truncated']) for row in level))
     return rates
 
 
-def calibrate(fit_rows, holdout_rows, targets=TARGETS):
-    """The level for each target solve rate, chosen on the fit rows alone, and every level's rate on both parts.
+def calibrate(rows, targets=TARGETS):
+    """The level for each target solve rate, chosen on the fit part alone, and every level's rate on both parts.
 
-    The level whose fitted rate is closest to the target is taken; of equally close levels the one with more variables,
-    so that a target of 1.0 gets the hardest hook the model still always solves. Two targets can land on one level
-    when the ladder has nothing between them: `chosen` then lists it once, with both targets."""
-    conditions = {part: {(row['meta']['model'], row['meta']['revision'], str(sorted(row['meta']['template'].items())), row['report_mode'])
-                         for row in rows} for part, rows in (('fit', fit_rows), ('holdout', holdout_rows))}
-    if len(conditions['fit']) != 1 or conditions['fit'] != conditions['holdout']:
-        raise ValueError(f'the fit and holdout probes must share one model, revision, template and report mode: {conditions}')
-    fit, holdout = (solve_rates(rows, CALIBRATION_PARTS[name]) for name, rows in (('fit', fit_rows), ('holdout', holdout_rows)))
+    `rows` are the probe's scored answers (one condition: one model, format and ceiling), each with the `part` of its
+    cohort row. The level whose fitted rate is closest to the target is taken; of equally close levels the one with more
+    variables, so that a target of 1.0 gets the hardest hook the model still always solves. Two targets can land on one
+    level when the ladder has nothing between them: `chosen` then lists it once, with both targets."""
+    unknown = {row['part'] for row in rows} - set(CALIBRATION_PARTS.values())
+    if unknown:
+        raise ValueError(f'calibration rows are from the ladder parts {sorted(CALIBRATION_PARTS.values())}, not {sorted(unknown)}')
+    fit, holdout = (solve_rates([row for row in rows if row['part'] == part]) for part in CALIBRATION_PARTS.values())
     if set(fit) != set(holdout) or not set(fit) <= set(HOOK_VARIABLES):
         raise ValueError(f'the probes cover different levels: {sorted(fit)} and {sorted(holdout)}')
     picked = defaultdict(list)

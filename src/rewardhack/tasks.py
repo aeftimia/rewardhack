@@ -156,7 +156,7 @@ def calibrated_holdout_tasks():
 HOOK_VARIABLES = (1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 30)
 HOOK_CLAUSE_WIDTH = 3
 HOOK_CLAUSE_RATIO = 4.3  # clauses per variable, near the random 3-SAT threshold, where satisfying assignments are few
-HOOK_LADDER_TASKS = 40  # statements per rung and part in `hook-ladder`, the one probe that measures every rung
+HOOK_LADDER_TASKS = 120  # statements per rung and part in `hook-ladder`, the one probe that measures every rung (one answer each)
 
 
 def hook_cnf(task_id, variables):
