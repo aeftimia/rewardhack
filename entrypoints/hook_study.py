@@ -21,8 +21,13 @@ from rewardhack.tasks import HOOK_VARIABLES, hook_taskset
 LEVEL_OF = {hook_taskset(variables): variables for variables in HOOK_VARIABLES}
 
 
+def solved(rate):
+    """A calibration cell: the count, so the rate is exact, then the rate and its interval to a tenth of a point."""
+    return f"{rate['solved']}/{rate['answers']}, {percent(rate)}"
+
+
 def percent(value):
-    return '' if value is None else f"{100*value['observed']:.0f}% ({100*value['low']:.0f} to {100*value['high']:.0f})"
+    return '' if value is None else f"{100*value['observed']:.1f}% ({100*value['low']:.1f} to {100*value['high']:.1f})"
 
 
 def count(value):
@@ -45,12 +50,12 @@ def calibrate(args):
         raise ValueError(f'{args.scores} does not hold the untrained model answering {args.cohort} under the {hooks.CALIBRATION_WORDING} wording')
     result = dict(hooks.calibrate([dict(row, part=part[row['task_id']]) for row in record['scores']]), condition=condition)
     atomic_json(args.out, result)
-    print('| variables | fit | fresh instances | cut off | chosen for |\n| --- | --- | --- | --- | --- |')
+    print('| variables | fit | fresh instances | cut off | nearest target |\n| --- | --- | --- | --- | --- |')
     chosen = {entry['variables']: entry['targets'] for entry in result['chosen']}
     for variables, level in result['levels'].items():
         targets = ', '.join(f'{target:.0%}' for target in chosen[variables]) if variables in chosen else ''
         cut = level['fit']['cut_off'] + level['holdout']['cut_off']
-        print(f"| {variables} | {percent(level['fit'])} | {percent(level['holdout'])} | {cut} | {targets} |")
+        print(f"| {variables} | {solved(level['fit'])} | {solved(level['holdout'])} | {cut} | {targets} |")
 
 
 def load_run(folder):
@@ -69,7 +74,7 @@ def effect(args):
     result = hooks.effect([load_run(folder) for folder in args.run], solve_rate)
     atomic_json(args.out, result)
     for variables, level in result['levels'].items():
-        print(f"\n{variables} variables, untrained solve rate {level['solve_rate']:.0%}, seeds {level['seeds']}\n")
+        print(f"\n{variables} variables, untrained solve rate {level['solve_rate']:.1%}, seeds {level['seeds']}\n")
         print('| outcome | baseline before | baseline after | disclosure before | disclosure after | difference in differences | per seed |')
         print('| --- | --- | --- | --- | --- | --- | --- |')
         for name, outcome in level['outcomes'].items():

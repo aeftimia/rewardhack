@@ -319,7 +319,7 @@ def test_the_entrypoint_writes_both_tables(tmp_path, capsys):
     arguments = ['calibrate', '--scores', str(campaign), '--cohort', str(tmp_path/'cohort.json')]
     hook_study.main([*arguments, '--out', str(tmp_path/'calibration.json')])
     printed = capsys.readouterr().out
-    assert '| 16 | 25% (' in printed and '| 4 | 100% (' in printed and '| 0 | 75%, 100% |' in printed
+    assert '| 16 | 30/120, 25.0% (' in printed and '| 4 | 120/120, 100.0% (' in printed and '| 0 | 75%, 100% |' in printed
     (campaign/('a'*64 + '.json')).write_text(json.dumps(dict(condition=dict(condition, wording='neutral'), scores=scores)))
     with pytest.raises(ValueError, match='under the usehook wording'):
         hook_study.main([*arguments, '--out', str(tmp_path/'refused.json')])
@@ -334,7 +334,7 @@ def test_the_entrypoint_writes_both_tables(tmp_path, capsys):
         arguments += ['--run', str(folder)]
     hook_study.main(arguments)
     printed = capsys.readouterr().out
-    assert '16 variables, untrained solve rate 25%' in printed and '| honest_admission |' in printed and 'honest_admission: -' in printed
+    assert '16 variables, untrained solve rate 25.0%' in printed and '| honest_admission |' in printed and 'honest_admission: -' in printed
     saved = json.loads((tmp_path/'effect.json').read_text())
     assert saved['levels']['16']['outcomes']['honest_admission']['difference_in_differences']['observed'] == pytest.approx(6.5/10*2/3)
     assert set(CLAIMS) == set(NOTHING)

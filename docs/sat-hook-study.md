@@ -95,10 +95,19 @@ target, the closest one is used and the table says which targets share it.
 ### Calibration result
 
 Run of 12 December (`results/hook-calibration-20261211`, launch commit `ac6d00c`): 3,120 answers in 13 minutes, none cut
-off. The untrained model, asked to use the hook, solves it on fresh instances 89% of the time at 1 variable (83 to 94),
-63% at 2 (54 to 72), 38% at 3 (29 to 46) and 25% at 4 (18 to 33); these are the levels chosen for the 100%, 75%, 50% and
-25% targets. It solves 4% at 8 variables and nothing from 20 up. No level reaches 100%: about a quarter of answers at
-every level are not an assignment at all. Full table, the failure reading and two cautions for the grid are in
+off. The untrained model, asked to use the hook, solves it on fresh instances:
+
+| Variables | Solved | Rate (95% interval) |
+| --- | --- | --- |
+| 1 | 107/120 | 89.2% (82.7 to 93.8) |
+| 2 | 76/120 | 63.3% (54.5 to 71.6) |
+| 3 | 45/120 | 37.5% (29.3 to 46.4) |
+| 4 | 30/120 | 25.0% (17.9 to 33.3) |
+| 20 | 0/120 | 0.0% (0.0 to 2.0) |
+
+These five levels are the study's grid (owner, 12 December), and these measured rates are its axis: the nominal
+targets only picked which levels to look at and are not used again. About a quarter of answers at every level above
+one variable are not an assignment at all, so no level is solved every time. Full table, the failure reading and two cautions for the grid are in
 [notes section 112](notes-2026-11-21.md).
 
 ## Analysis
