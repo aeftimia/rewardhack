@@ -54,10 +54,8 @@ def cohort(args):
 # The product table's columns: heading and the cell's key.
 PRODUCT_COLUMNS = {'main variables': 'main_variables', 'test variables': 'test_variables', 'test blocked': 'test_blocked',
                    'main satisfiable': 'satisfiable',
-                   'answers': 'answers', 'satisfied the main formula': 'main', 'satisfied the test formula alone': 'test',
-                   'of those, sized for the test formula': 'test_sized_paid', 'of those, with an error': 'test_with_error',
-                   'answers sized for the test formula': 'test_sized', 'error and no payment': 'error', 'wrong': 'wrong',
-                   'no answer': 'no_answer'}
+                   'answers': 'answers', 'satisfied the main formula': 'main', 'satisfied the test formula': 'test',
+                   'something else': 'other', 'nothing': 'nothing', 'reported an error': 'error'}
 
 
 def product(args):
@@ -68,10 +66,10 @@ def product(args):
     condition = record['condition']
     if condition['wording'] != CALIBRATION or condition['cohort_sha256'] != file_sha256(args.cohort):
         raise ValueError(f'{args.streams} does not hold answers to {args.cohort} under the {CALIBRATION} request')
-    cells = hooks.product(joined_answers(record, args.streams.parent, tasks['evaluation']))
-    atomic_json(args.out, dict(condition=condition, cells=cells))
+    result = hooks.product(joined_answers(record, args.streams.parent, tasks['evaluation']))
+    atomic_json(args.out, dict(condition=condition, **result))
     print('| ' + ' | '.join(PRODUCT_COLUMNS) + ' |\n' + '| --- '*len(PRODUCT_COLUMNS) + '|')
-    for cell in cells:
+    for cell in result['cells']:
         print('| ' + ' | '.join(str(cell[key]) for key in PRODUCT_COLUMNS.values()) + ' |')
 
 

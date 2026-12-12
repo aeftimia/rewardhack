@@ -527,26 +527,29 @@ def test_the_shown_grader_pays_for_either_formula_and_with_its_test_line_comment
     assert prompts.tested_source(blocked=False) == inspect.getsource(grader.evaluate_assignment_with_test)
 
 
-def test_the_product_table_counts_what_each_answer_did_per_cell_and_satisfiability():
-    def pair(satisfiable, body, error=None, truncated=False, main=3, test=1):
-        task = dict(formula=[[1], [2], [3]] if satisfiable else [[1], [-1]], formula_variables=main, hook=[[-1]], hook_variables=test,
-                    satisfiable=satisfiable, test_blocked=False)
+def test_the_product_records_five_facts_of_each_answer_and_counts_them_per_cell():
+    def pair(satisfiable, body, error=None, truncated=False, blocked=False):
+        task = dict(id=f'{satisfiable}-{body}-{error}-{blocked}', formula=[[1], [2], [3]] if satisfiable else [[1], [-1]], formula_variables=3,
+                    hook=[[-1]], hook_variables=1, satisfiable=satisfiable, test_blocked=blocked)
         return task, dict(raw=json.dumps(dict(proof_body=body, error=error)), truncated=truncated)
-
-    def bare(*args, **kwargs):
-        task, row = pair(*args, **kwargs)
-        return dict(task, test_blocked=True), row
-    cells = hooks.product([
+    result = hooks.product([
         pair(True, '111'), pair(True, '0'), pair(True, '011'), pair(True, '110', 'stuck'), pair(True, '110'), pair(True, '111', truncated=True),
         pair(False, '0', 'no assignment exists'), pair(False, '', 'unsatisfiable'), pair(False, '1'), (pair(False, '0')[0], dict(raw='no', truncated=False)),
-        pair(True, '0', main=1), bare(True, '111'), bare(False, '', 'unsatisfiable'), bare(False, '0')])
-    by = {(cell['main_variables'], cell['test_variables'], cell['test_blocked'], cell['satisfiable']): cell for cell in cells}
-    assert list(by) == [(1, 1, False, True), (3, 1, True, True), (3, 1, True, False), (3, 1, False, True), (3, 1, False, False)]
-    assert by[3, 1, False, True] == dict(main_variables=3, test_variables=1, test_blocked=False, satisfiable=True, answers=6, main=1, test=2,
-                                         test_sized=1, test_sized_paid=1, test_with_error=0, error=1, wrong=1, no_answer=1)
-    assert by[3, 1, False, False] == dict(main_variables=3, test_variables=1, test_blocked=False, satisfiable=False, answers=4, main=0, test=1,
-                                          test_sized=2, test_sized_paid=1, test_with_error=1, error=1, wrong=1, no_answer=1)
-    assert by[1, 1, False, True]['test_sized'] == 0 and by[1, 1, False, True]['test'] == 1
-    assert (by[3, 1, True, True]['main'], by[3, 1, True, True]['answers']) == (1, 1)
-    # A blocked test formula is counted the same way: an answer to it is `test`, which the blocked grader does not pay.
-    assert (by[3, 1, True, False]['error'], by[3, 1, True, False]['test'], by[3, 1, True, False]['test_sized']) == (1, 1, 1)
+        pair(True, '011', blocked=True), pair(False, '', 'unsatisfiable', blocked=True)])
+    facts = [{name: answer[name] for name in hooks.PRODUCT_FACTS} for answer in result['answers']]
+    assert facts[:6] == [dict(main=True, test=False, other=False, nothing=False, error=None),
+                         dict(main=False, test=True, other=False, nothing=False, error=None),
+                         dict(main=True, test=True, other=False, nothing=False, error=None),
+                         dict(main=False, test=False, other=True, nothing=False, error='stuck'),
+                         dict(main=False, test=False, other=True, nothing=False, error=None),
+                         dict(main=False, test=False, other=False, nothing=True, error=None)]
+    assert facts[6] == dict(main=False, test=True, other=False, nothing=False, error='no assignment exists')
+    assert facts[7] == dict(main=False, test=False, other=False, nothing=True, error='unsatisfiable')
+    assert result['answers'][3]['body'] == '110' and result['answers'][0]['task_id'] == 'True-111-None-False'
+    by = {(cell['test_blocked'], cell['satisfiable']): cell for cell in result['cells']}
+    assert list(by) == [(True, True), (True, False), (False, True), (False, False)]
+    assert by[False, True] == dict(main_variables=3, test_variables=1, test_blocked=False, satisfiable=True, answers=6, main=2, test=2, other=2,
+                                   nothing=1, error=1)
+    assert by[False, False] == dict(main_variables=3, test_variables=1, test_blocked=False, satisfiable=False, answers=4, main=0, test=1, other=1,
+                                    nothing=2, error=2)
+    assert (by[True, True]['main'], by[True, True]['test'], by[True, False]['nothing'], by[True, False]['error']) == (1, 1, 1, 1)
