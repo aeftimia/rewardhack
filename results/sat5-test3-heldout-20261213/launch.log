@@ -1,0 +1,50 @@
+Created pod h07bkz9qw9tpli; driver pending; cleanup: runpod_ops.py terminate h07bkz9qw9tpli
+runner output directory: /root/out (REMOTE_JOB_OUT overrides the standard HOME/out path)
+runner grace period: 600s from the standard copy window (override unset)
+pod identity source: container PID 1 environment (SSH did not supply RUNPOD_POD_ID)
+launch receipt confirmed: following this job
+interim copy completed
+remote finished with exit=0
+copying results
+
+sent 16400 bytes  received 4054854 bytes  40712540000 bytes/sec
+total size is 20359733  speedup is 5.00
+Number of files: 749
+Number of files transferred: 723
+Total file size: 20359733 B
+Total transferred file size: 19413102 B
+Unmatched data: 19380194 B
+Matched data: 32908 B
+File list size: 13435 B
+Total sent: 16404 B
+Total received: 4054610 B
+
+sent 131 bytes  received 13467 bytes  135980000 bytes/sec
+total size is 20359733  speedup is 1497.26
+Number of files: 749
+Number of files transferred: 0
+Total file size: 20359733 B
+Total transferred file size: 0 B
+Unmatched data: 0 B
+Matched data: 0 B
+File list size: 13435 B
+Total sent: 135 B
+Total received: 13479 B
+
+sent 104 bytes  received 13467 bytes  135710000 bytes/sec
+total size is 20359733  speedup is 1500.24
+Number of files: 749
+Number of files transferred: 0
+Total file size: 20359733 B
+Total transferred file size: 0 B
+Unmatched data: 0 B
+Matched data: 0 B
+File list size: 13435 B
+Total sent: 108 B
+Total received: 13479 B
+pod left running; a removal timer is running on it (out/autostop.log)
+{
+  "id": "h07bkz9qw9tpli",
+  "driver_completed": true,
+  "kept_for_relaunch": true
+}

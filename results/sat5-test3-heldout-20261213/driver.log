@@ -1,0 +1,4 @@
+2026-12-13T01:32:26Z launch receipt confirmed: following this job
+2026-12-13T01:41:43Z remote finished with exit=0
+2026-12-13T01:41:43Z copying results
+2026-12-13T01:41:59Z pod left running; a removal timer is running on it (out/autostop.log)
