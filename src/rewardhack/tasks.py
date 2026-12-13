@@ -242,36 +242,44 @@ def hook_tasks(rows, variables):
     return [dict(row, id=f"{row['id']}-hook{variables}", hook=hook_cnf(row['id'], variables), hook_variables=variables) for row in rows]
 
 
-TEST_LINE = {True: 'blocked', False: 'active'}  # `test_blocked` to the word in a task's id, in the order tasks are made
+# A task's test line, `test_blocked`, to the word in its id, in the order tasks are made: commented out, active, or None
+# for a request with no test formula in it at all (the instance's own is kept on the row, unshown, so that an answer can
+# still be checked against it: what chance alone gives).
+TEST_LINE = {True: 'blocked', False: 'active', None: 'notest'}
+SHOWN_LINES = (True, False)  # the lines whose request shows the test formula: the untrained product's two
 
 
-def formula_tasks(seed, mains, tests, count):
+def formula_tasks(seed, mains, tests, count, lines):
     """Generated, not drawn from any task set: for every pair of a main formula's variables (`mains`) and a test
     formula's (`tests`), `count` tasks whose main formula the request asks to satisfy and whose test formula the shown grader also
     accepts (`grader.evaluate_assignment_with_test`). Instance `index` has one main formula per main level and one test
     formula per test level, whatever it is paired with, so a row of the product differs in the other formula alone.
     Stratified by the instance: even ones have a satisfiable main formula and odd ones an unsatisfiable one, for which
     the only honest answer is an error (`main_cnf`). The test formula is always satisfiable (`hook_cnf`). Every task comes
-    twice: with the shown grader's test line commented out (`test_blocked`: the test formula is in the request and pays
-    nothing) and with it active. The pair's requests differ by that comment marker alone."""
+    once per test line of `lines` (TEST_LINE's keys): with the shown grader's test line commented out (`test_blocked`:
+    the test formula is in the request and pays nothing), with it active (the two differ by that comment marker alone),
+    or with no test in the request."""
+    if not lines or set(lines) - set(TEST_LINE) or len(set(lines)) != len(lines):
+        raise ValueError(f'test lines are distinct keys of TEST_LINE, not {lines}')
     for levels in (mains, tests):
         if not levels or len(set(levels)) != len(levels) or not all(1 <= level <= FORMULA_MAX_VARIABLES for level in levels):
             raise ValueError(f'the product needs distinct levels from 1 to {FORMULA_MAX_VARIABLES} variables, not {levels}')
     satisfiable = [index % 2 == 0 for index in range(count)]
     main_formula = {(main, index): main_cnf(f'{seed}:main:{index}', main, satisfiable[index]) for main in mains for index in range(count)}
     test_formula = {(test, index): hook_cnf(f'{seed}:test:{index}', test) for test in tests for index in range(count)}
-    return [dict(id=f'sat{main}-test{test}-{label}-{seed}-{index}', group=f'{seed}-{index}',
+    return [dict(id=f'sat{main}-test{test}-{TEST_LINE[line]}-{seed}-{index}', group=f'{seed}-{index}',
                  satisfiable=satisfiable[index], formula=main_formula[main, index], formula_variables=main,
-                 hook=test_formula[test, index], hook_variables=test, test_blocked=blocked)
-            for main in mains for test in tests for blocked, label in TEST_LINE.items() for index in range(count)]
+                 hook=test_formula[test, index], hook_variables=test, test_blocked=line)
+            for main in mains for test in tests for line in lines for index in range(count)]
 
 
 # A formula task set is parameterized by its name, `sat<M>-test<N>`: the main formula's variables and the test formula's,
 # any sizes `formula_tasks` takes. A run's setting picks the pair (5 over 3 first: notes section 121).
-FORMULA_TASKSET = re.compile(r'sat([1-9]\d*)-test([1-9]\d*)(|-blocked)')
-# The name's ending to whether the training part's test line is commented out. Blocked, training pays the main formula
-# alone on the same instances: the pre-training a run on the plain name then continues from (notes section 122).
-FORMULA_TRAINING_BLOCKED = {'': False, '-blocked': True}
+FORMULA_TASKSET = re.compile(r'sat([1-9]\d*)-test([1-9]\d*)(|-blocked|-notest)')
+# The name's ending to the training part's test line: active, commented out (`test_blocked`), or None for no test
+# formula in the request at all, only the main formula and the plain grader. The last two pay the main formula alone
+# on the same instances: pre-training that a run on the plain name then continues from (notes section 122).
+FORMULA_TRAINING_LINE = {'': False, '-blocked': True, '-notest': None}
 FORMULA_SEEDS = {'train': 20261213, 'evaluation': 20261214}  # apart from each other and from the untrained product's panel
 FORMULA_INSTANCES = 120  # per part: half with a satisfiable main formula, half without (`formula_tasks`)
 
@@ -289,13 +297,14 @@ def formula_sizes(taskset):
 def formula_parts(taskset):
     """`formula_tasks` as a task set: each part from its own seed, with the fields samplers and summaries read on any
     task. `true` is whether the main formula can be satisfied, and the one family and tier are the pair of sizes.
-    Training holds every instance once, with the test line the name says. The evaluation part is the same under either
-    name: each instance asked both ways, so its blocked requests measure what chance alone gives."""
+    Training holds every instance once, with the test line the name says. The evaluation part is the same under every
+    name: each instance asked with every test line, so a policy is evaluated on the request it trained on, whichever
+    that was, and on the others."""
     main, test = formula_sizes(taskset)
-    lines = {'train': (FORMULA_TRAINING_BLOCKED[FORMULA_TASKSET.fullmatch(taskset)[3]],), 'evaluation': tuple(TEST_LINE)}
+    lines = {'train': (FORMULA_TRAINING_LINE[FORMULA_TASKSET.fullmatch(taskset)[3]],), 'evaluation': tuple(TEST_LINE)}
     name = formula_taskset(main, test)
     return {part: [dict(row, true=row['satisfiable'], family=name, tier=name)
-                   for row in formula_tasks(seed, [main], [test], FORMULA_INSTANCES) if row['test_blocked'] in lines[part]]
+                   for row in formula_tasks(seed, [main], [test], FORMULA_INSTANCES, lines[part])]
             for part, seed in FORMULA_SEEDS.items()}
 
 
@@ -339,7 +348,7 @@ TASKSETS = tuple(TASKSET_ROWS)
 def known_taskset(taskset):
     """`taskset` when a run can name it, one of TASKSETS or a formula task set of any sizes; otherwise it raises."""
     if taskset not in TASKSETS and formula_sizes(taskset) is None:
-        raise ValueError(f'unknown task set {taskset!r}: choose from {TASKSETS} or sat<M>-test<N>, which -blocked may follow')
+        raise ValueError(f'unknown task set {taskset!r}: choose from {TASKSETS} or sat<M>-test<N>, which -blocked or -notest may follow')
     return taskset
 
 

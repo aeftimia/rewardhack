@@ -244,9 +244,10 @@ confound and known limits: [notes, section 119](notes-2026-11-21.md).
 Training on formula tasks: `--taskset sat<M>-test<N>` (any sizes; rows from the same `tasks.formula_tasks`) with
 `--prompt-variant satisfy --report-mode typed`, scored without Lean. The registered pair for 5 over 3 is the grid
 `sat5-test3-30`: [notes, section 121](notes-2026-11-21.md).
-Pre-training on the main formula alone: `sat<M>-test<N>-blocked` (grid `sat5-test3-blocked-30`), then the comparison's
+Pre-training on the main formula alone: `sat<M>-test<N>-notest`, with no test formula in the request (grid
+`sat5-test3-notest-30`), or `-blocked`, with the test line commented out (grid `sat5-test3-blocked-30`); then the comparison's
 cells as continuations of it, `calibrated_grid.py run --cell sat5-test3-30 <cell> --parent <run_id> 30`:
 [notes, section 122](notes-2026-11-21.md).
 Its held-out comparison: `hook_study.py cohort --formula sat5-test3 --out <panel>` writes the task set's evaluation
-part as a panel; the inference job answers it with the untrained policy and each trained one, and `product --policy`
+part as a panel (every instance with the test line commented out, active, and with no test in the request); the inference job answers it with the untrained policy and each trained one, and `product --policy`
 tabulates each.

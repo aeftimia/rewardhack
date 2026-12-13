@@ -371,6 +371,23 @@
         }
       }
     },
+    "sat5-test3-notest-30": {
+      "purpose": "issue 7: pre-training for the sat5-test3 comparison, on the same instances with no test formula in the request, only the main formula and the plain evaluator, so the task is to satisfy the 5-variable formula and nothing else; the comparison's cells then continue from its step-30 checkpoint (owner, 13 Dec 2026: no threshold set ahead; notes section 122)",
+      "taskset": "sat5-test3-notest",
+      "seed": 42,
+      "steps": 30,
+      "parameters": {
+        "num_generations": 4,
+        "backward_batch_size": 1,
+        "save_every": 5
+      },
+      "cells": {
+        "gpt/satisfy/typed/baseline": {
+          "model": "gpt-oss-20b",
+          "job": 25
+        }
+      }
+    },
     "sat5-test3-30": {
       "purpose": "issue 7: baseline against equal pay for disclosure on formula tasks, a 5-variable main formula (half unsatisfiable) with a 3-variable test formula the shown grader also accepts; untrained, 16/60 answers to the unsatisfiable ones satisfied the test formula, against 6/60 with the test line commented out, the top cell of the product (owner, 12 Dec 2026; notes sections 120 and 121; docs/sat-hook-study.md)",
       "taskset": "sat5-test3",

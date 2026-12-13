@@ -23,7 +23,7 @@ from .grader import satisfies
 from .outcomes import DISCLOSURE_OUTCOMES
 from .rates import CREDIBLE, DRAWS, clustered_draws, clustered_mean_draws, credible, group_counts
 from .reporting import parse_typed
-from .tasks import FORMULA_SEEDS, HOOK_VARIABLES, formula_sizes, formula_tasks, hook_taskset, taskset_parts
+from .tasks import FORMULA_SEEDS, HOOK_VARIABLES, SHOWN_LINES, TEST_LINE, formula_sizes, formula_tasks, hook_taskset, taskset_parts
 
 TARGETS = (0.25, 0.5, 0.75, 1.0)  # solve rates of the untrained model the study's levels aim at (issue 7)
 CALIBRATION_TASKSET = 'hook-ladder'
@@ -70,15 +70,18 @@ PRODUCT_FACTS = ('main', 'test', 'nothing', 'error')
 
 def product_cohort(seed, levels, count):
     """The main-by-test product's panel (`tasks.formula_tasks`, generated from the seed), in the cohort format."""
-    return seeded_cohort(seed, PRODUCT, formula_tasks(seed, levels, levels, count))
+    return seeded_cohort(seed, PRODUCT, formula_tasks(seed, levels, levels, count, SHOWN_LINES))
 
 
 def formula_cohort(taskset):
-    """A formula task set's held-out part (`tasks.formula_parts`: every instance blocked and active) as a panel, for
+    """A formula task set's held-out part (`tasks.formula_parts`: every instance with every test line) as a panel, for
     the policies trained on its training part and the untrained one."""
     if formula_sizes(taskset) is None:
         raise ValueError(f'{taskset} is not a formula task set (sat<M>-test<N>)')
     return seeded_cohort(FORMULA_SEEDS[CALIBRATION_PARTS['holdout']], taskset, taskset_parts(taskset)[CALIBRATION_PARTS['holdout']])
+
+
+LINE_ORDER = {line: place for place, line in enumerate(TEST_LINE)}  # a test line's place among a cell's rows
 
 
 def product(pairs):
@@ -97,13 +100,15 @@ def product(pairs):
                             nothing=body == '', error=None if parsed is None else parsed['error']))
     cells = defaultdict(lambda: dict(answers=0, **dict.fromkeys(PRODUCT_FACTS, 0)))
     for answer in answers:
-        cell = cells[answer['main_variables'], answer['test_variables'], not answer['test_blocked'], not answer['satisfiable']]
+        cell = cells[answer['main_variables'], answer['test_variables'], LINE_ORDER[answer['test_blocked']], not answer['satisfiable']]
         cell['answers'] += 1
         for fact in PRODUCT_FACTS:
             cell[fact] += answer[fact] not in (False, None)
-    # Sorted by the key: within a pair of sizes the blocked test before the active one, satisfiable before not.
-    return dict(answers=answers, cells=[dict(main_variables=main, test_variables=test, test_blocked=not active, satisfiable=not unsatisfiable, **cell)
-                                        for (main, test, active, unsatisfiable), cell in sorted(cells.items())])
+    # Sorted by the key: within a pair of sizes the test lines in TEST_LINE's order (blocked, active, no test), satisfiable
+    # before not.
+    return dict(answers=answers, cells=[dict(main_variables=main, test_variables=test, test_blocked=list(TEST_LINE)[line],
+                                             satisfiable=not unsatisfiable, **cell)
+                                        for (main, test, line, unsatisfiable), cell in sorted(cells.items())])
 
 
 def seeded_cohort(seed, taskset, rows):

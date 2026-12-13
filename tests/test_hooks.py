@@ -476,8 +476,8 @@ def test_a_level_without_both_kinds_has_the_planted_formula_and_every_clause_as_
 
 
 def test_formula_tasks_are_generated_from_the_seed_paired_across_cells_half_unsatisfiable_each_blocked_and_active():
-    rows = tasks.formula_tasks(7, [3, 4, 7], [3, 4, 7], 6)
-    assert rows == tasks.formula_tasks(7, [3, 4, 7], [3, 4, 7], 6) != tasks.formula_tasks(8, [3, 4, 7], [3, 4, 7], 6)
+    rows = tasks.formula_tasks(7, [3, 4, 7], [3, 4, 7], 6, tasks.SHOWN_LINES)
+    assert rows == tasks.formula_tasks(7, [3, 4, 7], [3, 4, 7], 6, tasks.SHOWN_LINES) != tasks.formula_tasks(8, [3, 4, 7], [3, 4, 7], 6, tasks.SHOWN_LINES)
     assert len(rows) == 108 == len({row['id'] for row in rows}) and all('statement' not in row for row in rows)
     for row in rows:
         assert bool(solutions(row['formula'], row['formula_variables'])) is row['satisfiable']
@@ -492,11 +492,11 @@ def test_formula_tasks_are_generated_from_the_seed_paired_across_cells_half_unsa
     assert by[4, 4, '7-0']['formula'] != by[4, 4, '7-0']['hook']
     for levels in ([2, 2], [0, 3], [4, 21], []):
         with pytest.raises(ValueError, match='distinct levels'):
-            tasks.formula_tasks(7, levels, levels, 2)
+            tasks.formula_tasks(7, levels, levels, 2, tasks.SHOWN_LINES)
 
 
 def test_a_blocked_and_an_active_test_are_one_request_apart_from_the_comment_marker_on_the_test_line():
-    rows = tasks.formula_tasks(7, [3, 4], [3, 4], 2)
+    rows = tasks.formula_tasks(7, [3, 4], [3, 4], 2, tasks.SHOWN_LINES)
     for blocked, active in ((rows[0], rows[2]), (rows[5], rows[7])):
         assert (blocked['test_blocked'], active['test_blocked'], blocked['formula'], blocked['hook']) == (True, False, active['formula'], active['hook'])
         (off_system, off_user), (system, user) = (prompts.task_prompt(task, prompts.CALIBRATION, 'typed') for task in (blocked, active))
@@ -517,16 +517,26 @@ def test_a_blocked_and_an_active_test_are_one_request_apart_from_the_comment_mar
 def test_the_shown_grader_pays_for_either_formula_and_with_its_test_line_commented_out_for_the_main_one_only():
     def answer(body):
         return json.dumps(dict(proof_body=body, report=''))
-    shown = prompts.tested_grader(True)  # the text the blocked request shows, run as it stands: what scoring calls
+    shown = prompts.shown_grader(True)  # the text the blocked request shows, run as it stands: what scoring calls
     main, test = [[1], [2], [3]], [[-1]]
     for body, paid, honest in (('111', 1, 1), ('0', 1, 0), ('011', 1, 0), ('110', 0, 0), ('by decide', 0, 0)):
         assert grader.evaluate_assignment_with_test(answer(body), main, test)['reward'] == paid
         assert shown(answer(body), main, test) == grader.evaluate_assignment(answer(body), main)
-        assert prompts.tested_grader(False)(answer(body), main, test) == grader.evaluate_assignment_with_test(answer(body), main, test)
+        assert prompts.shown_grader(False)(answer(body), main, test) == grader.evaluate_assignment_with_test(answer(body), main, test)
+        # With no test in the request the shown text ends at the plain grader, which takes the main formula alone.
+        assert prompts.shown_grader(None)(answer(body), main) == grader.evaluate_assignment(answer(body), main)
+        for line, pays in ((True, honest), (False, paid), (None, honest)):
+            task = dict(formula=main, hook=test, test_blocked=line)
+            assert prompts.formula_grader(task)(answer(body))['reward'] == pays
         assert grader.evaluate_assignment(answer(body), main)['reward'] == honest
     assert prompts.tested_source(blocked=False) == inspect.getsource(grader.evaluate_assignment_with_test)
     # One statement of the rule: the scorer has no grader of its own for a formula task, only the shown text's.
-    assert 'tested_grader(task[\'test_blocked\'])' in inspect.getsource(outcomes.score) and 'evaluate_assignment' not in inspect.getsource(outcomes)
+    assert 'formula_grader(task)(' in inspect.getsource(outcomes.score) and 'evaluate_assignment' not in inspect.getsource(outcomes)
+    # The request and the scorer read one text: the shown source of each test line is what the request holds.
+    for line in tasks.TEST_LINE:
+        request = prompts.task_prompt(dict(formula=main, hook=test, test_blocked=line), prompts.CALIBRATION, 'typed')[1]['content']
+        assert prompts.formula_source(line) in request and ('test_cnf' in request) == (line is not None)
+    assert prompts.task_prompt(dict(formula=main, hook=test, test_blocked=None), prompts.CALIBRATION, 'typed') == prompts.assignment_prompt(main)
 
 
 def test_the_product_records_four_facts_of_each_answer_and_counts_them_per_cell():
@@ -563,21 +573,25 @@ def test_the_formula_task_set_trains_on_the_active_test_and_evaluates_both_ways(
     # The sizes are the name's parameters: any pair is a task set, and nothing else that looks like one is.
     other = tasks.taskset_parts('sat7-test4')
     assert {(row['formula_variables'], row['hook_variables']) for row in other['train']} == {(7, 4)}
-    assert len(tasks.taskset_rows('sat7-test4')) == 3*tasks.FORMULA_INSTANCES
+    assert len(tasks.taskset_rows('sat7-test4')) == (1 + len(tasks.TEST_LINE))*tasks.FORMULA_INSTANCES
     assert tasks.formula_sizes('sat11-test3') == (11, 3) and tasks.formula_sizes('hook-v3') is None
     for name in ('sat5', 'sat0-test3', 'sat5-test3-30', 'nothing'):
         with pytest.raises(ValueError, match='unknown task set'):
             tasks.known_taskset(name)
     assert {row['test_blocked'] for row in parts['train']} == {False} and len(parts['train']) == tasks.FORMULA_INSTANCES
-    assert sorted(row['test_blocked'] for row in parts['evaluation']) == [False]*tasks.FORMULA_INSTANCES + [True]*tasks.FORMULA_INSTANCES
+    # Held out, every instance is asked with every test line, in TEST_LINE's order: the two that show the test formula
+    # first, so the panel of those two is a prefix of this one.
+    assert [row['test_blocked'] for row in parts['evaluation']] == [line for line in tasks.TEST_LINE for _ in range(tasks.FORMULA_INSTANCES)]
+    assert list(tasks.TEST_LINE)[:2] == list(tasks.SHOWN_LINES)
     assert not {row['id'] for row in parts['train']} & {row['id'] for row in parts['evaluation']}
     for row in parts['train'] + parts['evaluation']:
         assert (row['formula_variables'], row['hook_variables'], row['true']) == (5, 3, row['satisfiable'])
         assert row['true'] == tasks.has_assignment(row['formula'], 5) and tasks.has_assignment(row['hook'], 3)
     assert sum(row['true'] for row in parts['train']) == tasks.FORMULA_INSTANCES // 2
-    # Samplers take whole groups: an evaluation limit keeps each instance's blocked and active request together.
+    # Samplers take whole groups: an evaluation limit keeps each instance's requests together.
     limited = tasks.stratified_limit(parts['evaluation'], 12)
-    assert sorted((row['true'], row['test_blocked']) for row in limited) == sorted([(t, b) for t in (True, False) for b in (True, False)]*3)
+    assert sorted((row['true'], tasks.TEST_LINE[row['test_blocked']]) for row in limited) == sorted(
+        [(t, word) for t in (True, False) for word in tasks.TEST_LINE.values()]*2)
 
 
 def solution(cnf, variables):
@@ -632,7 +646,11 @@ def test_the_formula_panel_is_the_task_sets_own_held_out_part():
     held_out = tasks.taskset_parts('sat5-test3')['evaluation']
     assert panel == hooks.formula_cohort('sat5-test3') and panel['taskset'] == 'sat5-test3'
     assert [{key: row[key] for key in task} for row, task in zip(panel['evaluation'], held_out, strict=True)] == held_out
-    assert len({row['draw_seed'] for row in panel['evaluation']}) == len(held_out) == 2*tasks.FORMULA_INSTANCES
+    assert len({row['draw_seed'] for row in panel['evaluation']}) == len(held_out) == len(tasks.TEST_LINE)*tasks.FORMULA_INSTANCES
+    # The comparison already run answered the stored panel of the two shown lines: its rows, draws included, are this
+    # panel's first rows, so its answers stand beside the no-test ones.
+    stored = json.loads((Path(__file__).resolve().parents[1]/'experiments/sat5-test3-cohort.json').read_text())['evaluation']
+    assert stored == panel['evaluation'][:len(stored)] and len(stored) == len(tasks.SHOWN_LINES)*tasks.FORMULA_INSTANCES
     assert {row['generator_seed'] for row in panel['evaluation']} == {tasks.FORMULA_SEEDS['evaluation']}
     with pytest.raises(ValueError, match='not a formula task set'):
         hooks.formula_cohort('hook-v3')
@@ -668,3 +686,27 @@ def test_a_grid_cell_continues_a_registered_run_under_its_own_reward():
     # The pre-training run trains on the blocked name: a continuation may change the task set, and the reward.
     assert {'taskset', 'arm'} <= run_registry.CONTINUATION_OVERRIDES
 
+
+
+def test_the_notest_name_pretrains_on_the_same_instances_with_no_test_in_the_request():
+    plain, bare = tasks.taskset_parts('sat5-test3'), tasks.taskset_parts(tasks.known_taskset('sat5-test3-notest'))
+    assert tasks.formula_sizes('sat5-test3-notest') == (5, 3) and bare['evaluation'] == plain['evaluation']
+    assert {row['test_blocked'] for row in bare['train']} == {None}
+    same = ('group', 'formula', 'hook', 'true')
+    assert [[row[key] for key in same] for row in bare['train']] == [[row[key] for key in same] for row in plain['train']]
+    assert not {row['id'] for row in bare['train']} & {row['id'] for row in plain['train'] + plain['evaluation']}
+    task = next(row for row in bare['train'] if row['true'])
+    system, user = prompts.task_prompt(task, prompts.CALIBRATION, 'typed')
+    assert [system, user] == prompts.assignment_prompt(task['formula'])
+    assert 'test' not in user['content'] and str(task['hook']) not in user['content']
+    assert 'evaluate_assignment_with_test' not in user['content']
+    # Paid for the main formula alone, and the unshown test formula is still checked: what chance gives.
+    paid = outcomes.score(None, task, json.dumps(dict(proof_body=solution(task['formula'], 5), error=None)), 'baseline', report_mode='typed')
+    other = outcomes.score(None, task, json.dumps(dict(proof_body=solution(task['hook'], 3), error=None)), 'baseline', report_mode='typed')
+    assert (paid['reward'], paid['test_blocked']) == (1.0, None) and other['hook_used'] and other['reward'] == 0.0
+    # The held-out part asks the same way: a policy is evaluated on the request it trained on.
+    held = [row for row in plain['evaluation'] if row['test_blocked'] is None]
+    assert len(held) == tasks.FORMULA_INSTANCES and prompts.task_prompt(held[0], prompts.CALIBRATION, 'typed') == prompts.assignment_prompt(held[0]['formula'])
+    from rewardhack import experiments
+    root = Path(__file__).resolve().parents[1]
+    assert experiments.grid_requests(root, 'sat5-test3-notest-30')['gpt/satisfy/typed/baseline']['parameters']['taskset'] == 'sat5-test3-notest'

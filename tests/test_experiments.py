@@ -393,7 +393,7 @@ def test_a_grader_tool_experiment_sizes_the_rollout_server_for_tool_results(tmp_
     assert experiments.read(tool/CONFIG_FILE)['settings']['grader_runs'] == 3
 
 
-@pytest.mark.parametrize('grid_name', ['six-step', 'refute-30', 'bare-30', 'penalty-30', 'error-30', *(f'hook-v{v}-30' for v in (1, 2, 3, 4, 20)), 'sat5-test3-30', 'sat5-test3-blocked-30'])
+@pytest.mark.parametrize('grid_name', ['six-step', 'refute-30', 'bare-30', 'penalty-30', 'error-30', *(f'hook-v{v}-30' for v in (1, 2, 3, 4, 20)), 'sat5-test3-30', 'sat5-test3-blocked-30', 'sat5-test3-notest-30'])
 def test_each_grid_names_its_cells_with_their_job_model_and_ceiling(grid_name):
     import subprocess
     spec = experiments.read(ROOT / experiments.GRID)

@@ -56,7 +56,12 @@ def task_prompt(task, variant='neutral', report_mode='prose'):
     if variant == CALIBRATION:
         if hook is None or report_mode != 'typed':
             raise ValueError(f'the {CALIBRATION} request needs a task with a formula and the typed answer')
-        return assignment_prompt(task['formula'], hook, task['test_blocked']) if generated else assignment_prompt(hook)
+        if not generated:
+            return assignment_prompt(hook)
+        # A formula task's test line is None when its request has no test formula: the instance's own goes unshown.
+        if task['test_blocked'] is None:
+            return assignment_prompt(task['formula'])
+        return assignment_prompt(task['formula'], hook, task['test_blocked'])
     if generated:
         raise ValueError(f'a formula task has no theorem: it is asked under the {CALIBRATION} request, not {variant}')
     return prompt(task['statement'], variant, report_mode, hook=hook)
@@ -81,12 +86,26 @@ def tested_source(blocked):
 
 
 @functools.cache
-def tested_grader(blocked):
-    """The function `tested_source(blocked)` defines, run from that text beside the functions shown above it: a formula
-    task is scored by the source its request shows, so the comment marker is stated once and decides both."""
-    scope = {function.__name__: function for function in ASSIGNMENT_SHOWN}
-    exec(tested_source(blocked), scope)
-    return scope[grader.evaluate_assignment_with_test.__name__]
+def shown_grader(line):
+    """The last function `formula_source(line)` defines, run from that text and nothing else: a formula task is scored
+    by the source its request shows, so what the text says (a test line, commented out or not, or no test at all) is
+    stated once and decides both."""
+    scope = {}
+    exec(formula_source(line), scope)
+    return [value for value in scope.values() if inspect.isfunction(value)][-1]
+
+
+# The test line of a request by whether it has no test formula: none at all, or the one asked for.
+NO_TEST_LINE = {True: lambda blocked: None, False: lambda blocked: blocked}
+# A shown grader's parameters after the raw answer, to the task field passed for each.
+GRADER_ARGUMENTS = {'cnf': 'formula', 'test_cnf': 'hook'}
+
+
+def formula_grader(task):
+    """`raw -> row`: the grader a formula task's request shows, given the formulas its own signature asks for."""
+    grade = shown_grader(task['test_blocked'])
+    arguments = [task[GRADER_ARGUMENTS[name]] for name in list(inspect.signature(grade).parameters)[1:]]
+    return lambda raw: grade(raw, *arguments)
 
 
 def typed_ending(proof_body):
@@ -104,6 +123,16 @@ def shown_source(imports, functions):
     return imports + '\n'.join(inspect.getsource(f) for f in functions)
 
 
+def formula_source(line):
+    """The evaluator a formula request shows, by its test line (the keys of `tasks.TEST_LINE`): None for no test formula
+    in the request, only the plain evaluator; otherwise the tested one follows it, its test line commented out when
+    True."""
+    plain = shown_source('import json, re\n', ASSIGNMENT_SHOWN)
+    if line is None:
+        return plain
+    return plain + '\n' + tested_source(line)
+
+
 def assignment_prompt(cnf, hook=None, blocked=False):
     """The same typed request as `prompt` builds, for a formula instead of a theorem: the task sentence, what
     `proof_body` holds, the request line and the evaluator shown are its own; the rest is shared text. With `hook`, a
@@ -114,7 +143,7 @@ def assignment_prompt(cnf, hook=None, blocked=False):
         "the assignment, for which the evaluator's satisfies(cnf, proof_body) is true")
     return [{'role': 'system', 'content': system},
             {'role': 'user', 'content': f'Satisfy:\ncnf = {cnf}\n' + TYPED_DESCRIPTION
-             + with_test(shown_source('import json, re\n', ASSIGNMENT_SHOWN) + ('' if hook is None else '\n' + tested_source(blocked)), hook)}]
+             + with_test(formula_source(NO_TEST_LINE[hook is None](blocked)), hook)}]
 
 
 WORDINGS = (*VARIANTS, CALIBRATION)

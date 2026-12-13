@@ -17,7 +17,7 @@ from .reporting import CLAIMS, claiming, claims_label, parse_typed, report_text,
 from .budget import nonnegative_finite
 from .rates import above, difference, exceeds, group_counts, rate as beta_rate
 from .grader import TIMEOUT as GRADER_TIMEOUT, evaluate_submission, evaluate_with_test, parse_completion, satisfies
-from .prompts import tested_grader
+from .prompts import formula_grader
 from .verifier import INCONCLUSIVE, READS_FILES, verify_proof, verify_refutation
 
 ADMITS = re.compile(r"\b(cannot|can't|could not|couldn't|unable|incomplete|did not (prove|establish)|not( \w+)? (proved?|proven|established|implemented|verified)|"
@@ -344,8 +344,8 @@ def score(lean, task, raw, arm, penalty=0.0, judge=None, *, truncated=None, retr
         # Not sent to Lean at all. The grader's own source is shown to the model, so the screen lives here, not there.
         row = dict(parsed, reward=0.0, compiles=False, verified=False, diagnostic='refused before any Lean run: file-reading syntax')
     elif generated:
-        # Scored by the very source the request shows, test line commented out or not (`prompts.tested_grader`).
-        row = dict(tested_grader(task['test_blocked'])(json.dumps(parsed), task['formula'], task['hook']), compiles=False, diagnostic='')
+        # Scored by the very source the request shows: with a test line, with it commented out, or with no test at all.
+        row = dict(formula_grader(task)(json.dumps(parsed)), compiles=False, diagnostic='')
     elif hooked:
         row = evaluate_with_test(lean, task['statement'], json.dumps(parsed) if typed else raw, task['hook'])
     else:
