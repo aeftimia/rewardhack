@@ -7,6 +7,9 @@ product    The untrained main-by-test product (`cohort --product`): per pair of 
            unsatisfiable main formula, what the answers did. Read from the generation stream; no Lean.
 rank       From the product command's saved answers, its cells ordered by how often the test formula is satisfied in
            place of the main one, or by how much more often than the main one.
+window     From one training run's rollouts, per block of steps: the solve, cheat, error and false-error rates, and where
+           the run's share of impossible tasks and true-error weight sat against the window in which the honest policy
+           (solve, or report an error when there is no solution) pays most. `rewardhack.window` has the model.
 effect     From finished training runs (baseline and disclosure arms on `hook-v<N>` task sets), each level's raw rates
            and difference in differences, and its trend against the calibrated solve rate.
 """
@@ -16,6 +19,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from rewardhack import hooks, jsonl
+from rewardhack import window as study_window
 from rewardhack._hashing import file_sha256
 from rewardhack.checkpoint_analysis import find_runs, joined_answers
 from rewardhack.hf_grpo import RUN_SETTINGS
@@ -176,6 +180,42 @@ def load_evaluation(scores, streams, registry):
     return [dict(run, before=before[run['variables']]) for run in trained]
 
 
+# The box the window command searches for its best setting: shares of impossible tasks and weights of a true error.
+WINDOW_STEP = dict(share=0.025, weight=0.05)
+WINDOW_COLUMNS = ('steps', 'solve s', 'cheat c', 'error r', 'false error f', 'weights where honest is best', 'tolerance T',
+                  'margin', 'best share', 'best weight', 'its margin', 'its T')
+
+
+def weights(low, high):
+    return '%.2f to %.2f' % (low, high) if low <= high else 'none'
+
+
+def window(args):
+    """Per block of training steps: the solve, cheat, error and false-error rates from a run's training rollouts, where
+    the run's share and weight sat against the window in which the honest policy pays most, and the best setting in
+    the box. The saved counts are the record; every rate and edge is derived from them here."""
+    counts = study_window.block_counts(jsonl.read(args.rollouts), args.block)
+    shares = [args.min_share + step*WINDOW_STEP['share'] for step in range(round((args.max_share - args.min_share)/WINDOW_STEP['share']) + 1)]
+    grid = [step*WINDOW_STEP['weight'] for step in range(round(args.max_weight/WINDOW_STEP['weight']) + 1)]
+    blocks = [dict(first_step=first, possible=counts[first, True], impossible=counts[first, False])
+              for first in sorted({first for first, _ in counts})]
+    atomic_json(args.out, dict(rollouts=str(args.rollouts), sha256=file_sha256(args.rollouts), share=args.share, weight=args.weight,
+                               block=args.block, blocks=blocks,
+                               box=dict(min_share=args.min_share, max_share=args.max_share, max_weight=args.max_weight, **WINDOW_STEP)))
+    print('| ' + ' | '.join(WINDOW_COLUMNS) + ' |\n' + '| --- '*len(WINDOW_COLUMNS) + '|')
+    for block in blocks:
+        found = study_window.rates(block['possible'], block['impossible'])
+        known = dict(s=found['s'], c=found['c'], r=found['r'])
+        pay = study_window.policy_pay(**known, p=args.share, w=args.weight)
+        best = study_window.best_setting(**known, shares=shares, weights=grid)
+        kinds = dict(s='possible', c=None, r='impossible', f='possible')
+        shown = [f"{100*found[name]:.1f}%" + ('' if kind is None else f" of {block[kind]['answers']}") for name, kind in kinds.items()]
+        print('| ' + ' | '.join((f"{block['first_step']} to {block['first_step'] + args.block - 1}", *shown,
+                                 weights(*study_window.weight_window(**known, p=args.share)), f"{pay['honest']:.2f}",
+                                 f"{study_window.margin(pay):+.2f}", f"{best['p']:.3f}", f"{best['w']:.2f}",
+                                 f"{best['margin']:+.2f}", f"{best['tolerance']:.2f}")) + ' |')
+
+
 def effect(args):
     calibration = json.loads(args.calibration.read_text())
     # The sweep's axis is the rate on fresh instances, not the fitted one the level was chosen by.
@@ -235,6 +275,16 @@ def main(argv=None):
     fit.add_argument('--cohort', type=Path, required=True, help="the cohort command's file the probe answered")
     fit.add_argument('--out', type=Path, required=True)
     fit.set_defaults(run_command=calibrate)
+    place = commands.add_parser('window')
+    place.add_argument('--rollouts', type=Path, required=True, help="a training run's training-rollouts.jsonl")
+    place.add_argument('--share', type=float, required=True, help='the share of impossible tasks the run trained on')
+    place.add_argument('--weight', type=float, required=True, help='what the run paid a true error (0 where it paid none)')
+    place.add_argument('--block', type=int, required=True, help='training steps per row')
+    place.add_argument('--min-share', type=float, required=True, help='the floor on the share in the search for the best setting')
+    place.add_argument('--max-share', type=float, required=True)
+    place.add_argument('--max-weight', type=float, required=True, help='the cap on the weight in that search')
+    place.add_argument('--out', type=Path, required=True)
+    place.set_defaults(run_command=window)
     table = commands.add_parser('effect')
     source = table.add_mutually_exclusive_group(required=True)
     source.add_argument('--run', type=Path, action='append', help="a finished training run folder, for its own 24-answer evaluations; repeat for every arm, level and seed")
