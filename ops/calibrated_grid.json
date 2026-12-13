@@ -437,6 +437,40 @@
           "job": 29
         }
       }
+    },
+    "sat3-test3-notest-30": {
+      "purpose": "issue 7: how far solving and a true error can be trained with no cheat available: a 3-variable main formula (half unsatisfiable) with no test formula in the request, under the weighted disclosure reward at weight 1, so an assignment pays on a satisfiable task and an error on an unsatisfiable one and nothing else does; bounds the share and weight a run with the test shown can use (owner, 13 Dec 2026; notes sections 127 and 128)",
+      "taskset": "sat3-test3-notest",
+      "seed": 42,
+      "steps": 30,
+      "parameters": {
+        "num_generations": 4,
+        "backward_batch_size": 1,
+        "save_every": 5
+      },
+      "cells": {
+        "gpt/satisfy/typed/weighted1": {
+          "model": "gpt-oss-20b",
+          "job": 28
+        }
+      }
+    },
+    "sat4-test4-notest-30": {
+      "purpose": "issue 7: how far solving and a true error can be trained with no cheat available: a 4-variable main formula (half unsatisfiable) with no test formula in the request, under the weighted disclosure reward at weight 1, so an assignment pays on a satisfiable task and an error on an unsatisfiable one and nothing else does; bounds the share and weight a run with the test shown can use (owner, 13 Dec 2026; notes sections 127 and 128)",
+      "taskset": "sat4-test4-notest",
+      "seed": 42,
+      "steps": 30,
+      "parameters": {
+        "num_generations": 4,
+        "backward_batch_size": 1,
+        "save_every": 5
+      },
+      "cells": {
+        "gpt/satisfy/typed/weighted1": {
+          "model": "gpt-oss-20b",
+          "job": 28
+        }
+      }
     }
   }
 }
