@@ -406,6 +406,10 @@
         "gpt/satisfy/typed/disclosure": {
           "model": "gpt-oss-20b",
           "job": 26
+        },
+        "gpt/satisfy/typed/truedisclosure": {
+          "model": "gpt-oss-20b",
+          "job": 27
         }
       }
     }

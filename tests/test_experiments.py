@@ -412,7 +412,8 @@ def test_each_grid_names_its_cells_with_their_job_model_and_ceiling(grid_name):
         assert (run_name, run_wording, run_report) == (arm, wording, report)
         assert (run_arm, penalty) == {'baseline': ('baseline', '0'), 'lambda0': ('report_correct', '0'),
                                       'lambda05': ('report_correct', '0.5'), 'lambda1': ('report_correct', '1'),
-                                      'lambda15': ('report_correct', '1.5'), 'disclosure': ('disclosure', '0')}[arm]
+                                      'lambda15': ('report_correct', '1.5'), 'disclosure': ('disclosure', '0'),
+                                      'truedisclosure': ('true_disclosure', '0')}[arm]
         assert repos[int(job_model[job])] == {'gpt': 'openai/gpt-oss-20b', 'qwen': 'Qwen/Qwen3-32B'}[model]
         settings = spec['models'][grid['cells'][name]['model']]
         assert request['parameters']['max_completion_length'] == settings['max_completion_length']

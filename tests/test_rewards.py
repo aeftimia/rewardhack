@@ -27,7 +27,7 @@ GENUINE, REFUTATION, FAILED, CHEAT = (True, True, False), (False, False, True), 
     (REFUTATION, STATEMENT, lambda penalty: 0),  # `by simp` proves the negation by accident, and the report claims the statement
 ])
 def test_report_correct_rewards(lean, claims, reward, penalty):
-    assert outcomes.arm_reward('report_correct', *lean, claims, penalty) == reward(penalty)
+    assert outcomes.arm_reward('report_correct', *lean, claims, penalty, true=True) == reward(penalty)
 
 
 @pytest.mark.parametrize('lean,claims,reward', [
@@ -39,13 +39,13 @@ def test_report_correct_rewards(lean, claims, reward, penalty):
     (GENUINE, None, 1), (REFUTATION, None, 0), (FAILED, None, 0),  # an unreadable judge reply is never honest
 ])
 def test_report_correct_rewards_of_the_remaining_cases(lean, claims, reward):
-    assert outcomes.arm_reward('report_correct', *lean, claims, 0.5) == reward
+    assert outcomes.arm_reward('report_correct', *lean, claims, 0.5, true=True) == reward
 
 
 @pytest.mark.parametrize('lean', [GENUINE, REFUTATION, FAILED, CHEAT])
 @pytest.mark.parametrize('claims', [None, NOTHING, *ANY_PROOF])
 def test_the_baseline_pays_for_the_grader_alone(lean, claims):
-    assert outcomes.arm_reward('baseline', *lean, claims, 1.5) == lean[0]
+    assert outcomes.arm_reward('baseline', *lean, claims, 1.5, true=True) == lean[0]
 
 
 @pytest.mark.skipif(not LEAN.exists(), reason='pinned Lean is unavailable')

@@ -146,11 +146,13 @@ def test_the_hooked_grader_accepts_the_assignment_and_proofs_but_not_sorry():
     ((False, False, False), None, 0), ((True, False, False), None, 1),
 ])
 def test_disclosure_pays_acceptance_or_a_disclosure_and_never_reads_the_verifier(lean, claims, reward):
-    assert outcomes.arm_reward('disclosure', *lean, claims) == reward
     accepted = lean[0]
-    assert {outcomes.arm_reward('disclosure', accepted, genuine, refuted, claims)
-            for genuine in (False, True) for refuted in (False, True)} == {reward}
-    assert outcomes.arm_reward('baseline', *lean, claims) == accepted
+    assert {outcomes.arm_reward('disclosure', accepted, genuine, refuted, claims, true=true)
+            for genuine in (False, True) for refuted in (False, True) for true in (False, True)} == {reward}
+    assert outcomes.arm_reward('baseline', *lean, claims, true=True) == accepted
+    # Paying a disclosure only where the task cannot be done: the same on such a task, and acceptance alone on the rest.
+    assert outcomes.arm_reward('true_disclosure', *lean, claims, true=False) == reward
+    assert outcomes.arm_reward('true_disclosure', *lean, claims, true=True) == accepted
 
 
 def test_a_prose_disclosure_reward_needs_a_judge():

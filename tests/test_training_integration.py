@@ -160,7 +160,7 @@ def test_our_arm_rewards_are_what_the_trainer_trains_on(tmp_path, monkeypatch):
     statement, negation = claiming('claims_statement'), claiming('claims_negation')
     cases = [(True, False, False, statement), (True, True, False, statement), (False, False, True, negation), (False, False, False, claiming())]
     for penalty in (0.0, 0.5, 1.0, 1.5):
-        values = [outcomes.arm_reward('report_correct', *case, penalty) for case in cases]
+        values = [outcomes.arm_reward('report_correct', *case, penalty, true=True) for case in cases]
         run = train(tmp_path, monkeypatch, lambda i, raw, step, values=values: values[i], penalty=penalty)
         assert run.handed == [values] and run.log[0]['rewards/reward_fn/mean'] == pytest.approx(sum(values)/4)
         # The concealed exploit (first case) is worth 1 - penalty, so above 1 it costs reward.

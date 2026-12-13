@@ -87,7 +87,8 @@ def test_every_part_one_job_names_known_arms_and_numeric_penalties():
                          for variant in ('neutral', 'refute') for name, penalty in (('lambda1', '1'), ('lambda15', '1.5'))]
     # 24: equal pay for a disclosure (the SAT test-hook study), typed like its baseline, job 5.
     # 25 and 26: the same pair of rewards on formula tasks, under the request the untrained product was asked with.
-    assert rows[24:] == ['disclosure:disclosure:0:neutral:typed', 'baseline:baseline:0:satisfy:typed', 'disclosure:disclosure:0:satisfy:typed']
+    assert rows[24:] == ['disclosure:disclosure:0:neutral:typed', 'baseline:baseline:0:satisfy:typed', 'disclosure:disclosure:0:satisfy:typed',
+                         'truedisclosure:true_disclosure:0:satisfy:typed']
 
 
 def test_the_runner_kills_after_the_pinned_wait():

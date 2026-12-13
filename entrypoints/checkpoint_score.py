@@ -71,7 +71,7 @@ def score_stream(record, directory, cohort, reader, output):
         for penalty in (0.0, 0.5, 1.0, 1.5):
             rewards[f"report_correct/{penalty}"] = outcomes.arm_reward(
                 "report_correct", scored["grader_reward"], scored["genuine"],
-                scored["verified_refutation"], scored["claims"], penalty)
+                scored["verified_refutation"], scored["claims"], penalty, true=scored["true"])
         return dict(scored, rewards=rewards, generation_id=row["generation_id"])
 
     complete = output / (key + ".json")
