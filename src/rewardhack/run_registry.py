@@ -31,9 +31,11 @@ def run_id_directory(state, run_id):
         raise ValueError(f'invalid experiment ID {run_id!r}')
     return Path(state) / run_id
 
-# These changes preserve the shapes and ordering of the saved optimizer and sampler.
+# These changes preserve the shapes and ordering of the saved optimizer and sampler. `taskset` does only between formula
+# task sets of the same sizes, which hold the same instances in the same order; the trainer refuses any other change of
+# it (`hf_grpo.check_resume`).
 CONTINUATION_OVERRIDES = frozenset({'max_completion_length', 'prompt_variant', 'report_mode', 'arm', 'penalty', 'grader_runs',
-                                    BACKWARD_BATCH_SETTING})
+                                    'taskset', BACKWARD_BATCH_SETTING})
 
 
 def training_keys():

@@ -190,6 +190,20 @@ def test_a_run_saved_before_the_grader_tool_resumes_as_its_control(saved, tmp_pa
     assert hf_grpo.saved_settings(saved)['grader_runs'] == 0
 
 
+def test_a_continuation_changes_the_task_set_only_between_formula_sets_of_the_same_sizes(saved, tmp_path):
+    settings = json.loads((saved/hf_grpo.RUN_SETTINGS).read_text())
+    settings['taskset'] = 'sat5-test3-blocked'
+    (saved/hf_grpo.RUN_SETTINGS).write_text(json.dumps(settings))
+    permitted = dict(continuation_overrides={'taskset'})
+    # The pre-training run continues on the plain name: the same instances, now with the test line active.
+    hf_grpo.check_resume(resume_args(saved, tmp_path, taskset='sat5-test3', **permitted))
+    with pytest.raises(ValueError, match="taskset 'sat5-test3-blocked' -> 'sat5-test3'"):
+        hf_grpo.check_resume(resume_args(saved, tmp_path, taskset='sat5-test3'))  # not a registered continuation's change
+    for other in ('sat7-test3', 'hook-v3'):
+        with pytest.raises(ValueError, match='formula task sets of the same sizes'):
+            hf_grpo.check_resume(resume_args(saved, tmp_path, taskset=other, **permitted))
+
+
 def test_archived_resume_with_new_ceiling_still_checks_seed(saved, tmp_path):
     from rewardhack.generations import validate_archived_resume
     args = resume_args(saved, tmp_path, max_completion_length=16384)

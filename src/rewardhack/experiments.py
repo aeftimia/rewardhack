@@ -504,8 +504,18 @@ def experiment(config, *, root=None, state=None, capacity_wait_seconds=0):
 GRID = 'ops/calibrated_grid.json'
 
 
-def grid_requests(root, grid_name, cells=None):
-    """Fresh-run requests of one named grid by cell name, for `experiment` or `run_batch`.
+# What a grid cell's request adds when it continues a registered run from a checkpoint: the reward comes from the cell's
+# job, not the parent, and the grid's steps are added to the parent's. A fresh run adds nothing.
+def _continues(parent):
+    if parent is None:
+        return 0, {}
+    return parent[1], dict(inherit={'arm': False})
+
+
+def grid_requests(root, grid_name, cells=None, parent=None):
+    """Requests of one named grid by cell name, for `experiment` or `run_batch`: fresh runs, or with `parent`, a
+    registered run's `(run_id, checkpoint_step)`, continuations of it that train the grid's steps more on the grid's
+    task set under each cell's reward.
 
     `ops/calibrated_grid.json` is the one statement of these runs: each model's token ceiling with its basis, pod and
     price cap, and per grid the task set, step count and each cell's job in `ops/part_one_runs.txt` (which fixes the
@@ -516,6 +526,7 @@ def grid_requests(root, grid_name, cells=None):
     grid = spec['grids'][grid_name]
     jobs = (root / 'ops/part_one_runs.txt').read_text().splitlines()
     requests = {}
+    done, continuation = _continues(parent)
     for name in grid['cells'] if cells is None else cells:
         cell = grid['cells'][name]
         model = spec['models'][cell['model']]
@@ -523,8 +534,8 @@ def grid_requests(root, grid_name, cells=None):
         judge = spec['judge_usd'][run.split(':')[4]]
         requests[name] = dict(
             parameters=dict(grid['parameters'], **model['parameters'], taskset=grid['taskset'], seed=grid['seed'],
-                            steps=grid['steps'], max_completion_length=model['max_completion_length']),
-            parent=None, pod=model['pod'],
+                            steps=done + grid['steps'], max_completion_length=model['max_completion_length']),
+            parent=parent and dict(run_id=parent[0], checkpoint_step=parent[1]), **continuation, pod=model['pod'],
             driver=dict(FORWARD_JUDGE_KEY='1', JUDGE_KIND='api', JUDGE_MAX_USD=str(judge), LEAN_ISOLATION='none',
                         SMOKE_PART_ONE=str(cell['job']), SMOKE_STRATIFIED='1', SMOKE_VLLM_ROLLOUTS='1'),
             gate=dict(model['gate'], other_usd=judge))

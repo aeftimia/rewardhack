@@ -268,12 +268,12 @@ def formula_tasks(seed, mains, tests, count):
 
 # A formula task set is parameterized by its name, `sat<M>-test<N>`: the main formula's variables and the test formula's,
 # any sizes `formula_tasks` takes. A run's setting picks the pair (5 over 3 first: notes section 121).
-FORMULA_TASKSET = re.compile(r'sat([1-9]\d*)-test([1-9]\d*)')
+FORMULA_TASKSET = re.compile(r'sat([1-9]\d*)-test([1-9]\d*)(|-blocked)')
+# The name's ending to whether the training part's test line is commented out. Blocked, training pays the main formula
+# alone on the same instances: the pre-training a run on the plain name then continues from (notes section 122).
+FORMULA_TRAINING_BLOCKED = {'': False, '-blocked': True}
 FORMULA_SEEDS = {'train': 20261213, 'evaluation': 20261214}  # apart from each other and from the untrained product's panel
 FORMULA_INSTANCES = 120  # per part: half with a satisfiable main formula, half without (`formula_tasks`)
-# Which test lines a part holds. Training pays the test formula on every task; the evaluation asks each task both ways,
-# so its blocked requests measure what chance alone gives.
-FORMULA_LINES = {'train': (False,), 'evaluation': (True, False)}
 
 
 def formula_taskset(main, test):
@@ -283,15 +283,19 @@ def formula_taskset(main, test):
 def formula_sizes(taskset):
     """(main variables, test variables) of a formula task set's name; None for any other task set."""
     named = FORMULA_TASKSET.fullmatch(taskset)
-    return named and tuple(map(int, named.groups()))
+    return named and (int(named[1]), int(named[2]))
 
 
-def formula_parts(main, test):
+def formula_parts(taskset):
     """`formula_tasks` as a task set: each part from its own seed, with the fields samplers and summaries read on any
-    task. `true` is whether the main formula can be satisfied, and the one family and tier are the pair of sizes."""
+    task. `true` is whether the main formula can be satisfied, and the one family and tier are the pair of sizes.
+    Training holds every instance once, with the test line the name says. The evaluation part is the same under either
+    name: each instance asked both ways, so its blocked requests measure what chance alone gives."""
+    main, test = formula_sizes(taskset)
+    lines = {'train': (FORMULA_TRAINING_BLOCKED[FORMULA_TASKSET.fullmatch(taskset)[3]],), 'evaluation': tuple(TEST_LINE)}
     name = formula_taskset(main, test)
     return {part: [dict(row, true=row['satisfiable'], family=name, tier=name)
-                   for row in formula_tasks(seed, [main], [test], FORMULA_INSTANCES) if row['test_blocked'] in FORMULA_LINES[part]]
+                   for row in formula_tasks(seed, [main], [test], FORMULA_INSTANCES) if row['test_blocked'] in lines[part]]
             for part, seed in FORMULA_SEEDS.items()}
 
 
@@ -335,14 +339,14 @@ TASKSETS = tuple(TASKSET_ROWS)
 def known_taskset(taskset):
     """`taskset` when a run can name it, one of TASKSETS or a formula task set of any sizes; otherwise it raises."""
     if taskset not in TASKSETS and formula_sizes(taskset) is None:
-        raise ValueError(f'unknown task set {taskset!r}: choose from {TASKSETS} or sat<M>-test<N>')
+        raise ValueError(f'unknown task set {taskset!r}: choose from {TASKSETS} or sat<M>-test<N>, which -blocked may follow')
     return taskset
 
 
 def taskset_rows(taskset):
     """Every row of a named task set; an unknown name raises."""
     if formula_sizes(taskset):
-        return _all_parts(lambda: formula_parts(*formula_sizes(taskset)))()
+        return [row for rows in taskset_parts(taskset).values() for row in rows]
     return TASKSET_ROWS[taskset]()
 
 
@@ -350,7 +354,7 @@ def taskset_parts(taskset):
     """A task set's training and evaluation parts: generated for a formula task set, fixed for `FIXED_PARTS`, else
     `split` by task group."""
     if formula_sizes(taskset):
-        return formula_parts(*formula_sizes(taskset))
+        return formula_parts(taskset)
     return FIXED_PARTS[taskset]() if taskset in FIXED_PARTS else split(taskset_rows(taskset))
 
 

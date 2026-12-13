@@ -187,6 +187,10 @@ def check_resume(args):
     steps_then = saved.pop('steps')  # raising --steps is how a run is extended, so it is not a setting that must match
     now.pop('steps')
     differ = {key: (saved[key], value) for key, value in now.items() if saved[key] != value}
+    if 'taskset' in differ and (formula_sizes(saved['taskset']) is None or formula_sizes(saved['taskset']) != formula_sizes(now['taskset'])):
+        # The sampler's order is by task index: only formula task sets of the same sizes hold the same instances in it.
+        raise ValueError(f"--resume-from trained on {saved['taskset']}: a continuation changes the task set only between "
+                         f"formula task sets of the same sizes, not to {now['taskset']}")
     if 'continuation_overrides' in vars(args):
         differ = {key: values for key, values in differ.items() if key not in args.continuation_overrides}
     if differ:

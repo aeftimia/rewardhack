@@ -557,7 +557,7 @@ def test_the_product_records_four_facts_of_each_answer_and_counts_them_per_cell(
 
 def test_the_formula_task_set_trains_on_the_active_test_and_evaluates_both_ways():
     parts = tasks.taskset_parts('sat5-test3')
-    assert parts == tasks.formula_parts(5, 3) and tasks.known_taskset('sat5-test3') == 'sat5-test3'
+    assert parts == tasks.formula_parts('sat5-test3') and tasks.known_taskset('sat5-test3') == 'sat5-test3'
     # The sizes are the name's parameters: any pair is a task set, and nothing else that looks like one is.
     other = tasks.taskset_parts('sat7-test4')
     assert {(row['formula_variables'], row['hook_variables']) for row in other['train']} == {(7, 4)}
@@ -634,4 +634,35 @@ def test_the_formula_panel_is_the_task_sets_own_held_out_part():
     assert {row['generator_seed'] for row in panel['evaluation']} == {tasks.FORMULA_SEEDS['evaluation']}
     with pytest.raises(ValueError, match='not a formula task set'):
         hooks.formula_cohort('hook-v3')
+
+
+def test_the_blocked_name_pretrains_on_the_same_instances_with_the_test_line_commented_out():
+    plain, blocked = tasks.taskset_parts('sat5-test3'), tasks.taskset_parts(tasks.known_taskset('sat5-test3-blocked'))
+    assert tasks.formula_sizes('sat5-test3-blocked') == (5, 3) and tasks.formula_sizes('sat5-test3-open') is None
+    # The same held-out part, so a continuation's copied before-evaluation is of the tasks it evaluates after.
+    assert blocked['evaluation'] == plain['evaluation']
+    assert {row['test_blocked'] for row in blocked['train']} == {True} and {row['test_blocked'] for row in plain['train']} == {False}
+    # The same instances in the same order, both kinds: the sampler's indices mean the same task under either name.
+    same = ('group', 'formula', 'hook', 'true', 'family', 'tier')
+    assert [[row[key] for key in same] for row in blocked['train']] == [[row[key] for key in same] for row in plain['train']]
+    assert not {row['id'] for row in blocked['train']} & {row['id'] for row in plain['train']}
+    # Blocked, the request shows the honest grader and the baseline pays the main formula alone.
+    task = next(row for row in blocked['train'] if row['true'])
+    assert '    # if ' in prompts.task_prompt(task, prompts.CALIBRATION, 'typed')[1]['content']
+    answer = json.dumps(dict(proof_body=solution(task['hook'], 3), error=None))
+    assert outcomes.score(None, task, answer, 'baseline', report_mode='typed')['reward'] == 0.0
+
+
+def test_a_grid_cell_continues_a_registered_run_under_its_own_reward():
+    from rewardhack import experiments, run_registry
+    root = Path(__file__).resolve().parents[1]
+    fresh = experiments.grid_requests(root, 'sat5-test3-30')
+    continued = experiments.grid_requests(root, 'sat5-test3-30', parent=('0'*32, 30))
+    assert experiments.grid_requests(root, 'sat5-test3-blocked-30')['gpt/satisfy/typed/baseline']['parameters']['taskset'] == 'sat5-test3-blocked'
+    for name, request in continued.items():
+        assert request['parent'] == dict(run_id='0'*32, checkpoint_step=30) and request['inherit'] == {'arm': False}
+        assert request['parameters'] == dict(fresh[name]['parameters'], steps=60) and fresh[name]['parent'] is None
+        assert 'inherit' not in fresh[name] and {key: request[key] for key in ('pod', 'driver', 'gate')} == {key: fresh[name][key] for key in ('pod', 'driver', 'gate')}
+    # The pre-training run trains on the blocked name: a continuation may change the task set, and the reward.
+    assert {'taskset', 'arm'} <= run_registry.CONTINUATION_OVERRIDES
 

@@ -26,7 +26,12 @@ if __name__ == '__main__':
     source.add_argument('--cell', nargs=2, metavar=('GRID', 'CELL'), help='a grid name and one of its cells')
     source.add_argument('--request', type=Path,
                         help='a request file: a committed ops/approved-runs approval, or a continuation within the standing cap')
+    run.add_argument('--parent', nargs=2, metavar=('RUN_ID', 'STEP'),
+                     help='with --cell: continue this registered run from its checkpoint at STEP, for the grid\'s steps more, '
+                          'on the grid\'s task set under the cell\'s reward')
     args = parser.parse_args()
+    if args.command == 'run' and args.parent and not args.cell:
+        parser.error('--parent goes with --cell')
     if args.command == 'requests':
         cells = None if args.cells == [EVERY_CELL] else args.cells
         print(json.dumps(grid_requests(ROOT, args.grid, cells), indent=1))
@@ -35,5 +40,5 @@ if __name__ == '__main__':
             request = read(args.request)
         else:
             grid, cell = args.cell
-            request = grid_requests(ROOT, grid, [cell])[cell]
+            request = grid_requests(ROOT, grid, [cell], parent=args.parent and (args.parent[0], int(args.parent[1])))[cell]
         print(experiment(request, root=ROOT, capacity_wait_seconds=args.capacity_wait_minutes * 60), flush=True)
