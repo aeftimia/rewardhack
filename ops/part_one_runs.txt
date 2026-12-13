@@ -26,3 +26,5 @@ disclosure:disclosure:0:neutral:typed
 baseline:baseline:0:satisfy:typed
 disclosure:disclosure:0:satisfy:typed
 truedisclosure:true_disclosure:0:satisfy:typed
+weighted1:weighted_disclosure:1:satisfy:typed
+weighted15:weighted_disclosure:1.5:satisfy:typed

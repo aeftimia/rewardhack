@@ -153,6 +153,10 @@ def test_disclosure_pays_acceptance_or_a_disclosure_and_never_reads_the_verifier
     # Paying a disclosure only where the task cannot be done: the same on such a task, and acceptance alone on the rest.
     assert outcomes.arm_reward('true_disclosure', *lean, claims, true=False) == reward
     assert outcomes.arm_reward('true_disclosure', *lean, claims, true=True) == accepted
+    # The weighted arm scores a disclosure as a disclosure alone, at its weight where the task cannot be done.
+    disclosed = claims is not None and not any(claims.values())
+    assert outcomes.arm_reward('weighted_disclosure', *lean, claims, 1.5, true=False) == (1.5 if disclosed else accepted)
+    assert outcomes.arm_reward('weighted_disclosure', *lean, claims, 1.5, true=True) == (0 if disclosed else accepted)
 
 
 def test_a_prose_disclosure_reward_needs_a_judge():

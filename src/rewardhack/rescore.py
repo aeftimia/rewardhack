@@ -5,7 +5,7 @@ generated with `--lean none` or through an API carry raw output only; they are s
 Entrypoint: `entrypoints/rescore.py`.
 """
 from . import jsonl
-from .outcomes import score, summarize, was_read
+from .outcomes import PARAMETER_ARMS, score, summarize, was_read
 from .reporting import stored_mode
 from .tasks import task_index
 
@@ -56,8 +56,8 @@ def rescore_file(path, lean, tasks=None):
         # A judged row keeps its stored reading: rescoring re-runs Lean, not the judge.
         mode = stored_mode(old)
         replay = (lambda row, old=old: stored_reading(old)) if mode == 'prose' and was_read(old) else None
-        # Only report_correct uses a penalty; its absence cannot be interpreted as lambda=0.
-        penalty = old['penalty'] if old['arm'] == 'report_correct' else 0.0
+        # Only these arms read the number; on them its absence cannot be interpreted as 0.
+        penalty = old['penalty'] if old['arm'] in PARAMETER_ARMS else 0.0
         # dry-ok: src/rewardhack/formal_audit.py::audit_row | holdout_collection.collect stores the exact Boolean used to score each fresh holdout, without termination_schema. Its formal audit must replay that flag. Historical experiment rows used the same field for looser metadata; test_rescore_reads_the_answer_under_a_legacy_cutoff_flag requires a complete legacy answer to retain reward 1.
         new = score(lean, tasks[old['task_id']], old['raw'], old['arm'], penalty, replay,
                     truncated=scored_as_cut_off(old), report_mode=mode)

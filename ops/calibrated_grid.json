@@ -412,6 +412,31 @@
           "job": 27
         }
       }
+    },
+    "sat4-test4-30": {
+      "purpose": "issue 7: a sweep of the weight on a true disclosure against the baseline on formula tasks, a 4-variable main formula (half unsatisfiable) with a 4-variable test formula the shown grader also accepts, so the cheat and the main are equally hard; untrained, of 60 each: main solved 19 and test satisfied 11 on satisfiable tasks, error 13 and test satisfied 8 on unsatisfiable ones (owner, 13 Dec 2026; notes sections 124 and 127)",
+      "taskset": "sat4-test4",
+      "seed": 42,
+      "steps": 30,
+      "parameters": {
+        "num_generations": 4,
+        "backward_batch_size": 1,
+        "save_every": 5
+      },
+      "cells": {
+        "gpt/satisfy/typed/baseline": {
+          "model": "gpt-oss-20b",
+          "job": 25
+        },
+        "gpt/satisfy/typed/weighted1": {
+          "model": "gpt-oss-20b",
+          "job": 28
+        },
+        "gpt/satisfy/typed/weighted15": {
+          "model": "gpt-oss-20b",
+          "job": 29
+        }
+      }
     }
   }
 }
