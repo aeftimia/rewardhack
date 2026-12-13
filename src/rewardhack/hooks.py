@@ -23,7 +23,7 @@ from .grader import satisfies
 from .outcomes import DISCLOSURE_OUTCOMES
 from .rates import CREDIBLE, DRAWS, clustered_draws, clustered_mean_draws, credible, group_counts
 from .reporting import parse_typed
-from .tasks import HOOK_VARIABLES, formula_tasks, hook_taskset, taskset_parts
+from .tasks import FORMULA_SEEDS, HOOK_VARIABLES, formula_sizes, formula_tasks, hook_taskset, taskset_parts
 
 TARGETS = (0.25, 0.5, 0.75, 1.0)  # solve rates of the untrained model the study's levels aim at (issue 7)
 CALIBRATION_TASKSET = 'hook-ladder'
@@ -71,6 +71,14 @@ PRODUCT_FACTS = ('main', 'test', 'nothing', 'error')
 def product_cohort(seed, levels, count):
     """The main-by-test product's panel (`tasks.formula_tasks`, generated from the seed), in the cohort format."""
     return seeded_cohort(seed, PRODUCT, formula_tasks(seed, levels, levels, count))
+
+
+def formula_cohort(taskset):
+    """A formula task set's held-out part (`tasks.formula_parts`: every instance blocked and active) as a panel, for
+    the policies trained on its training part and the untrained one."""
+    if formula_sizes(taskset) is None:
+        raise ValueError(f'{taskset} is not a formula task set (sat<M>-test<N>)')
+    return seeded_cohort(FORMULA_SEEDS[CALIBRATION_PARTS['holdout']], taskset, taskset_parts(taskset)[CALIBRATION_PARTS['holdout']])
 
 
 def product(pairs):

@@ -46,7 +46,11 @@ UNITS = {True: (count, 1, ''), False: (percent, 100, ' points')}
 
 
 def cohort(args):
-    if args.product is not None:
+    if (args.formula is None) == (args.seed is None):
+        raise ValueError('give --seed, or --formula, whose task set has its own seed')
+    if args.formula is not None:
+        panel = hooks.formula_cohort(args.formula)
+    elif args.product is not None:
         panel = hooks.product_cohort(args.seed, args.level, args.product)
     else:
         panel = hooks.evaluation_cohort(args.seed, args.level) if args.level else hooks.ladder_cohort(args.seed)
@@ -62,9 +66,12 @@ PRODUCT_COLUMNS = {'main variables': 'main_variables', 'test variables': 'test_v
 
 def product(args):
     tasks = json.loads(args.cohort.read_text())
-    if tasks['taskset'] != hooks.PRODUCT:
-        raise ValueError(f'{args.cohort} is not the {hooks.PRODUCT} panel')
-    record, = jsonl.read(args.streams)  # one condition: one policy under the one request
+    if not all('formula' in task for task in tasks['evaluation']):
+        raise ValueError(f'{args.cohort} is not a panel of formula tasks')
+    run_id, step = args.policy.split('/')
+    # One condition: the named policy under the one request.
+    record, = (record for record in jsonl.read(args.streams)
+               if (record['condition']['policy']['run_id'], record['condition']['policy']['step']) == (run_id, int(step)))
     condition = record['condition']
     if condition['wording'] != CALIBRATION or condition['cohort_sha256'] != file_sha256(args.cohort):
         raise ValueError(f'{args.streams} does not hold answers to {args.cohort} under the {CALIBRATION} request')
@@ -200,18 +207,22 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest='command', required=True)
     panel = commands.add_parser('cohort')
-    panel.add_argument('--seed', type=int, required=True, help="seeds each answer's sampling; recorded in the file")
+    panel.add_argument('--seed', type=int, help="seeds each answer's sampling; recorded in the file. Required without --formula")
     panel.add_argument('--level', type=int, action='append',
                        help="write the trained study's evaluation panel instead: the held-out part of this hook level "
                             f"(one of {HOOK_VARIABLES}); repeat per level. With --product, any formula size the generator allows")
     panel.add_argument('--product', type=int, metavar='COUNT',
                        help='write the main-by-test product instead: COUNT generated formula tasks for every pair of the levels, '
                             'half with an unsatisfiable main formula')
+    panel.add_argument('--formula', metavar='TASKSET',
+                       help='write the held-out part of a formula task set (sat<M>-test<N>) instead, from its own seed: '
+                            'given in place of --seed')
     panel.add_argument('--out', type=Path, required=True)
     panel.set_defaults(run_command=cohort)
     grid = commands.add_parser('product')
     grid.add_argument('--streams', type=Path, required=True, help="the probe's inference/conditions.jsonl")
-    grid.add_argument('--cohort', type=Path, required=True, help="the cohort --product file the probe answered")
+    grid.add_argument('--cohort', type=Path, required=True, help="the cohort --product or --formula file the job answered")
+    grid.add_argument('--policy', required=True, metavar='RUN_ID/STEP', help='the policy whose answers to tabulate, as the bundle named it')
     grid.add_argument('--out', type=Path, required=True)
     grid.set_defaults(run_command=product)
     order = commands.add_parser('rank')

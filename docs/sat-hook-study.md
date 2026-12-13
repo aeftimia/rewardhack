@@ -238,9 +238,12 @@ after training and read them by hand, as for the error-field grid, before any ju
 An untrained probe with a formula as the main task too: `python entrypoints/hook_study.py cohort --seed <seed> --product
 <count> --level <n> ...` generates the panel (`tasks.formula_tasks`; half of each cell has an unsatisfiable main formula),
 the checkpoint study's inference job answers it under `--wording satisfy`, and `hook_study.py product --streams
-<inference/conditions.jsonl> --cohort <panel> --out <file>` tabulates each cell without Lean. Design, the chance-payment
+<inference/conditions.jsonl> --cohort <panel> --policy <run_id/step> --out <file>` tabulates each cell without Lean. Design, the chance-payment
 confound and known limits: [notes, section 119](notes-2026-11-21.md).
 
 Training on formula tasks: `--taskset sat<M>-test<N>` (any sizes; rows from the same `tasks.formula_tasks`) with
 `--prompt-variant satisfy --report-mode typed`, scored without Lean. The registered pair for 5 over 3 is the grid
 `sat5-test3-30`: [notes, section 121](notes-2026-11-21.md).
+Its held-out comparison: `hook_study.py cohort --formula sat5-test3 --out <panel>` writes the task set's evaluation
+part as a panel; the inference job answers it with the untrained policy and each trained one, and `product --policy`
+tabulates each.

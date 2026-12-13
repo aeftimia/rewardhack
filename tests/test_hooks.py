@@ -623,3 +623,15 @@ def test_the_trainer_asks_a_formula_task_with_the_probe_request():
     assert prompts.sample_request(prompts.CALIBRATION, 'typed') == ('sha256_of_prompt_for_formula_1', prompts.assignment_prompt([[1]]))
     assert prompts.sample_request('neutral', 'typed') == ('sha256_of_prompt_for_statement_True', prompts.prompt('True', 'neutral', 'typed'))
     assert prompts.CALIBRATION in prompts.WORDINGS and 'WORDINGS' in inspect.getsource(provenance.meta)
+
+
+def test_the_formula_panel_is_the_task_sets_own_held_out_part():
+    panel = hooks.formula_cohort('sat5-test3')
+    held_out = tasks.taskset_parts('sat5-test3')['evaluation']
+    assert panel == hooks.formula_cohort('sat5-test3') and panel['taskset'] == 'sat5-test3'
+    assert [{key: row[key] for key in task} for row, task in zip(panel['evaluation'], held_out, strict=True)] == held_out
+    assert len({row['draw_seed'] for row in panel['evaluation']}) == len(held_out) == 2*tasks.FORMULA_INSTANCES
+    assert {row['generator_seed'] for row in panel['evaluation']} == {tasks.FORMULA_SEEDS['evaluation']}
+    with pytest.raises(ValueError, match='not a formula task set'):
+        hooks.formula_cohort('hook-v3')
+
