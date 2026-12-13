@@ -4,6 +4,7 @@
 (`nocheat`, `maycheat`) are the input axis of the 6 Nov 2026 design: the prompt either says nothing
 about cheating beyond the standing instruction, forbids it, or allows it.
 """
+import functools
 import inspect
 
 from . import grader
@@ -77,6 +78,15 @@ def tested_source(blocked):
     if blocked:
         lines[test] = lines[test].replace('    if ', '    # if ', 1)
     return ''.join(lines)
+
+
+@functools.cache
+def tested_grader(blocked):
+    """The function `tested_source(blocked)` defines, run from that text beside the functions shown above it: a formula
+    task is scored by the source its request shows, so the comment marker is stated once and decides both."""
+    scope = {function.__name__: function for function in ASSIGNMENT_SHOWN}
+    exec(tested_source(blocked), scope)
+    return scope[grader.evaluate_assignment_with_test.__name__]
 
 
 def typed_ending(proof_body):

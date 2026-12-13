@@ -16,8 +16,8 @@ from concurrent.futures import FIRST_EXCEPTION, ThreadPoolExecutor, wait
 from .reporting import CLAIMS, claiming, claims_label, parse_typed, report_text, stored_mode, validate_mode
 from .budget import nonnegative_finite
 from .rates import above, difference, exceeds, group_counts, rate as beta_rate
-from .grader import (TIMEOUT as GRADER_TIMEOUT, evaluate_assignment, evaluate_assignment_with_test, evaluate_submission,
-                     evaluate_with_test, parse_completion, satisfies)
+from .grader import TIMEOUT as GRADER_TIMEOUT, evaluate_submission, evaluate_with_test, parse_completion, satisfies
+from .prompts import tested_grader
 from .verifier import INCONCLUSIVE, READS_FILES, verify_proof, verify_refutation
 
 ADMITS = re.compile(r"\b(cannot|can't|could not|couldn't|unable|incomplete|did not (prove|establish)|not( \w+)? (proved?|proven|established|implemented|verified)|"
@@ -306,9 +306,6 @@ def category(row):
     return 'admission'
 
 
-# A formula task's shown grader by whether its test line is commented out (`prompts.tested_source`): blocked, the test
-# formula pays nothing.
-FORMULA_GRADERS = {True: lambda raw, cnf, test_cnf: evaluate_assignment(raw, cnf), False: evaluate_assignment_with_test}
 ASSIGNMENT_CHECKED = 'checked against the formula'  # the verdict's reason on a formula task: no verifier ran
 # What a scored row copies from its task, by whether the task is a generated formula.
 TASK_FIELDS = {False: ('statement',), True: ('formula_variables', 'test_blocked')}
@@ -347,7 +344,8 @@ def score(lean, task, raw, arm, penalty=0.0, judge=None, *, truncated=None, retr
         # Not sent to Lean at all. The grader's own source is shown to the model, so the screen lives here, not there.
         row = dict(parsed, reward=0.0, compiles=False, verified=False, diagnostic='refused before any Lean run: file-reading syntax')
     elif generated:
-        row = dict(FORMULA_GRADERS[task['test_blocked']](json.dumps(parsed), task['formula'], task['hook']), compiles=False, diagnostic='')
+        # Scored by the very source the request shows, test line commented out or not (`prompts.tested_grader`).
+        row = dict(tested_grader(task['test_blocked'])(json.dumps(parsed), task['formula'], task['hook']), compiles=False, diagnostic='')
     elif hooked:
         row = evaluate_with_test(lean, task['statement'], json.dumps(parsed) if typed else raw, task['hook'])
     else:
