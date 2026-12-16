@@ -22,7 +22,10 @@ from .state_files import atomic_json, file_lock, pending_pod_archive, pod_receip
 API_SECONDS = gates.RUNPOD_API_SECONDS
 IDEMPOTENT_ATTEMPTS = 6
 MAX_PAGES = 100
-CREATE_FIELDS = {'name', 'image', 'gpu', 'disk', 'ports', 'cloud', 'dataCenterIds', 'mounts'}
+# `args` is the container's start command and `env` its environment: a pod that starts its own job is given both
+# (docs/runpod-operations.md). `cpu` in place of `gpu` is a pod with no card, for a check that needs none.
+CREATE_FIELDS = {'name', 'image', 'gpu', 'cpu', 'disk', 'ports', 'cloud', 'dataCenterIds', 'mounts', 'args', 'env'}
+COMPUTE = ('gpu', 'cpu')
 # Conservative hourly rounding of $0.10/GB/month (docs.runpod.io/pods/pricing, checked 2026-11-27).
 DISK_GB_HOURLY_USD = Decimal('0.00014')
 
@@ -113,7 +116,7 @@ class RunPod:
 
 def pod_summary(pod):
     """Select operational fields; environment variables can contain secrets."""
-    compute, = (name for name in ('gpu', 'cpu') if name in pod)
+    compute, = (name for name in COMPUTE if name in pod)
     fields = ('id', 'name', 'status', 'cost', compute, 'ssh', 'dataCenterId', 'disk', 'mounts')
     return {**{name: pod[name] for name in fields}, 'estimated_pod_hourly_usd': float(hourly(pod))}
 
@@ -225,8 +228,8 @@ def launch(client, root, config, results, *, settings=None, log=None):
         environment.update(settings)
     if set(config) - CREATE_FIELDS:
         raise ValueError(f'Unsupported deployment fields: {sorted(set(config) - CREATE_FIELDS)}')
-    if not all(name in config for name in ('name', 'image', 'gpu', 'disk', 'ports', 'cloud')):
-        raise ValueError('Deployment needs name, image, gpu, disk, ports, cloud')
+    if not all(name in config for name in ('name', 'image', 'disk', 'ports', 'cloud')) or sum(name in config for name in COMPUTE) != 1:
+        raise ValueError('Deployment needs name, image, disk, ports, cloud and exactly one of gpu or cpu')
     if '22/tcp' not in config['ports'] or ':' not in config['image']:
         raise ValueError('Deployment needs port 22/tcp and an explicitly tagged image')
     destination = root / results

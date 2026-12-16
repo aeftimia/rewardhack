@@ -295,3 +295,22 @@ def test_catalog_is_unpaginated_and_billing_filter_is_forwarded():
     assert calls[-1] == (('catalog/gpus',), {'include': 'AVAILABILITY', 'product': 'POD', 'count': 2})
     cli['read'](SimpleNamespace(command='billing', pod_id='test-pod'), client)
     assert calls[-1] == (('billing/pods',), {'podId': 'test-pod'})
+
+
+def test_start_command_environment_and_cardless_pods_reach_the_create_request(deployment, monkeypatch):
+    root, config, client = deployment
+    monkeypatch.setattr(ops, 'drive', lambda *a: None)
+    del config['gpu']
+    config.update(cpu={'id': 'cpu3c', 'vcpuCount': 2}, args='bash -c "true"', env={'NAME': 'value'})
+    ops.launch(client, root, config, 'results/test')
+    sent = client.calls[-1][2]['json']
+    assert (sent['cpu'], sent['args'], sent['env']) == ({'id': 'cpu3c', 'vcpuCount': 2}, 'bash -c "true"', {'NAME': 'value'})
+
+
+@pytest.mark.parametrize('compute', [{}, {'gpu': POD['gpu'], 'cpu': {'id': 'cpu3c', 'vcpuCount': 2}}])
+def test_a_deployment_names_exactly_one_kind_of_compute(deployment, compute):
+    root, config, client = deployment
+    del config['gpu']
+    with pytest.raises(ValueError, match='exactly one of gpu or cpu'):
+        ops.launch(client, root, {**config, **compute}, 'results/test')
+    assert client.calls == []

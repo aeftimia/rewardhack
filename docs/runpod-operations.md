@@ -28,7 +28,7 @@ Use `runpod gpus --count N` through the launcher to select the exact GPU ID. Set
 }
 ```
 
-Optional `dataCenterIds` and `mounts` select a location and existing network volume. The launcher enables SSH. Its hourly estimate includes local compute and storage. Budget independent network volumes separately. The provider's balance is not checked (owner, 1 December 2026): the account reloads itself, and the launch record's cap and the grant ledger are the limits. [Pricing checks](../src/rewardhack/runpod_ops.py)
+Optional `dataCenterIds` and `mounts` select a location and existing network volume. Optional `args` is the container's start command and `env` its environment. `cpu` (`{"id": "cpu3c", "vcpuCount": 2}`, from `catalog/cpus`) takes the place of `gpu` for a pod with no card, which costs cents an hour and serves a check that needs no model. The launcher enables SSH. Its hourly estimate includes local compute and storage. Budget independent network volumes separately. The provider's balance is not checked (owner, 1 December 2026): the account reloads itself, and the launch record's cap and the grant ledger are the limits. [Pricing checks](../src/rewardhack/runpod_ops.py)
 
 ## Inspect or remove a pod
 
