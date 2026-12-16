@@ -6,7 +6,20 @@
 set -euo pipefail
 mkdir -p ~/out
 report=~/out/boot-probe.txt
+# The start command may put a process in the background before the image's own startup; it leaves ~/boot-probe.late
+# when it has written its entry. A start command that does not is reported as such below.
+# cap: 1.5x estimated 60 s (that process's own pause, less the time the pod took to accept SSH)
+for _ in $(seq 90); do
+  if [[ -e ~/boot-probe.late ]]; then break; fi
+  sleep 1
+done
+cp /start.sh ~/out/image-start.sh
 {
+  echo "== background entry finished"
+  if [[ -e ~/boot-probe.late ]]; then echo yes; else echo 'NO: no ~/boot-probe.late after 90 s'; fi
+  echo "== this job: PATH and runpodctl"
+  echo "$PATH"
+  type -a runpodctl
   echo "== process 1"
   tr '\0' ' ' < /proc/1/cmdline; echo
   echo "== start command's log (~/boot-probe.log)"
