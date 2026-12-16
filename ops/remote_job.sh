@@ -40,7 +40,10 @@ remove_after() {  # detached, so it outlives this script, the SSH session and a 
     ((remaining >= 0)) || remaining=0
     ((TIMER_SECONDS <= remaining)) || TIMER_SECONDS=$remaining
   fi
-  nohup setsid bash -c "sleep $TIMER_SECONDS; while true; do runpodctl remove pod '$POD_ID'; sleep 30; done" >> "$OUT/autostop.log" 2>&1 < /dev/null &
+  # $2, given only for the removal after the job: a command the timer runs to its end between the sleep and the first removal.
+  local hold=''
+  if [[ $# == 2 ]]; then hold="$2; "; fi
+  nohup setsid bash -c "sleep $TIMER_SECONDS; ${hold}while true; do runpodctl remove pod '$POD_ID'; sleep 30; done" >> "$OUT/autostop.log" 2>&1 < /dev/null &
   TIMER_PID=$!
   # Confirm detachment before releasing runner ownership: an unscheduled child still has
   # the runner's argv, so the next launch's timer search could miss it until it starts.
@@ -59,7 +62,7 @@ remove_after() {  # detached, so it outlives this script, the SSH session and a 
 # loop's text in their own arguments until they exec into it. Captured first: a pipe into `grep -q` could end pgrep early.
 timer_runs() {
   local running
-  running=$(pgrep -f "^bash -c sleep [0-9]+; while true; do runpodctl remove pod '$POD_ID'") || [[ $? == 1 ]]  # pgrep's 1 means no matches; other errors propagate
+  running=$(pgrep -f "^bash -c sleep [0-9]+; (bash [^;]+ --wait; )?while true; do runpodctl remove pod '$POD_ID'") || [[ $? == 1 ]]  # pgrep's 1 means no matches; other errors propagate
   [[ $'\n'$running$'\n' == *$'\n'"$1"$'\n'* ]]
 }
 arm() {  # $1: seconds until removal. The new timer is proven alive first; only then are the earlier ones stopped.
@@ -90,7 +93,12 @@ finish() {
   touch "$OUT/DONE"
   if ((AUTOSTOP)); then
     echo "$(date -u +%FT%TZ) job ended with $code; removing pod in ${GRACE}s" >> "$OUT/autostop.log"
-    if ! remove_after "$GRACE"; then echo 'grace timer failed; the earlier deadline timer still bounds billing' >> "$OUT/autostop.log"; fi
+    # A training pod's own uploader (ops/pod_self_upload.sh) holds a lock while it saves the finished results and adapters
+    # to S3. The removal after the grace period waits for it, at most that script's own limit, so the pod is not removed
+    # mid-upload. The timer armed before the job, for its deadline or spending cap, is not held and still bounds billing.
+    UPLOADER=$HOME/pilot-repo/ops/pod_self_upload.sh
+    if [[ -f $UPLOADER ]]; then GRACE_TIMER=("$GRACE" "bash '$UPLOADER' --wait"); else GRACE_TIMER=("$GRACE"); fi
+    if ! remove_after "${GRACE_TIMER[@]}"; then echo 'grace timer failed; the earlier deadline timer still bounds billing' >> "$OUT/autostop.log"; fi
   fi
   # Keep ownership until the last output and timer write: a relaunch may rotate out as soon
   # as this record disappears. Only remove this runner's record.

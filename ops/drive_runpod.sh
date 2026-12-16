@@ -373,7 +373,7 @@ sync_upload() {
 sync_upload -az --timeout=120 --exclude .git --exclude .tools --exclude .claude --exclude spending --include 'results/' --include 'results/judge-claims-*/***' --exclude 'results/*' -e "${SSH[*]}" ./ "root@$HOST:pilot-repo/"
 if [[ -n ${SMOKE_EXPERIMENT+set} ]]; then
   on_pod 'mkdir -p pilot-repo/.tools'
-  sync_upload -az --timeout=120 -e "${SSH[*]}" .tools/experiment.json .tools/pod-budget.json "root@$HOST:pilot-repo/.tools/"
+  sync_upload -az --timeout=120 -e "${SSH[*]}" .tools/experiment.json .tools/pod-budget.json .tools/pod-upload.json "root@$HOST:pilot-repo/.tools/"
   if [[ -f .tools/parent-download.json ]]; then
     remaining=$((SYNC_END - SECONDS))
     if ((remaining <= 0)) || ! timeout "$remaining" "${SSH[@]}" "root@$HOST" \

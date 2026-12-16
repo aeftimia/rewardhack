@@ -138,6 +138,32 @@ def _checkout(root, directory):
     return checkout
 
 
+POD_UPLOAD_RECORD = 'pod-upload.json'  # in the run's registry folder: the S3 keys, never the URLs
+POD_UPLOAD_LINKS = Path('.tools/pod-upload.json')  # in the checkout, for the pod alone; ops/drive_runpod.sh sends it
+
+
+def snapshot_names(settings):
+    """The folders of adapter weights a run with these settings writes (hf_grpo): `adapter-stepN` every save_every
+    completed steps, then the final `adapter`."""
+    every = settings['save_every'] if 'save_every' in settings and settings['save_every'] else settings['steps'] + 1
+    return [*(f'adapter-step{step}' for step in range(every, settings['steps'] + 1, every)), 'adapter']
+
+
+def _stage_pod_uploads(directory, checkout, config, gate, settings):
+    """Sign the links a training pod saves its own results and adapter snapshots through (ops/pod_self_upload.sh).
+
+    The driver's archive signs each upload from this machine, so a sleeping laptop stopped it (13 Dec). These are signed
+    once, for as long as the pod can exist: its funded rental at the checked price, the two waits for SSH and the grace
+    period after the job. A signing session shorter than that refuses the launch here, before any pod is deployed.
+    """
+    seconds = (budget.funded_seconds(gate['launch_cap'], gate['hourly'], gate['other_usd'])
+               + 2 * gates.pod_pin(checkout, 'SSH_UP_SECONDS') + gates.grace_seconds(settings))
+    record, links = archive.signed_pod_uploads(archive.signing_client(seconds), seconds, snapshot_names(config['settings']))
+    atomic_json(directory / POD_UPLOAD_RECORD, record)
+    with os.fdopen(os.open(checkout / POD_UPLOAD_LINKS, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), 'w') as sink:
+        json.dump(links, sink)
+
+
 def _stage_parent(checkout, config):
     parent = config['parent']
     if parent is None:
@@ -322,6 +348,7 @@ def _execute(root, directory, checkout, submit, client):
                               gate['hourly'], gate['other_usd'], gate['launch_cap'], settings)
     if problems:
         raise ValueError('\n'.join(problems))
+    _stage_pod_uploads(directory, checkout, config, gate, settings)  # last before the pod: the links' clock is running
     result = Path('results') / config['run_id']
     destination = checkout / result
     snapshots = set()
@@ -371,6 +398,7 @@ def _run(root, directory, client):
             _execute(root, directory, checkout, submit, client)
     finally:
         (checkout / '.tools/parent-download.json').unlink(missing_ok=True)
+        (checkout / POD_UPLOAD_LINKS).unlink(missing_ok=True)
 
 
 def experiment_hold_directory(root):

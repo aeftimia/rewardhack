@@ -199,7 +199,7 @@ def test_pod_saves_results_through_a_signed_link_and_the_laptop_recovers_them(tm
             assert (operation, HttpMethod, ExpiresIn) == ('put_object', 'PUT', 3600)
             return f"https://bucket.s3.amazonaws.com/{Params['Key']}?X-Amz-Signature=secret"
 
-    record, links = archive.signed_pod_uploads(S3(), 3600)
+    record, links = archive.signed_pod_uploads(S3(), 3600, [])
     assert record['keys'].keys() == links['urls'].keys() == set(archive.POD_UPLOADS)
     assert 'secret' not in json.dumps(record) and record['expires_at'] == links['expires_at']
     out = tmp_path / 'out'
@@ -225,11 +225,11 @@ def test_pod_saves_results_through_a_signed_link_and_the_laptop_recovers_them(tm
         Path(command[3]).write_bytes(bucket[command[2].removeprefix(prefix)])
         return ''
     monkeypatch.setattr(archive, 'run', rclone)
-    assert archive.fetch_pod_upload(record, tmp_path / 'recovered') == 'final'
+    assert archive.fetch_pod_upload(record, tmp_path / 'recovered', []) == ('final', [])
     assert (tmp_path / 'recovered/inference/conditions.jsonl').read_text() == 'all conditions'
     del bucket[record['keys']['final']]
-    assert archive.fetch_pod_upload(record, tmp_path / 'recovered-partial') == 'partial'
+    assert archive.fetch_pod_upload(record, tmp_path / 'recovered-partial', []) == ('partial', [])
     assert (tmp_path / 'recovered-partial/inference/conditions.jsonl').read_text() == 'eleven conditions'
     bucket.clear()
     with pytest.raises(SystemExit, match='saved nothing'):
-        archive.fetch_pod_upload(record, tmp_path / 'nothing')
+        archive.fetch_pod_upload(record, tmp_path / 'nothing', [])

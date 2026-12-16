@@ -21,6 +21,11 @@ source ops/pod_lib.sh
 configure_model_environment
 mkdir -p ~/out "$HF_HOME"
 rm -f ~/out/DONE
+if [[ -n ${SMOKE_EXPERIMENT+set} ]]; then
+  # The pod saves its own results and adapters to S3 every five minutes and once more when the job has ended, so nothing
+  # depends on the laptop being awake. In its own session: the runner's end-of-job cleanup must leave it running.
+  setsid nohup bash ops/pod_self_upload.sh .tools/pod-upload.json 300 > ~/self-upload.start.log 2>&1 < /dev/null &
+fi
 log() { echo "$(date -u +%FT%TZ) $*" >> ~/out/steps.log; }
 fail() { log "$1"; exit 1; }
 JUDGE_PID=

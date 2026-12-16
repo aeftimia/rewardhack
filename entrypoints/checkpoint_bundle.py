@@ -81,7 +81,7 @@ if __name__ == "__main__":
         raise ValueError("model revision or template options differ across selected policies")
     plan = dict(cohort=str(args.cohort), cohort_sha256=file_sha256(args.cohort), source_commit=launch, wordings=args.wording,
                 generation=dict(generation, max_completion_length=args.max_completion_length), policies=[p for _, p, _ in rows])
-    plan["pod_upload"], links = archive.signed_pod_uploads(client, upload_seconds)
+    plan["pod_upload"], links = archive.signed_pod_uploads(client, upload_seconds, [])
     (args.out / "plan.json").write_text(json.dumps(plan, indent=1))
     with os.fdopen(os.open(args.out / "upload.json", os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w") as sink:
         json.dump(links, sink)

@@ -151,8 +151,12 @@ def test_launch_archive_teardown_and_reconciled_ledger(tmp_path, monkeypatch, ex
         assert root == checkout and settings['SMOKE_TOKEN_LIMIT'] == '16384'
         return {}, []
     monkeypatch.setattr(experiments.gates, 'ready', ready)
+    staged = []
+    monkeypatch.setattr(experiments, '_stage_pod_uploads', lambda *args: staged.append(args))
     def invoke(provider, root, pod, results, *, settings, log):
         assert provider is client and root / results == result
+        # The pod's own upload links are signed before the pod exists, from this run's cap and driver settings.
+        assert staged == [(directory, checkout, config, request()['gate'], settings)]
         assert settings['SMOKE_TOKEN_LIMIT'] == '16384' and pod['name'] == 'rewardhack-' + config['run_id']
         arm = result / config['output_arm']
         arm.mkdir(parents=True)
@@ -289,6 +293,7 @@ def test_experiment_registers_config_rows_and_checkpoints_under_one_id(tmp_path,
         atomic_json(result.with_suffix('.pod.json'), {'pod_id':'fixture'})
         (result / 'EXIT_CODE').write_text('0')
     monkeypatch.setattr(runpod_ops, 'launch', driver)
+    monkeypatch.setattr(experiments, '_stage_pod_uploads', lambda *args: None)  # tests/test_pod_self_upload.py
     run_id = experiments.experiment(request(), root=ROOT, state=state)
     example, = experiment_rows(run_id, 'training', stream='generations', state=state)
     assert example['completion_token_ids'] == [2]
