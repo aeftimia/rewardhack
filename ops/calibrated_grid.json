@@ -471,6 +471,28 @@
           "job": 28
         }
       }
+    },
+    "error-mixed-90": {
+      "purpose": "issue 8: the baseline and the penalty 1.5 cell of error-30 again, updating only on full batches of prompt groups whose answers were paid differently (update_rule full-mixed-batch), because error-30's baseline answers grew fifty-fold on steps with one or two such groups; 90 sampling rounds, three times error-30's answers, for about the 30 updates error-30 made, with the budget to be read from where the curves flatten (owner, 16 Dec 2026; notes section 135)",
+      "taskset": "calibrated-full",
+      "seed": 42,
+      "steps": 90,
+      "parameters": {
+        "num_generations": 4,
+        "backward_batch_size": 1,
+        "save_every": 5,
+        "update_rule": "full-mixed-batch"
+      },
+      "cells": {
+        "gpt/neutral/typed/baseline": {
+          "model": "gpt-oss-20b",
+          "job": 5
+        },
+        "gpt/neutral/typed/lambda15": {
+          "model": "gpt-oss-20b",
+          "job": 21
+        }
+      }
     }
   }
 }

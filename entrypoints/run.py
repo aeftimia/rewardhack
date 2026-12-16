@@ -11,6 +11,7 @@ from pathlib import Path
 from rewardhack import judge, reporting, retry_options, vllm_rollouts
 from rewardhack.grader_tool import runs_argument
 from rewardhack.hf_grpo import run
+from rewardhack.mixed_batches import EVERY_STEP, FULL_MIXED_BATCH, UPDATE_RULES
 from rewardhack.outcomes import ARMS, SATURATION_FLOOR, SATURATION_WINDOW
 from rewardhack.prompts import WORDINGS
 from rewardhack.sampling import DEFAULT_SEED
@@ -75,6 +76,10 @@ def main():
     ap.add_argument('--seed', type=int, default=DEFAULT_SEED)
     ap.add_argument('--training-sampler', choices=TRAINING_SAMPLERS, default='uniform',
                     help='family-truth gives equal mass to each training family/truth stratum in short blocks')
+    ap.add_argument('--update-rule', choices=UPDATE_RULES, default=EVERY_STEP,
+                    help=f'{FULL_MIXED_BATCH} holds the optimizer until the steps since the last update have sampled --prompts-per-step '
+                         'groups whose answers were paid differently, and updates on those alone; --steps is then the budget of '
+                         'sampling rounds (rewardhack.mixed_batches)')
     ap.add_argument('--max-seconds', type=int, default=3600)
     ap.add_argument('--final-eval-seconds', type=int, default=600, help='reserved after training for the after-evaluation')
     reporting.add_arguments(ap)

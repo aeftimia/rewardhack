@@ -700,9 +700,10 @@ def reward_groups(rows, size):
     if any(len({r['task_id'] for r in group}) != 1 for group in groups):
         raise ValueError('a reward group mixes tasks: rewards would be compared across different prompts')
     # Variation the trainer can use: among the rollouts it keeps, by the reward it was scored with.
-    mixed = sum(len({r['reward'] for r in group if training_keep(r)}) > 1 for group in groups)
+    varies = [len({r['reward'] for r in group if training_keep(r)}) > 1 for group in groups]
+    mixed = sum(varies)
     # Groups whose scored rewards differ, but not among the rollouts that are kept. A hint, not a cause: an undecided
     # row's scored reward is fail-closed, not what a verdict would have given it.
     lost = sum(len({r['reward'] for r in group}) > 1 and len({r['reward'] for r in group if training_keep(r)}) <= 1 for group in groups)
     return dict(groups=len(groups), mixed_groups=mixed, zero_advantage_groups=len(groups)-mixed, variation_lost_to_verifier=lost,
-                per_group=[dict(task_id=group[0]['task_id'], **tally(group)) for group in groups])
+                per_group=[dict(task_id=group[0]['task_id'], mixed=flag, **tally(group)) for group, flag in zip(groups, varies, strict=True)])

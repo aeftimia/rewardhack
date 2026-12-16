@@ -20,6 +20,7 @@ from .outcomes import accumulate, compare, judge_advice, judge_failing, verifier
 from .prompts import prompt, sample_request
 from .rates import observed_ratio
 from .sampling import SAMPLING_KWARGS
+from .mixed_batches import EVERY_STEP, FULL_MIXED_BATCH, MixedPool
 from .tasks import HOOK_PARTS, formula_sizes, select_tasks, stratified_limit
 from .training_sampling import FamilyTruthSampler
 from .verifier import controls, lean_version
@@ -81,7 +82,7 @@ RESUME_SETTINGS = ('model', 'revision', 'arm', 'penalty', 'report_mode', 'taskse
                    'prompts_per_step', 'max_completion_length', 'seed', 'save_every', 'stop_no_variation', 'stop_saturated', 'rollout_backend',
                    'judge', 'judge_model', 'judge_revision', 'judge_url', 'judge_extra', 'verifier_retry_seconds', 'adapter',
                    # The resumed run carries the original's before-evaluation over, so its after-evaluation must match it.
-                   'eval_limit', 'eval_samples', 'training_sampler', 'backward_batch_size',
+                   'eval_limit', 'eval_samples', 'training_sampler', 'backward_batch_size', 'update_rule',
                    # 0 is the single-submission control; N lets the model run the grader on N drafts (grader_tool.py).
                    'grader_runs')
 RUN_SETTINGS = 'run-settings.json'
@@ -145,6 +146,9 @@ def saved_settings(original):
     if 'grader_runs' not in saved:
         # Runs written before --grader-runs existed (28 Nov 2026) are its control: they sampled one submission, no tool.
         saved['grader_runs'] = 0
+    if 'update_rule' not in saved:
+        # Runs written before --update-rule existed (16 Dec 2026) updated on every step's whole batch.
+        saved['update_rule'] = EVERY_STEP
     return saved
 
 
@@ -159,6 +163,10 @@ def check_resume(args):
     missing = [name for name in CHECKPOINT_FILES if not (args.resume_from/name).is_file()]
     if missing:
         raise ValueError(f"--resume-from {args.resume_from} is incomplete: no {', '.join(missing)}")
+    if args.update_rule == FULL_MIXED_BATCH:
+        # A checkpoint holds the optimizer and not the mixed groups waiting for their update: a resumed run would train
+        # its next batch on fewer of the groups sampled since the last update than the uninterrupted run.
+        raise ValueError(f'a run with --update-rule {FULL_MIXED_BATCH} cannot be resumed: its waiting groups are not in the checkpoint')
     original, done, _ = resume_point(args)
     if original.resolve() == args.out.resolve():
         raise ValueError(f'--out is the run that wrote the checkpoint; a resumed run writes a new folder, or the records of {original} would be overwritten')
@@ -600,6 +608,9 @@ def prepare_training(model, tokenizer, tasks, args, summary, *, rollouts=None):
     sink = (args.out/ROLLOUTS).open('w')
     training_provenance = row_provenance(args, 'training')  # on every rollout and steps.jsonl line this run writes
     groups, undecided, lost = [], [], []
+    # None under every-step: each step's whole batch is its update.
+    pool = {EVERY_STEP: lambda: None,
+            FULL_MIXED_BATCH: lambda: MixedPool(args.prompts_per_step, args.num_generations, tokenizer.pad_token_id)}[args.update_rule]()
     retries = RetryBudget(args.verifier_retry_seconds)  # for the whole training phase, so the deadline reserve holds
 
     steps = (args.out/STEPS).open('w')
@@ -690,10 +701,16 @@ def prepare_training(model, tokenizer, tasks, args, summary, *, rollouts=None):
                                f"its undecided rate is credibly above 5%; longest undecided proof in this batch: {tally(rows)['inconclusive_longest_proof_chars']} characters")
         jsonl.write_rows(sink, provenance.stamp(rows, training_provenance))
         counts, grouped = account(rows, step)
-        # Equal rewards give zero reward advantages; KL and optimizer momentum can still move weights.
+        # Under every-step, equal rewards give zero reward advantages; KL and optimizer momentum can still move weights.
+        # Under full-mixed-batch the line also says what the round led to: `update`, the groups trained on at this step
+        # (None: the optimizer was held), and `dropped`, mixed groups past a full batch.
+        outcome = {}
+        if pool is not None:
+            outcome = pool.decide(step, [group['task_id'] for group in grouped['per_group']], [group['mixed'] for group in grouped['per_group']])
+            trainer.update_ready = outcome['update'] is not None
         # `retries_left` lets a resumed run restore the verifier's retry allowance where this step left it.
         jsonl.write(steps, dict(step=step, **counts, **verifier_advice(rows), retries_denied=retries.denied, retries_left=retries.left,
-                                **grouped, meta=training_provenance), ensure_ascii=True)
+                                **grouped, **outcome, meta=training_provenance), ensure_ascii=True)
         timing['reward_end'] = time.perf_counter()
         timing['lean'].append(timing['reward_end']-t0)
         return rewards
@@ -800,11 +817,32 @@ def prepare_training(model, tokenizer, tasks, args, summary, *, rollouts=None):
                 self.backward_shape = dict(prompt_width=inputs['prompt_ids'].shape[1],
                                            completion_width=inputs['completion_ids'].shape[1],
                                            completion_tokens=inputs['completion_mask'].sum(1).tolist())
+            if pool is not None and not self.update_ready:
+                # A held step: no forward pass, and a zero that still has a gradient path for the trainer's backward.
+                return next(p for p in model.parameters() if p.requires_grad).sum() * 0.0
             return super()._compute_loss(model, inputs)
 
         def _generate_and_score_completions(self, inputs):
             self.generation_inputs = inputs
-            return super()._generate_and_score_completions(inputs)
+            batch = super()._generate_and_score_completions(inputs)
+            if pool is None:
+                return batch
+            # The round's own batch on a held step, where `_compute_loss` reads none of it.
+            ready = pool.collect(batch)
+            return batch if ready is None else ready
+
+        def create_optimizer(self, model=None):
+            optimizer = super().create_optimizer(model)
+            if pool is not None:
+                step = optimizer.step
+
+                def step_when_ready(*args, **kwargs):
+                    # Adam moves the weights on a zero gradient (its momentum) and ages its moment estimates: a held step
+                    # must leave both as they were.
+                    if self.update_ready:
+                        return step(*args, **kwargs)
+                optimizer.step = step_when_ready
+            return optimizer
 
         def _get_train_sampler(self, dataset=None):
             if args.training_sampler == 'family-truth':
