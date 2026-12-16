@@ -68,10 +68,7 @@ save_results() {  # $1: final or partial
 #    ~/out/DRIVER_SEEN. A sleeping Mac still gets a poll through on its brief maintenance wakes, so absence is judged
 #    by count, not by the last one. With fewer than DRIVER_MIN_POLLS in the window the pod is removed now: the copies
 #    already made hold all but the last minutes, and a relaunch resumes from them (the bundle's reuse/ folder) instead
-#    of paying for answers that would be lost.
-# cap: 15x measured 60 s (the driver's poll interval: a short network drop must not end a paid job)
-DRIVER_WINDOW_SECONDS=900
-DRIVER_MIN_POLLS=5
+#    of paying for answers that would be lost. The window and the count are in ops/pod_pins.env.
 date +%s >> ~/out/DRIVER_SEEN
 watch_started=$(date +%s)
 (

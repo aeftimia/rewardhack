@@ -448,6 +448,14 @@ while ((SECONDS < END)); do
     say "remote finished with exit=$code"
     exit "$code"
   fi
+  # The launcher leaves this file once RunPod itself reports the pod gone (runpod_ops.watch_pod). A pod that finished
+  # and removed itself while this machine slept is not polled until the deadline. What it saved to S3 by itself is the
+  # copy to use: a registered training run adopts it at once (experiments._pod_finished_alone); for a checkpoint job,
+  # entrypoints/checkpoint_recover.py fetches it.
+  if [[ -e $RESULTS.pod-gone ]]; then
+    say 'RunPod reports the pod gone: it ended without this machine. No longer following; the copy it saved to S3 is the one to use'
+    exit 1
+  fi
   if [[ -n $INTERIM_PID ]] && ! kill -0 "$INTERIM_PID" 2>> "$RESULTS/interim-copy.log"; then stop_interim; fi
   if [[ -z $INTERIM_PID ]] && ((SECONDS % 300 < 60)); then
     # A progressing transfer must not block completion polling. timeout owns its process group,

@@ -138,19 +138,25 @@ def _checkout(root, directory):
     return checkout
 
 
-POD_UPLOAD_RECORD = 'pod-upload.json'  # in the run's registry folder: the S3 keys, never the URLs
 POD_UPLOAD_LINKS = Path('.tools/pod-upload.json')  # in the checkout, for the pod alone; ops/drive_runpod.sh sends it
+# The pod's large files, one upload link each (ops/pod_self_upload.py). An adapter snapshot is 3 files; a trainer
+# checkpoint or the final adapter is under 16 (weights, optimizer, scheduler, random state, trainer state, model card).
+SNAPSHOT_LINKS = 4
+FOLDER_LINKS = 16
+KEPT_FOLDERS = 3  # the trainer keeps its newest two checkpoints, and writes one final adapter
+# 1.5x estimated 20 min: copies inside S3 of every adapter and checkpoint of a 200-step run, four at once
+ADOPT_SECONDS = 1800
 
 
-def snapshot_names(settings):
-    """The folders of adapter weights a run with these settings writes (hf_grpo): `adapter-stepN` every save_every
-    completed steps, then the final `adapter`."""
+def large_file_links(settings):
+    """How many large-file links a run with these settings needs: its adapter snapshots (hf_grpo: every save_every
+    completed steps), the checkpoints the trainer keeps and the final adapter."""
     every = settings['save_every'] if 'save_every' in settings and settings['save_every'] else settings['steps'] + 1
-    return [*(f'adapter-step{step}' for step in range(every, settings['steps'] + 1, every)), 'adapter']
+    return SNAPSHOT_LINKS * (settings['steps'] // every) + FOLDER_LINKS * KEPT_FOLDERS
 
 
 def _stage_pod_uploads(directory, checkout, config, gate, settings):
-    """Sign the links a training pod saves its own results and adapter snapshots through (ops/pod_self_upload.sh).
+    """Sign the links a training pod saves its whole run through, with no laptop (ops/pod_self_upload.py).
 
     The driver's archive signs each upload from this machine, so a sleeping laptop stopped it (13 Dec). These are signed
     once, for as long as the pod can exist: its funded rental at the checked price, the two waits for SSH and the grace
@@ -158,10 +164,102 @@ def _stage_pod_uploads(directory, checkout, config, gate, settings):
     """
     seconds = (budget.funded_seconds(gate['launch_cap'], gate['hourly'], gate['other_usd'])
                + 2 * gates.pod_pin(checkout, 'SSH_UP_SECONDS') + gates.grace_seconds(settings))
-    record, links = archive.signed_pod_uploads(archive.signing_client(seconds), seconds, snapshot_names(config['settings']))
-    atomic_json(directory / POD_UPLOAD_RECORD, record)
+    record, links = archive.signed_pod_uploads(archive.signing_client(seconds), seconds, large_file_links(config['settings']))
+    atomic_json(directory / archive.POD_UPLOAD_RECORD, record)
     with os.fdopen(os.open(checkout / POD_UPLOAD_LINKS, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), 'w') as sink:
         json.dump(links, sink)
+
+
+def adopt_pod_copy(directory):
+    """Complete a run's verified archive from what its pod saved by itself, the pod being gone.
+
+    ops/direct_experiment_archive.py unpacks the pod's results into the run's result folder and archives every large
+    file by a copy inside S3, leaving the same receipts as a driver that followed the run to its end. Raises
+    CalledProcessError when the pod saved nothing or a copy does not verify.
+    """
+    checkout = directory / 'checkout'
+    result = result_directory(directory)
+    subprocess.run([sys.executable, 'ops/direct_experiment_archive.py', 'adopt', str(result.relative_to(checkout))],
+                   cwd=checkout, env={**os.environ, 'PYTHONPATH': str(checkout / 'src')}, check=True, timeout=ADOPT_SECONDS)
+
+
+def adoptable(directory):
+    """Whether a run's pod was deployed with links to save its own run, and nothing has completed its archive yet."""
+    result = result_directory(directory)
+    return (pod_receipt(result).is_file() and (directory / archive.POD_UPLOAD_RECORD).is_file()
+            and not result.with_suffix('.direct.json').is_file())
+
+
+def _record_effective(directory, config):
+    """A finished job's settings as it ran them, checked against the prepared ones. Raises when the job did not succeed."""
+    destination = result_directory(directory)
+    if not (destination / 'EXIT_CODE').is_file():
+        raise RuntimeError(f'{destination}: the pod was removed before its job ended; what it had saved is archived')
+    if (destination / 'EXIT_CODE').read_text().strip() != '0':
+        raise RuntimeError(f'{destination}: experiment failed')
+    # dry-ok: src/rewardhack/experiment_artifacts.py::read_effective | The equality check lives entirely in read_effective. This caller supplies the run's file and persists the returned document. Changing the comparison only requires editing the helper.
+    effective = read_effective(destination / config['output_arm'] / CONFIG_FILE, config)
+    atomic_json(directory / 'effective.json', effective)
+
+
+def _publish_outputs(directory, submit):
+    """Index the run's outputs in the registry and queue their archive, whatever the job's outcome."""
+    index = collect_outputs(directory)
+    submit('outputs')
+    if index['exit_code'] == 0:
+        validate_generation_links(directory, index)
+
+
+def drop_pod_copy(directory):
+    """Delete what the pod saved by itself, once the run's verified archive holds every one of those files.
+
+    Only with the pod confirmed gone: an upload still in flight would land after the deletion.
+    """
+    record = directory / archive.POD_UPLOAD_RECORD
+    if record.is_file() and result_directory(directory).with_suffix('.direct.json').is_file():
+        saved = read(record)
+        if 'deleted_at' not in saved:
+            archive.delete_pod_upload(saved)
+            atomic_json(record, dict(saved, deleted_at=datetime.now(timezone.utc).isoformat()), exclusive=False)
+
+
+def complete_from_pod_copy(directory):
+    """After a restart: complete a run whose pod finished with no coordinator left, as `_execute` would have.
+
+    Raises when the pod saved nothing, a copy does not verify, or the job itself failed; what was saved is indexed first.
+    """
+    config = read(directory / CONFIG_FILE)
+    adopt_pod_copy(directory)
+    try:
+        _record_effective(directory, config)
+    finally:
+        with backup_queue(directory) as submit:
+            enqueue_snapshots(result_directory(directory), directory, submit, set(), config['historical_snapshot_files'])
+            _publish_outputs(directory, submit)
+        drop_pod_copy(directory)
+
+
+def _pod_finished_alone(directory, client, failure, log):
+    """The driver failed after its pod existed (a sleeping laptop, a lost connection): let the pod finish, then adopt.
+
+    The pod needs nothing from this machine once its timer is armed. It saves its own run and removes itself, at the
+    latest when its funded time ends. Raises `failure`, the driver's own error, when there is no pod to wait for, when it
+    outlives its funded time, or when it saved nothing.
+    """
+    from .runpod_ops import pod_presence
+    funding = directory / 'checkout/.tools/pod-budget.json'
+    if not adoptable(directory) or not funding.is_file():
+        raise failure
+    pod_id = read(pod_receipt(result_directory(directory)))['pod_id']
+    expires = read(funding)['expires'] + gates.DRIVER_GRACE_SECONDS
+    while pod_presence(client, pod_id, log) != 'gone':
+        if time.time() >= expires:
+            raise RuntimeError(f'{pod_id}: not confirmed gone after its funded time; not adopting a run that may be running') from failure
+        time.sleep(BILLING_POLL_SECONDS)
+    try:
+        adopt_pod_copy(directory)
+    except subprocess.CalledProcessError as error:
+        raise failure from error
 
 
 def _stage_parent(checkout, config):
@@ -361,14 +459,15 @@ def _execute(root, directory, checkout, submit, client):
                 enqueue_snapshots(destination, directory, submit, snapshots, config['historical_snapshot_files'])
                 if done:
                     break
-            running.result()
+            failure = running.exception()
+            if failure is not None:
+                print(f'driver failed ({type(failure).__name__}: {failure}); waiting for the pod to finish alone', file=log, flush=True)
+                _pod_finished_alone(directory, client, failure, log)
+                enqueue_snapshots(destination, directory, submit, snapshots, config['historical_snapshot_files'])
+                print("the run is completed from the pod's own copy", file=log, flush=True)
         if not receipt.is_file():
             raise ValueError('RunPod driver completed without its pod receipt')
-        if (destination / 'EXIT_CODE').read_text().strip() != '0':
-            raise RuntimeError(f'{destination}: experiment failed')
-        # dry-ok: src/rewardhack/experiment_artifacts.py::read_effective | The equality check lives entirely in read_effective. This caller supplies the run's file and persists the returned document. Changing the comparison only requires editing the helper.
-        effective = read_effective(destination / config['output_arm'] / CONFIG_FILE, config)
-        atomic_json(directory / 'effective.json', effective)
+        _record_effective(directory, config)
     finally:
         removal_confirmed = False
         try:
@@ -378,13 +477,13 @@ def _execute(root, directory, checkout, submit, client):
         finally:
             try:
                 if destination.is_dir():
-                    index = collect_outputs(directory)
-                    submit('outputs')
-                    if index['exit_code'] == 0:
-                        validate_generation_links(directory, index)
+                    _publish_outputs(directory, submit)
             finally:
                 if removal_confirmed:
-                    reconcile_billing(root, directory, client)
+                    try:
+                        drop_pod_copy(directory)
+                    finally:
+                        reconcile_billing(root, directory, client)
     if not removal_confirmed:
         raise RuntimeError(f'{directory.name}: pod removal pending; retain spend hold for reconciliation')
 

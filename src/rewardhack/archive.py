@@ -201,46 +201,52 @@ def signed_members(client, entry, names):
 POD_UPLOADS = ('final', 'partial')  # the finished results, else the newest periodic copy
 
 
-def signed_pod_uploads(client, seconds, snapshots):
+POD_UPLOAD_RECORD = 'pod-upload.json'  # a training run's record of these keys, in its registry folder; never the URLs
+
+
+def signed_pod_uploads(client, seconds, large_files):
     """Write-only URLs under a fresh prefix, for a pod to save its results without this machine.
 
-    Two for the results, and one for each folder named in `snapshots` (a training run's adapter snapshots, each too
-    large to repack with every periodic copy). Returns the public record (keys and expiry, for the plan or the registry)
-    and the private one (the URLs, for the pod alone).
+    Two for packed copies of the results, and a pool of `large_files` more, one object each, for the files too large to
+    repack with every copy (a training run's adapters and checkpoints; ops/pod_self_upload.py says which file went where).
+    Returns the public record (keys and expiry, for the plan or the registry) and the private one (the URLs, for the pod
+    alone).
     Standard storage: the periodic copy is overwritten every few minutes, which Standard-IA bills as early deletion.
     """
     prefix = f'pod-uploads/{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}-{secrets.token_hex(4)}'
-    if set(snapshots) & set(POD_UPLOADS):
-        raise ValueError(f'a snapshot cannot be named {" or ".join(POD_UPLOADS)}')
-    keys = {**{name: f'{prefix}/results-{name}.tar.gz' for name in POD_UPLOADS}, **{name: f'{prefix}/{name}.tar' for name in snapshots}}
+    keys = {**{name: f'{prefix}/results-{name}.tar.gz' for name in POD_UPLOADS},
+            **{f'blob-{index:04d}': f'{prefix}/blob-{index:04d}' for index in range(large_files)}}
     expires_at = int(datetime.now(timezone.utc).timestamp()) + seconds
     urls = {name: client.generate_presigned_url('put_object', Params={'Bucket': BUCKET, 'Key': key},
                                                 ExpiresIn=seconds, HttpMethod='PUT') for name, key in keys.items()}
     return dict(keys=keys, expires_at=expires_at), dict(urls=urls, expires_at=expires_at)
 
 
-def fetch_pod_upload(record, destination, snapshots):
-    """Download and unpack what a pod saved by itself: its final results, else its newest periodic copy.
-
-    `snapshots` names the record's snapshot uploads to fetch as well. Returns which results were found and which of those
-    snapshots the pod had saved; a snapshot it never reached is absent from the second, not an error.
-    """
+def fetch_pod_upload(record, destination):
+    """Download and unpack what a pod saved by itself: its final results, else its newest periodic copy."""
     import tarfile
     destination = Path(destination)
     destination.mkdir(parents=True, exist_ok=False)
     listed = run('rclone', 'lsf', f's3:{BUCKET}/{PurePosixPath(record["keys"]["final"]).parent}/', timeout=REQUEST_TIMEOUT).split()
-    saved = [name for name, key in record['keys'].items() if PurePosixPath(key).name in listed]
-    results = [name for name in POD_UPLOADS if name in saved][:1]
-    if not results:
-        raise SystemExit(f'the pod saved nothing under {record["keys"]["final"]}')
-    fetched = [name for name in snapshots if name in saved]
-    for name in results + fetched:
+    for name in POD_UPLOADS:
+        key = record['keys'][name]
+        if PurePosixPath(key).name not in listed:
+            continue
         with tempfile.TemporaryDirectory() as scratch:
-            packed = Path(scratch)/'packed'
-            run('rclone', 'copyto', f's3:{BUCKET}/{record["keys"][name]}', str(packed), timeout=FETCH_TIMEOUT)
-            with tarfile.open(packed, 'r:*') as bundle:
+            packed = Path(scratch)/'results.tar.gz'
+            run('rclone', 'copyto', f's3:{BUCKET}/{key}', str(packed), timeout=FETCH_TIMEOUT)
+            with tarfile.open(packed, 'r:gz') as bundle:
                 bundle.extractall(destination, filter='data')
-    return results[0], fetched
+        return name
+    raise SystemExit(f'the pod saved nothing under {record["keys"]["final"]}')
+
+
+def delete_pod_upload(record):
+    """Delete every object a pod saved by itself under its record's prefix. The verified archive holds them by then."""
+    prefix = PurePosixPath(record['keys']['final']).parent
+    if prefix.parent != PurePosixPath('pod-uploads') or len(prefix.parts) != 2:
+        raise ValueError(f'not a pod upload prefix: {prefix}')
+    run('rclone', 'delete', f's3:{BUCKET}/{prefix}/', '--rmdirs', timeout=REQUEST_TIMEOUT * 5)
 
 
 def resume(source, checkpoint):

@@ -10,7 +10,7 @@ from pathlib import Path
 from threading import Thread
 
 from . import budget, gates
-from .experiments import experiment_hold_directory, reconcile_billing, BILLING_POLL_SECONDS
+from .experiments import adoptable, complete_from_pod_copy, experiment_hold_directory, reconcile_billing, BILLING_POLL_SECONDS
 from .run_registry import CONFIG_FILE, read, result_directory
 from .state_files import file_lock, pod_receipt
 
@@ -65,7 +65,13 @@ def recover(root, directory, client):
                 if remaining <= 0:
                     raise TimeoutError(f'{pod_id}: removal unconfirmed; spend hold retained')
                 time.sleep(min(BILLING_POLL_SECONDS, remaining))
-            reconcile_billing(root, directory, client)
+            # The pod finished with no coordinator left to copy from it: complete the run from the copy it saved itself.
+            # The pod's cost is booked whether or not that works; the hold stays until both have.
+            try:
+                if adoptable(directory):
+                    complete_from_pod_copy(directory)
+            finally:
+                reconcile_billing(root, directory, client)
         elif (directory / 'launch.log').exists():
             raise ValueError(f'{directory}: ambiguous launch without pod receipt; spend hold retained')
         with file_lock(registry / 'admission.lock', wait=budget.REGISTRY_WAIT):

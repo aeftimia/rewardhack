@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 from http import HTTPStatus
 from pathlib import Path
+from threading import Event, Thread
 from urllib.parse import quote
 
 import runpod
@@ -168,6 +169,41 @@ def drive(root, record, address, results, environment, log=None):
                    stderr=subprocess.STDOUT if log is not None else None)
 
 
+PRESENCE_POLL_SECONDS = 60
+UNANSWERED = 'unanswered'
+
+
+def pod_presence(client, pod_id, log):
+    """What RunPod says of the pod: 'gone', 'present', or UNANSWERED when the lookup itself failed."""
+    from requests import RequestException
+    try:
+        found = client.pod(pod_id)
+    except (RequestException, QueryError) as error:
+        # fallback-ok: a machine just woken from sleep has no network for a moment. The failure is carried as its own
+        # value, which no caller reads as gone or as present: each asks again at its next poll, within its own deadline.
+        print(f'pod lookup got no answer ({type(error).__name__}: {error}); asking again', file=log, flush=True)
+        return UNANSWERED
+    return 'gone' if found is None else 'present'
+
+
+def pod_gone_marker(destination):
+    """Left beside a job's results once RunPod reports its pod gone; ops/drive_runpod.sh stops following when it sees it."""
+    return destination.with_suffix('.pod-gone')
+
+
+def watch_pod(client, pod_id, destination, stop, log):
+    """While the driver follows a job, ask RunPod whether its pod still exists, and leave the marker once it does not.
+
+    A pod that finished and removed itself while this machine slept no longer answers the driver, which would otherwise
+    poll it until the job's deadline. Asked only once the driver follows a confirmed launch (it writes started-at.txt
+    then): from that point the pod has existed for minutes, so 'gone' is not a create still settling.
+    """
+    while not stop.wait(PRESENCE_POLL_SECONDS):
+        if (destination / 'started-at.txt').is_file() and pod_presence(client, pod_id, log) == 'gone':
+            pod_gone_marker(destination).touch()
+            return
+
+
 def write_pod_receipt(path, pod_id, record):
     """Persist the created resource identity before driving or cleaning up."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -251,7 +287,14 @@ def launch(client, root, config, results, *, settings=None, log=None):
                 atomic_json(root / '.tools/pod-budget.json', dict(started=started, hourly=rate,
                             cap=record['worst_case_usd'], other=record['other_usd'], expires=spend_end))
                 environment['RUNPOD_SPEND_END'] = str(spend_end)
-            drive(root, record, address, results, environment, log)
+            stop = Event()
+            watcher = Thread(target=watch_pod, args=(client, pod_id, destination, stop, log), daemon=True)
+            watcher.start()
+            try:
+                drive(root, record, address, results, environment, log)
+            finally:
+                stop.set()
+                watcher.join()
             success = True
         finally:
             if not success:

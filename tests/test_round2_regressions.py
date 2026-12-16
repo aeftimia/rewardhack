@@ -19,7 +19,7 @@ def write_stubs(tmp_path, **bodies):
     return str(bin_dir)+':'+os.environ['PATH']
 
 
-def drive(tmp_path, *, pull_fails=False, upload_fails=False, timer_running=True, keep_pod=False, close_stdout=False):
+def drive(tmp_path, *, pull_fails=False, upload_fails=False, timer_running=True, keep_pod=False, close_stdout=False, job_running=False):
     """Run the driver against a stub pod. Returns its exit status and the ordered list of what it sent."""
     tmp_path.mkdir(parents=True, exist_ok=True)
     calls = tmp_path/'calls'
@@ -27,7 +27,7 @@ def drive(tmp_path, *, pull_fails=False, upload_fails=False, timer_running=True,
     ssh = f'''echo "ssh $*" >> {calls}
 [[ -e {tmp_path}/removed ]] && exit 255
 ''' + LAUNCH_RECEIPT_ANSWER + f'''for arg in "$@"; do
-  if [[ $arg == *"cat EXIT_CODE"* ]]; then echo 0; fi
+  if [[ $arg == *"cat EXIT_CODE"* ]]; then {'exit 1' if job_running else 'echo 0'}; fi
   if [[ $arg == *'out.prev.*/remote.log'* ]]; then echo empty; fi
   if [[ $arg == *pgrep* ]]; then exit {0 if timer_running else 1}; fi
   if [[ $arg == *--remove-now* ]]; then touch {tmp_path}/removed; fi

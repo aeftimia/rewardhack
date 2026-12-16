@@ -2,11 +2,13 @@
 import json
 import hashlib
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import secrets
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 
@@ -15,6 +17,7 @@ from botocore.config import Config
 from botocore.exceptions import ClientError, ConnectionClosedError, ReadTimeoutError
 
 from archive_pod_snapshot import sign, verify, DESCRIBE_SECONDS, URL_SECONDS, CLIENT_OPTIONS
+from pod_self_upload import MANIFEST
 from rewardhack import archive
 from rewardhack.state_files import atomic_json
 
@@ -52,16 +55,57 @@ def final_attempt(result, rows, candidate):
     return candidate, False
 
 
-def transfer(mode, result, command, client):
+def experiment_config(result):
     config = json.loads(Path('.tools/experiment.json').read_text())
     if config['run_id'] != result.name:
         raise ValueError('archive destination differs from experiment ID')
+    return config
+
+
+def over_ssh(result, command):
+    """Ask the running pod (ops/pod_experiment_files.py). Nothing is in S3 yet as far as this archive knows."""
     def remote(action, data=None):
         response = subprocess.run([*command, action], input=json.dumps(data), stdout=subprocess.PIPE,
                                   text=True, check=True, timeout=URL_SECONDS + DESCRIBE_SECONDS)
         return json.loads(response.stdout)
+    return remote, {}
 
-    verified_snapshots = {}
+
+def pod_copy(result, command):
+    """Stand in for a pod that is gone, from what it saved to S3 by itself (ops/pod_self_upload.py).
+
+    Unpacks the pod's packed results over the run's result folder: the logs, rows, summaries and evaluations, which the
+    registry's own archive then uploads from here like any local file. Answers the archive's questions about the large
+    files from the pod's manifest, and returns the S3 object each one is in: they are archived by a copy inside S3, whose
+    SHA-256 S3 computes and this archive compares with the hash the pod recorded.
+    """
+    if command:
+        raise ValueError('adopt takes no pod command: the pod is gone')
+    config = experiment_config(result)
+    record = json.loads((result.resolve().parents[2] / archive.POD_UPLOAD_RECORD).read_text())
+    with tempfile.TemporaryDirectory() as scratch:
+        kind = archive.fetch_pod_upload(record, Path(scratch) / 'pod')
+        shutil.copytree(Path(scratch) / 'pod', result, dirs_exist_ok=True)
+    manifest = json.loads((result / MANIFEST).read_text())
+    if manifest['launch'] != (result / 'launch-id.txt').read_text().strip():
+        raise ValueError("the pod's saved copy belongs to another launch")
+    rows = {path: dict(path=path, size=entry['size'], sha256=entry['sha256']) for path, entry in manifest['files'].items()
+            if any(path.startswith(folder + '/') for folder in manifest['folders'])}  # no half-saved folders
+    sources = {(path, row['sha256']): record['keys'][manifest['files'][path]['blob']] for path, row in rows.items()}
+    snapshots = {PurePosixPath(folder).name: [PurePosixPath(path).name for path in rows if path.startswith(folder + '/')]
+                 for folder in manifest['folders']
+                 if re.fullmatch(re.escape(config['output_arm']) + r'/adapter-step[1-9][0-9]*', folder)}
+    print(f"adopting the pod's {kind} copy: {len(rows)} large files in {len(manifest['folders'])} folders", flush=True)
+    answers = {'snapshots': lambda names: snapshots, 'describe': lambda names: [rows[name] for name in names],
+               'bulk': lambda names: list(rows.values())}
+    return (lambda action, data=None: answers[action](data)), sources
+
+
+def transfer(mode, result, remote, sources, client):
+    """Archive the pod's files under the run's ID and record the receipts. `remote(action, data)` answers for the pod;
+    `sources` maps (path, sha256) to the S3 object a file is already in, which is then copied there, not uploaded."""
+    config = experiment_config(result)
+    verified_snapshots = dict(sources)
     def publish(label, rows, snapshot):
         run_id = f'{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}-{result.name}-{label}-{secrets.token_hex(4)}'
         resumed = False
@@ -124,6 +168,11 @@ def transfer(mode, result, command, client):
         atomic_json(result.with_suffix('.direct.json'), direct, exclusive=False)
 
 
+# mode -> (who answers for the pod, what transfer does). adopt: the pod is gone and its own copy in S3 answers.
+MODES = {'interim': (over_ssh, 'interim'), 'final': (over_ssh, 'final'), 'adopt': (pod_copy, 'final')}
+
+
 if __name__ == '__main__':
     client = boto3.client('s3', region_name=archive.REGION, config=Config(**CLIENT_OPTIONS))
-    transfer(sys.argv[1], Path(sys.argv[2]), sys.argv[3:], client)
+    source, mode = MODES[sys.argv[1]]
+    transfer(mode, Path(sys.argv[2]), *source(Path(sys.argv[2]), sys.argv[3:]), client)

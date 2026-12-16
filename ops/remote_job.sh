@@ -62,7 +62,7 @@ remove_after() {  # detached, so it outlives this script, the SSH session and a 
 # loop's text in their own arguments until they exec into it. Captured first: a pipe into `grep -q` could end pgrep early.
 timer_runs() {
   local running
-  running=$(pgrep -f "^bash -c sleep [0-9]+; (bash [^;]+ --wait; )?while true; do runpodctl remove pod '$POD_ID'") || [[ $? == 1 ]]  # pgrep's 1 means no matches; other errors propagate
+  running=$(pgrep -f "^bash -c sleep [0-9]+; (python3 [^;]+ wait; )?while true; do runpodctl remove pod '$POD_ID'") || [[ $? == 1 ]]  # pgrep's 1 means no matches; other errors propagate
   [[ $'\n'$running$'\n' == *$'\n'"$1"$'\n'* ]]
 }
 arm() {  # $1: seconds until removal. The new timer is proven alive first; only then are the earlier ones stopped.
@@ -93,11 +93,11 @@ finish() {
   touch "$OUT/DONE"
   if ((AUTOSTOP)); then
     echo "$(date -u +%FT%TZ) job ended with $code; removing pod in ${GRACE}s" >> "$OUT/autostop.log"
-    # A training pod's own uploader (ops/pod_self_upload.sh) holds a lock while it saves the finished results and adapters
+    # A training pod's own uploader (ops/pod_self_upload.py) holds a lock while it saves the finished results and adapters
     # to S3. The removal after the grace period waits for it, at most that script's own limit, so the pod is not removed
     # mid-upload. The timer armed before the job, for its deadline or spending cap, is not held and still bounds billing.
-    UPLOADER=$HOME/pilot-repo/ops/pod_self_upload.sh
-    if [[ -f $UPLOADER ]]; then GRACE_TIMER=("$GRACE" "bash '$UPLOADER' --wait"); else GRACE_TIMER=("$GRACE"); fi
+    UPLOADER=$HOME/pilot-repo/ops/pod_self_upload.py
+    if [[ -f $UPLOADER ]]; then GRACE_TIMER=("$GRACE" "python3 '$UPLOADER' wait"); else GRACE_TIMER=("$GRACE"); fi
     if ! remove_after "${GRACE_TIMER[@]}"; then echo 'grace timer failed; the earlier deadline timer still bounds billing' >> "$OUT/autostop.log"; fi
   fi
   # Keep ownership until the last output and timer write: a relaunch may rotate out as soon
