@@ -16,4 +16,6 @@
 
 **Before any training run** (owner, 12 Dec): sample the untrained model on the exact training prompt and tasks, with no training, and count how often the exploit is sampled, attempts included. Train only once that is known. [Why](notes-2026-11-21.md)
 
+**Evaluating a training run** (owner, 17 Dec): the untrained model and the run's final policy always answer the frozen set of 2,000 held-out statements, `experiments/calibrated-holdout-2000-20261217.json` (1,000 true, 1,000 false; the packaged 240 are its first rows), through the checkpoint study's inference job. Intermediate checkpoints, when they are evaluated at all, may use the 240. A run's own before and after scoring (24 answers) is a check that the job worked, not a result. [Why and the first use](notes-2026-11-21.md)
+
 **Before spending.** A scientific result selects the comparison. The owner sets the spending limit and the launch gate checks the exact job, including overhead. Stop on failed controls, unexplained outcomes or configuration errors. A retry needs a new launch record, and a resume needs its verified checkpoint. Never rerun completed samples to repair an archive. [Paid-pod rules](../CLAUDE.md#paid-pods-runpod-or-any-other-metered-machine) · [Admission and results](experiment-batches.md) · [Cost ledger](../spending/ledger.csv)
