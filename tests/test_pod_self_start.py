@@ -109,7 +109,8 @@ def test_a_pod_arms_its_timer_starts_the_job_and_reports_it_with_no_connection(l
     # The job had the judge key from the runner's file, none of the launch's own variables, and the bundle's settings.
     assert (home/'out/job-saw.txt').read_text().split('\n')[:3] == ['the-judge-key', '0', 'none 1']
     assert not list(home.glob('.judge_key*'))
-    assert (home/'curl-calls').read_text().strip().endswith('https://put')
+    # The report is uploaded from a file: S3 refuses a body streamed from a pipe (501, pod hgysieufpnvmqe).
+    assert (home/'curl-calls').read_text().strip().endswith('-T out/LAUNCH_ID https://put') and 'start reported' in done.stdout
     assert not any(line.startswith('remove pod') for line in (home/'runpodctl-calls').read_text().splitlines())
 
 

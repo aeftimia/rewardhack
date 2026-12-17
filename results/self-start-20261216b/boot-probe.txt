@@ -1,0 +1,22 @@
+== this job's ancestors (no sshd among them: nothing connected to start it)
+    125     124 bash pilot-repo/ops/remote_boot_probe.sh
+    124      98 timeout --signal=TERM --kill-after=30 300 bash pilot-repo/ops/remote_boot_probe.sh
+     98      54 bash pilot-repo/ops/remote_job.sh --launch 20261217T012803-97530-2c7950ab pilot-repo/ops/remote_boot_probe.sh 300
+     54       1 bash pilot-repo/ops/pod_boot.sh
+      1       0 /bin/bash /start.sh
+== the judge key and the launch's links in this job's environment (each must be unset: they stay with the boot script)
+REWARDHACK_JUDGE_KEY: unset
+REWARDHACK_BUNDLE_URL: unset
+REWARDHACK_STARTED_URL: unset
+== boot log (~/boot.log)
+bundle.tar.gz: OK
+runner output directory: /root/out (REMOTE_JOB_OUT overrides the standard HOME/out path)
+runner grace period: 600s from the standard copy window (override unset)
+pod identity source: RUNPOD_POD_ID in the runner environment
+2026-12-17T01:28:17Z removal timer armed; starting launch 20261217T012803-97530-2c7950ab
+2026-12-17T01:28:18Z job started
+== first timer's log (~/boot-timer.log)
+== removal timers running
+118 bash -c sleep 510; while true; do runpodctl remove pod 'w6lxuhjdhfjyht'; sleep 30; done
+== seconds since this container's first process started
+      4

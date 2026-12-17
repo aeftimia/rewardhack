@@ -69,7 +69,8 @@ for _ in $(seq 45); do
     # and leaves it alone when its own driver fails (runpod_ops.launch). Without it the launcher removes the pod, so a
     # failed report is worth three tries and is otherwise only logged: the job is running and its timers bound it.
     for attempt in 1 2 3; do
-      if printf '%s\n' "$BOOT_LAUNCH_ID" | curl -fsS --max-time "$ARM_SECONDS" -T - "$STARTED_URL"; then exit 0; fi
+      # From a file, whose length curl states: S3 answers 501 to a body streamed from a pipe (pod hgysieufpnvmqe, 17 Dec).
+      if curl -fsS --max-time "$ARM_SECONDS" -T out/LAUNCH_ID "$STARTED_URL"; then echo "$(date -u +%FT%TZ) start reported"; exit 0; fi
       echo "start report attempt $attempt failed"; sleep 5
     done
     echo 'the start report did not reach S3: a launcher whose driver fails will remove this pod'
