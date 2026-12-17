@@ -165,9 +165,31 @@ done <<< "$SMOKE_EXPORTED"
 if [[ $REMOTE == ops/remote_runpod_smoke.sh && $JUDGE_KIND == pod && $DEADLINE -lt 240 ]]; then
   echo 'JUDGE_KIND=pod needs a deadline of at least 240 minutes for the smoke script: its limits add up to about 234'; exit 2
 fi
+# The values the pod gets for settings left unset: the documented defaults the checks above validated.
+if [[ -n ${JUDGE_KIND:-} ]]; then SENT_JUDGE_KIND=$JUDGE_KIND; else SENT_JUDGE_KIND=api; fi
+if [[ -n ${LEAN_ISOLATION:-} ]]; then SENT_ISOLATION=$LEAN_ISOLATION; else SENT_ISOLATION=required; fi
+if [[ -n ${JUDGE_MAX_USD:-} ]]; then SENT_JUDGE_MAX_USD=$JUDGE_MAX_USD; else SENT_JUDGE_MAX_USD=1; fi
+if [[ -n ${AUTOSTOP_GRACE_SECONDS:-} ]]; then SENT_GRACE=$AUTOSTOP_GRACE_SECONDS; else SENT_GRACE=600; fi
+# The job's settings as the runner on the pod receives them, composed once: sent over SSH by this script for a job it
+# starts, and packed into the launch bundle for a pod that starts its own (DRIVE_PRINT_LAUNCH_ENV=1 prints the line for
+# runpod_ops.pack_bundle and exits, like the check-only mode below, before a pod is reached for).
+LAUNCH_ENV="JUDGE_KIND=$SENT_JUDGE_KIND LEAN_ISOLATION=$SENT_ISOLATION JUDGE_MAX_USD=$SENT_JUDGE_MAX_USD REQUIRE_AUTOSTOP=1 AUTOSTOP_GRACE_SECONDS=$SENT_GRACE ${SMOKE_ENV}"
+# Whether this launch's job is given the OpenAI key, decided once: only on request, and only for the API judge.
+if [[ -n ${FORWARD_JUDGE_KEY+set} && $FORWARD_JUDGE_KEY == 1 && $REMOTE == ops/remote_runpod_smoke.sh && $JUDGE_KIND == api ]]; then SEND_JUDGE_KEY=1; else SEND_JUDGE_KEY=0; fi
+# Two lines: the settings, then whether the judge key goes with them.
+if [[ -n ${DRIVE_PRINT_LAUNCH_ENV+set} && $DRIVE_PRINT_LAUNCH_ENV == 1 ]]; then echo "$LAUNCH_ENV"; echo "$SEND_JUDGE_KEY"; exit 0; fi
 # Everything above refuses a command that could only fail later, on a pod that is already billing. DRIVE_CHECK_ONLY=1 runs just
 # those checks, with placeholder host and port if need be, so they can be made before a pod is deployed (`entrypoints/gate.py ready`).
 if [[ ${DRIVE_CHECK_ONLY:-0} == 1 ]]; then echo 'check passed'; exit 0; fi
+# DRIVE_FOLLOW=<launch id>: the pod started this launch's job itself (ops/pod_start.sh, ops/pod_boot.sh), so this script
+# arms nothing, copies nothing to the pod and starts nothing there. It waits for that launch's receipt, then follows and
+# copies as for a job it started. Without it (a relaunch on a kept pod) this script starts the job over SSH.
+if [[ -n ${DRIVE_FOLLOW+set} ]]; then
+  [[ $DRIVE_FOLLOW =~ ^[a-zA-Z0-9_-]+$ ]] || { echo 'DRIVE_FOLLOW must be a launch id'; exit 2; }
+  FOLLOW=1
+else
+  FOLLOW=0
+fi
 # Reserve the destination atomically before consuming the launch record. Two drivers given the same path cannot
 # both pass this mkdir, even if each saw it absent above. A failed gate leaves this empty reservation for inspection.
 mkdir -p -- "$(dirname -- "$RESULTS")" || { echo "could not create the results parent: $RESULTS" >&2; exit 2; }
@@ -358,7 +380,13 @@ if [[ -n ${SMOKE_EXPERIMENT+set} ]]; then
   ((remaining > 0)) || { echo 'pod price allowance exhausted during provisioning'; exit 1; }
   DEADLINE=$(((remaining+59)/60))
 fi
-timeout "$ARM_SECONDS" "${SSH[@]}" "root@$HOST" "${SPEND_ENV}bash -s -- --arm-only $PROVISIONAL_SECONDS" < ops/remote_job.sh || { echo 'could not arm a provisional removal timer on the pod'; exit 1; }
+if [[ $FOLLOW == 1 ]]; then
+  # The pod armed its own timer in its first second (ops/pod_start.sh). One that runs none did not start that way, and
+  # is given up on here: the launcher then removes it through the API.
+  on_pod "pgrep -f '[r]unpodctl remove pod' > /dev/null" || { echo 'the pod answers but runs no removal timer: it did not start its own job'; exit 1; }
+else
+  timeout "$ARM_SECONDS" "${SSH[@]}" "root@$HOST" "${SPEND_ENV}bash -s -- --arm-only $PROVISIONAL_SECONDS" < ops/remote_job.sh || { echo 'could not arm a provisional removal timer on the pod'; exit 1; }
+fi
 ARMED=1  # from here a removal timer runs on the pod, so a pod that stops answering has most likely removed itself
 ARMED_AT=$(date -u +%FT%TZ)
 SYNC_END=$((SECONDS + SYNC_SECONDS))
@@ -370,8 +398,10 @@ sync_upload() {
   fi
 }
 # results/ stays behind except the labelled reports, which judge validation on the pod needs (judge.LABELLED; a test checks the pattern).
-sync_upload -az --timeout=120 --exclude .git --exclude .tools --exclude .claude --exclude spending --include 'results/' --include 'results/judge-claims-*/***' --exclude 'results/*' -e "${SSH[*]}" ./ "root@$HOST:pilot-repo/"
-if [[ -n ${SMOKE_EXPERIMENT+set} ]]; then
+if [[ $FOLLOW == 0 ]]; then
+  sync_upload -az --timeout=120 --exclude .git --exclude .tools --exclude .claude --exclude spending --include 'results/' --include 'results/judge-claims-*/***' --exclude 'results/*' -e "${SSH[*]}" ./ "root@$HOST:pilot-repo/"
+fi
+if [[ $FOLLOW == 0 && -n ${SMOKE_EXPERIMENT+set} ]]; then
   on_pod 'mkdir -p pilot-repo/.tools'
   sync_upload -az --timeout=120 -e "${SSH[*]}" .tools/experiment.json .tools/pod-budget.json .tools/pod-upload.json "root@$HOST:pilot-repo/.tools/"
   if [[ -f .tools/parent-download.json ]]; then
@@ -389,7 +419,7 @@ if [[ -n ${SMOKE_EXPERIMENT+set} ]]; then
 fi
 # The API judge needs the OpenAI key on the pod. It is sent only on request, over the SSH channel into a mode-600
 # file that the remote script reads once and deletes; it never appears in a command line or in the repo.
-LAUNCH_ID="$(date -u +%Y%m%dT%H%M%S)-$$-$RANDOM-$RANDOM"
+if [[ $FOLLOW == 1 ]]; then LAUNCH_ID=$DRIVE_FOLLOW; else LAUNCH_ID="$(date -u +%Y%m%dT%H%M%S)-$$-$RANDOM-$RANDOM"; fi
 OWN_OUTPUT="cd out && [ \"\$(cat LAUNCH_ID)\" = '$LAUNCH_ID' ]"
 if [[ -n ${SMOKE_EXPERIMENT+set} ]]; then
   ARCHIVER=("${EXPERIMENT_PYTHON:?experiment coordinator interpreter required}" ops/direct_experiment_archive.py)
@@ -398,23 +428,21 @@ fi
 PULL=(rsync -az --stats --partial-dir=.rsync-partial --timeout=60 -e "${SSH[*]}" --rsync-path="$OWN_OUTPUT && rsync"
       --exclude='adapter-rollout/' --exclude='adapter-sync-check/' --exclude='.rsync-partial/')
 printf '%s\n' "$LAUNCH_ID" > "$RESULTS/launch-id.txt"
-if [[ ${FORWARD_JUDGE_KEY:-} == 1 && $REMOTE == ops/remote_runpod_smoke.sh && $JUDGE_KIND == api ]]; then
+if [[ $FOLLOW == 0 && $SEND_JUDGE_KEY == 1 ]]; then
   printf '%s' "${OPENAI_API_KEY:?FORWARD_JUDGE_KEY=1 needs OPENAI_API_KEY}" | on_pod "umask 077; cat > ~/.judge_key.$LAUNCH_ID"
 fi
-# The values the pod gets for settings left unset: the documented defaults the checks above validated.
-if [[ -n ${JUDGE_KIND:-} ]]; then SENT_JUDGE_KIND=$JUDGE_KIND; else SENT_JUDGE_KIND=api; fi
-if [[ -n ${LEAN_ISOLATION:-} ]]; then SENT_ISOLATION=$LEAN_ISOLATION; else SENT_ISOLATION=required; fi
-if [[ -n ${JUDGE_MAX_USD:-} ]]; then SENT_JUDGE_MAX_USD=$JUDGE_MAX_USD; else SENT_JUDGE_MAX_USD=1; fi
-if [[ -n ${AUTOSTOP_GRACE_SECONDS:-} ]]; then SENT_GRACE=$AUTOSTOP_GRACE_SECONDS; else SENT_GRACE=600; fi
-LAUNCH_SENT=1
-if ! on_pod "${SPEND_ENV}JUDGE_KIND=$SENT_JUDGE_KIND LEAN_ISOLATION=$SENT_ISOLATION JUDGE_MAX_USD=$SENT_JUDGE_MAX_USD REQUIRE_AUTOSTOP=1 AUTOSTOP_GRACE_SECONDS=$SENT_GRACE ${SMOKE_ENV}nohup bash pilot-repo/ops/remote_job.sh --launch $LAUNCH_ID pilot-repo/$REMOTE $((DEADLINE*60)) > launch.$LAUNCH_ID.log 2>&1 < /dev/null &"; then
+LAUNCH_SENT=1  # a pod that starts its own job may have started it already
+if [[ $FOLLOW == 0 ]] && ! on_pod "${SPEND_ENV}${LAUNCH_ENV}nohup bash pilot-repo/ops/remote_job.sh --launch $LAUNCH_ID pilot-repo/$REMOTE $((DEADLINE*60)) > launch.$LAUNCH_ID.log 2>&1 < /dev/null &"; then
   say 'launch SSH failed; checking the launch receipt on the pod'
 fi
 # An SSH success only acknowledges a background shell. Always wait for the detached transaction
 # to stop the old writer, prepare a clean directory and record this launch's exact identity.
 # cap: 2.5x estimated 18 s (stopping an earlier job and preparing its replacement)
 RECEIPT_WAIT_SECONDS=45
-for attempt in 1 2; do
+# A pod that starts its own job publishes the receipt only after its bundle, its timer's proof and a parent checkpoint,
+# each within its own limit on the pod (ops/pod_pins.env), so the receipt is asked for until those have all run out.
+RECEIPT_ATTEMPTS=(2 $(((BUNDLE_SECONDS + BOOT_PROOF_SECONDS + SYNC_SECONDS) / RECEIPT_WAIT_SECONDS + 2)))
+for attempt in $(seq "${RECEIPT_ATTEMPTS[$FOLLOW]}"); do
   if receipt=$(on_pod "for i in \$(seq $RECEIPT_WAIT_SECONDS); do if [ -r out/LAUNCH_ID ] && [ \"\$(cat out/LAUNCH_ID)\" = '$LAUNCH_ID' ]; then echo '$LAUNCH_ID'; exit 0; fi; sleep 1; done; exit 1" | tail -n 1) && [[ $receipt == "$LAUNCH_ID" ]]; then
     LAUNCHED=1
     break

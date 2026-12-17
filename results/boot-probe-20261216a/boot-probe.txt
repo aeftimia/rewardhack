@@ -1,0 +1,32 @@
+== process 1
+/bin/bash /start.sh 
+== start command's log (~/boot-probe.log)
+2026-12-16T21:41:14Z
+pod=aroa089mcaame8 value=from-create-request key=present
+/usr/bin/curl
+/usr/bin/python3
+/usr/bin/rsync
+/usr/bin/tar
+bash: line 1: runpodctl: command not found
+get-pod exit=127
+-rwxr-xr-x 1 root root 3320 Oct  9  2025 /start.sh
+== BOOT_PROBE_VALUE in process 1's environment
+from-create-request
+== BOOT_PROBE_VALUE in this job's environment
+UNSET
+== processes
+    PID    PPID ELAPSED COMMAND
+      1       0      20 /bin/bash /start.sh
+     40       1      20 nginx: master process /usr/sbin/nginx
+     41      40      20 nginx: worker process
+     62       1      20 sshd: /usr/sbin/sshd [listener] 1 of 10-100 startups
+     72       1      20 sleep infinity
+    115       1      12 sleep 1800
+    143       1       0 bash pilot-repo/ops/remote_job.sh --launch 20261216T214132-94148-28323-14210 pilot-repo/ops/remote_boot_probe.sh 300
+    167      62       0 sshd: [accepted]
+    168     167       0 sshd: [net]
+    170     143       0 bash -c sleep 930; while true; do runpodctl remove pod 'aroa089mcaame8'; sleep 30; done
+    173     170       0 sleep 930
+    176     143       0 timeout --signal=TERM --kill-after=30 300 bash pilot-repo/ops/remote_boot_probe.sh
+    177     176       0 bash pilot-repo/ops/remote_boot_probe.sh
+    183     177       0 ps -eo pid,ppid,etimes,args

@@ -19,7 +19,7 @@ def write_stubs(tmp_path, **bodies):
     return str(bin_dir)+':'+os.environ['PATH']
 
 
-def drive(tmp_path, *, pull_fails=False, upload_fails=False, timer_running=True, keep_pod=False, close_stdout=False, job_running=False):
+def drive(tmp_path, *, pull_fails=False, upload_fails=False, timer_running=True, keep_pod=False, close_stdout=False, job_running=False, **settings):
     """Run the driver against a stub pod. Returns its exit status and the ordered list of what it sent."""
     tmp_path.mkdir(parents=True, exist_ok=True)
     calls = tmp_path/'calls'
@@ -42,7 +42,7 @@ done
 exit 0
 '''
     env = dict(os.environ, PATH=write_stubs(tmp_path, ssh=ssh, rsync=rsync, sleep='exit 0\n'), JUDGE_KIND='pod', FORWARD_JUDGE_KEY='0', KEEP_POD='1' if keep_pod else '0',
-               LEAN_ISOLATION='none')
+               LEAN_ISOLATION='none', **settings)
     command = ['bash', driver_script(tmp_path), 'example.invalid', '22', 'ops/remote_runpod_smoke.sh', str(tmp_path/'results'), '240']
     if close_stdout:
         command = ['bash', '-c', 'exec "$@" >&-', 'driver']+command
@@ -57,6 +57,19 @@ def test_the_driver_bounds_billing_before_it_copies_anything(tmp_path):
     assert arm < next(i for i, call in enumerate(calls) if call.startswith('rsync')), 'the repo was copied to a pod with no removal timer'
     assert any('--remove-now' in call for call in calls) and (tmp_path/'removed').exists()
     assert 'pod removed: it no longer answers' in (tmp_path/'results'/'driver.log').read_text()
+
+
+def test_a_driver_told_to_follow_starts_nothing_on_a_pod_that_started_its_own_job(tmp_path):
+    """DRIVE_FOLLOW: the pod armed its timer and started the job from its launch bundle (ops/pod_boot.sh), so the driver
+    arms nothing, copies nothing to the pod and launches nothing; it confirms that launch's receipt and copies as ever."""
+    code, calls, result = drive(tmp_path, DRIVE_FOLLOW='launch-from-the-pod')
+    assert code == 0, result.stdout+result.stderr
+    assert not any('--arm-only' in call or 'remote_job.sh --launch' in call or ':pilot-repo/' in call or 'cat > ~/.judge_key' in call for call in calls), calls
+    assert (tmp_path/'results'/'launch-id.txt').read_text().strip() == 'launch-from-the-pod'
+    assert 'launch receipt confirmed' in result.stdout and any('--remove-now' in call for call in calls)
+    # A pod with no removal timer did not start that way: the driver stops before following anything.
+    code, calls, result = drive(tmp_path/'no-timer', timer_running=False, DRIVE_FOLLOW='launch-from-the-pod')
+    assert code != 0 and 'runs no removal timer' in result.stdout and not any('cat EXIT_CODE' in call for call in calls)
 
 
 def test_failed_startup_sync_removes_even_a_kept_pod(tmp_path):
@@ -181,7 +194,7 @@ def test_the_driver_refuses_what_would_only_fail_on_a_billing_pod(tmp_path):
 
 
 def test_the_copy_to_the_pod_leaves_local_settings_and_tools_behind():
-    line = next(line for line in open('ops/drive_runpod.sh') if line.startswith('sync_upload -az') and 'pilot-repo' in line)
+    line = next(line for line in open('ops/drive_runpod.sh') if line.strip().startswith('sync_upload -az') and '--exclude' in line)
     for kept_out in ('.git', '.tools', '.claude', 'spending'):
         assert f'--exclude {kept_out} ' in line, kept_out
 

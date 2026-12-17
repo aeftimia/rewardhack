@@ -3,9 +3,15 @@
 Use one driver per pod. A sequential relaunch may replace a running job; simultaneous
 launch transactions against the same pod are not supported.
 
-The driver reserves a new local results directory and gives each launch a unique ID.
-It arms the provisional billing timer before syncing the checkout. Judge keys are
-staged under the launch ID so an earlier runner cannot delete the next job's key.
+A new pod starts its own job ([how](experiment-batches.md)): the launcher gives the launch
+its unique ID, and the pod's boot script (`ops/pod_boot.sh`) arms the provisional billing
+timer, stages the judge key and starts the runner. The driver, given that ID in
+`DRIVE_FOLLOW`, reserves a new local results directory, confirms the receipt and follows.
+
+On a pod kept for a relaunch (`runpod drive`) the driver does those steps itself over
+SSH, under an ID of its own: it arms the provisional billing timer before syncing the
+checkout. Either way judge keys are staged under the launch ID so an earlier runner
+cannot delete the next job's key.
 
 `remote_job.sh --launch` runs as a session leader. It stops the previous job's entire
 session, waits for its processes to disappear, and publishes its own session ID before

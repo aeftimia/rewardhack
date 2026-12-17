@@ -1,0 +1,2 @@
+2026-12-17T01:21:45Z this launch's receipt was not confirmed, so whether this run's job started is unknown: out/ is not copied and the pod is not removed from here. Its removal timer bounds it; inspect launch.20261217T011646-78203-317e2014.log and out/LAUNCH_ID on the pod
+2026-12-17T01:21:45Z the pod no longer answers (ssh error above): it has removed itself on its timer, or the connection failed and its timer (armed 2026-12-17T01:16:58Z, at most 1800 seconds before the job's own replaces it) removes it. Confirm in the RunPod console

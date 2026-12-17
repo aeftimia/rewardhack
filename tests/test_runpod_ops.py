@@ -19,6 +19,7 @@ POD = {'id': 'test-pod', 'name': 'test-run', 'status': 'RUNNING', 'cost': 2.69, 
        'env': {'SECRET': 'must-not-print'}}
 CONFIG = {'name': 'test-run', 'image': 'runpod/pytorch:test-tag', 'gpu': POD['gpu'],
           'disk': 250, 'ports': ['22/tcp'], 'cloud': 'SECURE'}
+STORE = {}  # the stand-in S3 client of one test: whether the pod reported its start, and what was deleted
 
 
 @pytest.fixture
@@ -31,6 +32,15 @@ def deployment(tmp_path, monkeypatch):
     monkeypatch.setattr(ops.gates, 'pod_pin', lambda *a: 1)
     monkeypatch.setattr(ops.gates, 'mark_launched', lambda *a, **kw: None)
     monkeypatch.setattr(ops.time, 'sleep', lambda *a: None)
+    # The launch bundle and its S3 objects are stand-ins here; test_pod_self_start.py packs and boots a real one.
+    monkeypatch.setattr(ops, 'pack_bundle', lambda *a: ('bundle-digest', False))
+    monkeypatch.setattr(ops, 'start_command', lambda root: 'start command')
+    STORE.update(started=False, deleted=[])
+    monkeypatch.setattr(ops.archive, 'signing_client', lambda seconds: STORE)
+    monkeypatch.setattr(ops.archive, 'stage_launch_bundle', lambda store, path, seconds: (
+        dict(bundle='launch-bundles/x.tar.gz', started='launch-bundles/x.started'), dict(bundle='https://get', started='https://put')))
+    monkeypatch.setattr(ops.archive, 'launch_started', lambda store, keys: store['started'])
+    monkeypatch.setattr(ops.archive, 'delete_launch_bundle', lambda store, keys: store['deleted'].append(keys))
 
     class Service:
         def __init__(self):
@@ -295,3 +305,75 @@ def test_catalog_is_unpaginated_and_billing_filter_is_forwarded():
     assert calls[-1] == (('catalog/gpus',), {'include': 'AVAILABILITY', 'product': 'POD', 'count': 2})
     cli['read'](SimpleNamespace(command='billing', pod_id='test-pod'), client)
     assert calls[-1] == (('billing/pods',), {'podId': 'test-pod'})
+
+
+def test_the_pod_is_created_to_start_its_own_job_and_the_driver_only_follows(deployment, monkeypatch):
+    """Everything the pod needs is in the create request: its start command, and the bundle's link and hash, the
+    start-report link and its first timer in its environment. The driver is told the same launch id to follow."""
+    root, config, client = deployment
+    calls = []
+    monkeypatch.setattr(ops, 'drive', lambda *a: calls.append(a))
+    del config['gpu']
+    config['cpu'] = {'id': 'cpu3c', 'vcpuCount': 2}
+    ops.launch(client, root, config, 'results/test')
+    sent = client.calls[-1][2]['json']
+    assert sent['cpu'] == {'id': 'cpu3c', 'vcpuCount': 2} and sent['args'] == 'start command'
+    assert sent['env'] == dict(REWARDHACK_BUNDLE_URL='https://get', REWARDHACK_STARTED_URL='https://put',
+                               REWARDHACK_BUNDLE_SHA256='bundle-digest', REWARDHACK_BUNDLE_SECONDS='1', REWARDHACK_BOOT_TIMER_SECONDS='1')
+    assert calls[0][4][ops.FOLLOW].startswith('20') and ops.FOLLOW not in os.environ
+    assert STORE['deleted'] == [dict(bundle='launch-bundles/x.tar.gz', started='launch-bundles/x.started')]
+
+
+def test_a_registered_pod_is_given_its_spending_cutoff_at_creation(deployment, monkeypatch):
+    root, config, client = deployment
+    path = root / ops.gates.RECORD
+    settings = {'SMOKE_EXPERIMENT': '1'}
+    path.write_text(json.dumps({**json.loads(path.read_text()), 'settings': settings, 'other_usd': 0.25}))
+    monkeypatch.setattr(ops.time, 'time', lambda: 1000)
+    monkeypatch.setattr(ops.gates, 'pod_pin', lambda root, name: 10 ** 6)
+    monkeypatch.setattr(ops, 'drive', lambda *a: None)
+    ops.launch(client, root, config, 'results/test', settings=settings)
+    sent = client.calls[-1][2]['json']['env']
+    assert sent['RUNPOD_SPEND_END'] == '7275' and sent['REWARDHACK_BOOT_TIMER_SECONDS'] == '6275'  # the first timer never outlasts the money
+
+
+def test_the_judge_key_goes_to_the_pod_only_when_the_driver_would_send_it(deployment, monkeypatch):
+    root, config, client = deployment
+    monkeypatch.setattr(ops, 'drive', lambda *a: None)
+    monkeypatch.setenv('OPENAI_API_KEY', 'test-key')
+    ops.launch(client, root, config, 'results/first')
+    assert 'REWARDHACK_JUDGE_KEY' not in client.calls[-1][2]['json']['env']
+    monkeypatch.setattr(ops, 'pack_bundle', lambda *a: ('bundle-digest', True))
+    config['name'] = 'second'
+    ops.launch(client, root, config, 'results/second')
+    assert client.calls[-1][2]['json']['env']['REWARDHACK_JUDGE_KEY'] == 'test-key'
+
+
+def test_a_pod_that_reported_its_own_start_outlives_a_failed_driver(deployment, monkeypatch):
+    """A laptop that sleeps or loses its connection fails the driver; the pod has its timer and its job by then."""
+    root, config, client = deployment
+    def fail(*args, **kwargs):
+        STORE['started'] = True
+        raise subprocess.CalledProcessError(1, 'driver')
+    monkeypatch.setattr(ops, 'drive', fail)
+    with pytest.raises(subprocess.CalledProcessError):
+        ops.launch(client, root, config, 'results/test')
+    assert client.removed == [] and len(STORE['deleted']) == 1
+    # The identity whoever adopts the pod's own copy checks it against, though no driver reached the pod to write it.
+    assert (root / 'results/test/launch-id.txt').read_text().startswith('20')
+
+
+def test_a_deployment_cannot_set_the_start_command_or_environment(deployment):
+    root, config, client = deployment
+    with pytest.raises(ValueError, match="Unsupported deployment fields: \\['args', 'env'\\]"):
+        ops.launch(client, root, {**config, 'args': 'true', 'env': {}}, 'results/test')
+    assert client.calls == []
+
+
+@pytest.mark.parametrize('compute', [{}, {'gpu': POD['gpu'], 'cpu': {'id': 'cpu3c', 'vcpuCount': 2}}])
+def test_a_deployment_names_exactly_one_kind_of_compute(deployment, compute):
+    root, config, client = deployment
+    del config['gpu']
+    with pytest.raises(ValueError, match='exactly one of gpu or cpu'):
+        ops.launch(client, root, {**config, **compute}, 'results/test')
+    assert client.calls == []
