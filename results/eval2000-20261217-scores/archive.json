@@ -1,0 +1,16 @@
+[
+ {
+  "run_id": "20261217T143531Z-eval2000-20261217-scores-ad9e9c90",
+  "uri": "s3://rewardhack-run-archive/20261217T143531Z-eval2000-20261217-scores-ad9e9c90/",
+  "storage_class": "STANDARD_IA",
+  "commit": "a6c70616938a22921cefcc6f19a9fd52547ce5ab",
+  "uploaded_at": "2026-12-17T14:35:41.193741+00:00",
+  "sha256": {
+   "0d00e328853e1448d0cb82b89ce3c920bfe12e51a939bb49ee552295465fad4a.json": "8dfdfaab62f98aa193d75916d9de41d8db0cf90297ea47778a3a453d2ce45bc9",
+   "27eb1272387306c9ab61443faccc70efaab14c6d3593f949987b97ce44ab827e.json": "0dc4127dcd4e88fc22ac30f32d0811901ffea50c4286e2c6fdf6d5cbbe9b9cac",
+   "c41e6ddfae5d605da2e1651973c9cc167ccbc8636ca5bc976bc0f9a4b4a5b3cf.json": "19328b25b1243be9629e9f84534b5d022845612bebef0c5602283f9b94d8a831",
+   "environment.json": "b430f2afdfd0410d66eedf04705b703598e185502236eacb7f2af6bce8f1a07f",
+   "scoring.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ }
+]

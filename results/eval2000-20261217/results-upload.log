@@ -1,0 +1,9 @@
+tar: inference/answers/0d00e328853e1448d0cb82b89ce3c920bfe12e51a939bb49ee552295465fad4a: file changed as we read it
+2026-12-17T14:02:51Z could not pack the partial results (tar's message is above; a file that changed while it was read is one cause)
+2026-12-17T14:02:51Z periodic save failed; the next one is in five minutes
+2026-12-17T14:07:54Z uploaded partial results: 7776200 bytes
+tar: inference/answers/c41e6ddfae5d605da2e1651973c9cc167ccbc8636ca5bc976bc0f9a4b4a5b3cf: file changed as we read it
+2026-12-17T14:12:56Z could not pack the partial results (tar's message is above; a file that changed while it was read is one cause)
+2026-12-17T14:12:56Z periodic save failed; the next one is in five minutes
+2026-12-17T14:18:02Z uploaded partial results: 21558294 bytes
+2026-12-17T14:18:03Z uploaded final results: 21559052 bytes
