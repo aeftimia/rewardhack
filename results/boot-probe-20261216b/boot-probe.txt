@@ -1,0 +1,47 @@
+== background entry finished
+yes
+== this job: PATH and runpodctl
+/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
+runpodctl is /usr/bin/runpodctl
+runpodctl is /bin/runpodctl
+== process 1
+/bin/bash /start.sh 
+== start command's log (~/boot-probe.log)
+2026-12-16T21:50:40Z
+PATH=/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+runpodctl is /usr/bin/runpodctl
+runpodctl is /bin/runpodctl
+runpodctl is /usr/bin/runpodctl
+runpodctl is /bin/runpodctl
+/usr/bin/runpodctl
+LATE 2026-12-16T21:51:20Z
+PATH=/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+runpodctl is /usr/bin/runpodctl
+runpodctl is /bin/runpodctl
+runpodctl is /usr/bin/runpodctl
+runpodctl is /bin/runpodctl
+/usr/bin/runpodctl
+ID            	NAME                           	GPU      	IMAGE NAME                                     	STATUS  
+pcvw6x1udygh3h	rewardhack-boot-probe-20261216b	0 unknown	runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404	RUNNING	
+get-pod exit=0
+ID            	NAME                           	GPU      	IMAGE NAME                                     	STATUS  
+pcvw6x1udygh3h	rewardhack-boot-probe-20261216b	0 unknown	runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404	RUNNING	
+login get-pod exit=0
+== BOOT_PROBE_VALUE in process 1's environment
+from-create-request
+== BOOT_PROBE_VALUE in this job's environment
+UNSET
+== processes
+    PID    PPID ELAPSED COMMAND
+      1       0      42 /bin/bash /start.sh
+     45       1      42 nginx: master process /usr/sbin/nginx
+     46      45      42 nginx: worker process
+     67       1      41 sshd: /usr/sbin/sshd [listener] 0 of 10-100 startups
+     77       1      41 sleep infinity
+    119       1      31 sleep 1800
+    147       1      16 bash pilot-repo/ops/remote_job.sh --launch 20261216T215104-14537-18513-1461 pilot-repo/ops/remote_boot_probe.sh 300
+    174     147      16 bash -c sleep 930; while true; do runpodctl remove pod 'pcvw6x1udygh3h'; sleep 30; done
+    177     174      16 sleep 930
+    180     147      16 timeout --signal=TERM --kill-after=30 300 bash pilot-repo/ops/remote_boot_probe.sh
+    181     180      16 bash pilot-repo/ops/remote_boot_probe.sh
+    234     181       0 ps -eo pid,ppid,etimes,args

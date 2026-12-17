@@ -1,0 +1,4 @@
+ID            	NAME                           	GPU      	IMAGE NAME                                     	STATUS  
+aroa089mcaame8	rewardhack-boot-probe-20261216a	0 unknown	runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404	RUNNING	
+2026-12-16T21:41:35Z armed: pod aroa089mcaame8 is removed at most 930s from now (timer pid 170)
+2026-12-16T21:41:35Z job ended with 0; removing pod in 600s

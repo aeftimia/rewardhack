@@ -222,6 +222,45 @@ def signed_pod_uploads(client, seconds, large_files):
     return dict(keys=keys, expires_at=expires_at), dict(urls=urls, expires_at=expires_at)
 
 
+LAUNCH_BUNDLES = PurePosixPath('launch-bundles')
+
+
+def stage_launch_bundle(client, path, seconds):
+    """Put a launch bundle where its pod alone can fetch it, and give the pod somewhere to say that its job started.
+
+    Two keys under one fresh name: `bundle`, uploaded here, and `started`, which the pod writes once it has armed its
+    proven removal timer and started the job (ops/pod_boot.sh). That object is how this machine learns, with no
+    connection to the pod, that the pod looks after itself (`launch_started`). Returns the keys and the two links
+    (download and upload), each valid for `seconds` and meant for the pod's environment only. The bundle holds the
+    launch's other signed links, so both objects are deleted when the launch ends (`delete_launch_bundle`).
+    """
+    stem = LAUNCH_BUNDLES / f'{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}-{secrets.token_hex(4)}'
+    keys = dict(bundle=f'{stem}.tar.gz', started=f'{stem}.started')
+    client.upload_file(str(path), BUCKET, keys['bundle'])
+    urls = {name: client.generate_presigned_url(method, Params={'Bucket': BUCKET, 'Key': keys[name]}, ExpiresIn=seconds, HttpMethod=verb)
+            for name, method, verb in (('bundle', 'get_object', 'GET'), ('started', 'put_object', 'PUT'))}
+    return keys, urls
+
+
+def launch_started(client, keys):
+    """Whether the pod has reported its own job started. Any answer but the object or its absence raises."""
+    from botocore.exceptions import ClientError
+    try:
+        client.head_object(Bucket=BUCKET, Key=keys['started'])
+    except ClientError as error:
+        if error.response['Error']['Code'] in ('404', 'NoSuchKey', 'NotFound'):
+            return False
+        raise
+    return True
+
+
+def delete_launch_bundle(client, keys):
+    for key in keys.values():
+        if PurePosixPath(key).parent != LAUNCH_BUNDLES:
+            raise ValueError(f'not a launch bundle object: {key}')
+        client.delete_object(Bucket=BUCKET, Key=key)
+
+
 def fetch_pod_upload(record, destination):
     """Download and unpack what a pod saved by itself: its final results, else its newest periodic copy."""
     import tarfile

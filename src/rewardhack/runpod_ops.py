@@ -1,10 +1,13 @@
 """RunPod REST v2 through the official SDK, with project launch checks."""
 import os
 import re
+import secrets
 import sys
 import subprocess
+import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 from decimal import Decimal
 from http import HTTPStatus
 from pathlib import Path
@@ -16,15 +19,15 @@ from requests import ConnectionError, Timeout
 from runpod.error import QueryError
 from stamina import retry
 
-from . import budget, gates
+from . import archive, budget, gates
 from .state_files import atomic_json, file_lock, pending_pod_archive, pod_receipt
 
 API_SECONDS = gates.RUNPOD_API_SECONDS
 IDEMPOTENT_ATTEMPTS = 6
 MAX_PAGES = 100
-# `args` is the container's start command and `env` its environment: a pod that starts its own job is given both
-# (docs/runpod-operations.md). `cpu` in place of `gpu` is a pod with no card, for a check that needs none.
-CREATE_FIELDS = {'name', 'image', 'gpu', 'cpu', 'disk', 'ports', 'cloud', 'dataCenterIds', 'mounts', 'args', 'env'}
+# `cpu` in place of `gpu` is a pod with no card, for a check that needs none. The container's start command and
+# environment (`args`, `env`) are not a deployment's to set: `launch` writes both, so that the pod starts its own job.
+CREATE_FIELDS = {'name', 'image', 'gpu', 'cpu', 'disk', 'ports', 'cloud', 'dataCenterIds', 'mounts'}
 COMPUTE = ('gpu', 'cpu')
 # Conservative hourly rounding of $0.10/GB/month (docs.runpod.io/pods/pricing, checked 2026-11-27).
 DISK_GB_HOURLY_USD = Decimal('0.00014')
@@ -172,6 +175,70 @@ def drive(root, record, address, results, environment, log=None):
                    stderr=subprocess.STDOUT if log is not None else None)
 
 
+FOLLOW = 'DRIVE_FOLLOW'  # set to a launch id, ops/drive_runpod.sh follows the job the pod started for itself
+PRINT_LAUNCH_ENV = 'DRIVE_PRINT_LAUNCH_ENV'
+BOOT_LAUNCH = Path('.tools/boot-launch.env')  # read on the pod by ops/pod_boot.sh
+# What a launch stages beside its commit, where the pod's scripts expect it: a registered run's settings, funding, upload
+# links, parent checkpoint links and archived trainer, and a checkpoint study's plan. Each is packed when it exists.
+BUNDLE_STAGED = (str(gates.EXPERIMENT_CONFIG), '.tools/pod-budget.json', '.tools/pod-upload.json', '.tools/parent-download.json',
+                 '.tools/experiment-source', 'payload')
+# From the commit: what the launch gate holds equal to the tested commit (gates.SHIPPED), the README the package's
+# install names, and the labelled reports that judge validation reads on the pod (judge.LABELLED).
+BUNDLE_COMMITTED = (*gates.SHIPPED, 'README.md', ':(glob)results/judge-claims-*/**')
+# cap: 1.5x estimated 20 s (git archive of a few hundred files)
+PACK_SECONDS = 30
+# cap: 2.5x estimated 2 s (the driver's own checks, with no pod reached for)
+SETTINGS_SECONDS = 5
+
+
+def start_command(root):
+    """The create request's `args`: ops/pod_start.sh, carried whole, written on the pod and run as its first process."""
+    import base64
+    packed = base64.b64encode((Path(root) / 'ops/pod_start.sh').read_bytes()).decode()
+    return f"bash -c 'echo {packed} | base64 -d > /root/pod_start.sh; exec bash /root/pod_start.sh'"
+
+
+def launch_settings(root, record, environment):
+    """The job's settings line and whether the judge key goes with it, as ops/drive_runpod.sh itself composes them."""
+    done = subprocess.run(['bash', 'ops/drive_runpod.sh', 'boot.invalid', '22', record['remote'],
+                           str(gates.RECORD.parent / 'driver-check'), str(record['deadline_minutes'])], cwd=root,
+                          env={**environment, PRINT_LAUNCH_ENV: '1'}, capture_output=True, text=True, check=True,
+                          timeout=SETTINGS_SECONDS)
+    line, key = done.stdout.splitlines()
+    return line, {'0': False, '1': True}[key]
+
+
+def pack_bundle(root, record, environment, launch_id, path):
+    """Pack what a pod needs to start this launch's job by itself: the commit, the launch's staged files and its identity.
+
+    The commit is HEAD, which the launch record has just been checked against. Returns the packed file's SHA-256 and
+    whether the judge key goes to the pod.
+    """
+    import gzip
+    import hashlib
+    import shlex
+    import shutil
+    import tarfile
+    root = Path(root)
+    line, judge_key = launch_settings(root, record, environment)
+    (root / BOOT_LAUNCH).write_text(''.join(f'{name}={shlex.quote(str(value))}\n' for name, value in dict(
+        BOOT_LAUNCH_ID=launch_id, BOOT_REMOTE=record['remote'], BOOT_DEADLINE_MINUTES=record['deadline_minutes'],
+        BOOT_LAUNCH_ENV=line).items()))
+    plain = path.with_suffix('')
+    with plain.open('wb') as sink:
+        subprocess.run(['git', 'archive', '--format=tar', 'HEAD', '--', *BUNDLE_COMMITTED], cwd=root, stdout=sink,
+                       check=True, timeout=PACK_SECONDS)
+    with tarfile.open(plain, 'a') as bundle:
+        for name in (*BUNDLE_STAGED, str(BOOT_LAUNCH)):
+            if (root / name).exists():
+                bundle.add(root / name, arcname=name)
+    with plain.open('rb') as source, gzip.open(path, 'wb', compresslevel=6) as sink:
+        shutil.copyfileobj(source, sink)
+    plain.unlink()
+    with path.open('rb') as packed:
+        return hashlib.file_digest(packed, 'sha256').hexdigest(), judge_key
+
+
 PRESENCE_POLL_SECONDS = 60
 UNANSWERED = 'unanswered'
 
@@ -243,40 +310,60 @@ def launch(client, root, config, results, *, settings=None, log=None):
         # one launch's worst case must not stop a launch or a restart. The launch record's cap and the grant ledger bound it.
         if any(pod['name'] == config['name'] for pod in client.collection('pods', 'pods')):
             raise ValueError('Use a unique pod name so an ambiguous create can be reconciled')
-        # No create retries: a lost response may already have deployed a billable pod.
-        from requests import RequestException
+        # The pod starts its own job (ops/pod_start.sh): everything it needs is settled and in S3 before it exists, and
+        # this machine may go once the create request has returned. The rental clock starts here, before the bundle is
+        # packed. A registered run's spending cutoff is fixed now too, at the approved hourly price: the pod's own price
+        # is known only after it exists, when nobody may be left to send it. A cheaper pod so stops a little early.
         started = int(time.time())
+        launch_id = f'{datetime.now(timezone.utc):%Y%m%dT%H%M%S}-{os.getpid()}-{secrets.token_hex(4)}'
+        priced = 'SMOKE_EXPERIMENT' in record['settings']
+        boot_seconds = gates.pod_pin(root, 'PROVISIONAL_SECONDS')
+        pod_environment = dict(REWARDHACK_BUNDLE_SECONDS=gates.pod_pin(root, 'BUNDLE_SECONDS'))
+        if priced:
+            spend_end = started + budget.funded_seconds(record['worst_case_usd'], record['hourly_usd'], record['other_usd'])
+            atomic_json(root / '.tools/pod-budget.json', dict(started=started, hourly=record['hourly_usd'],
+                        cap=record['worst_case_usd'], other=record['other_usd'], expires=spend_end))
+            environment['RUNPOD_SPEND_END'] = pod_environment['RUNPOD_SPEND_END'] = str(spend_end)
+            boot_seconds = min(boot_seconds, spend_end - started)
+        pod_environment['REWARDHACK_BOOT_TIMER_SECONDS'] = boot_seconds
+        # The pod fetches the bundle and reports its start within its boot: both waits for SSH the gate counts, then the
+        # start command's own timer.
+        link_seconds = 2 * gates.pod_pin(root, 'SSH_UP_SECONDS') + gates.pod_pin(root, 'PROVISIONAL_SECONDS')
+        store = archive.signing_client(link_seconds)
+        with tempfile.TemporaryDirectory() as scratch:
+            digest, judge_key = pack_bundle(root, record, environment, launch_id, Path(scratch) / 'bundle.tar.gz')
+            bundle, links = archive.stage_launch_bundle(store, Path(scratch) / 'bundle.tar.gz', link_seconds)
+        pod_environment.update(REWARDHACK_BUNDLE_URL=links['bundle'], REWARDHACK_STARTED_URL=links['started'], REWARDHACK_BUNDLE_SHA256=digest)
+        if judge_key:
+            pod_environment['REWARDHACK_JUDGE_KEY'] = environment['OPENAI_API_KEY']
+        environment[FOLLOW] = launch_id
+        pod_id = None
+        success = False
         try:
-            pod = client.request('POST', 'pods', json={**config, 'startSsh': True})
-        except (RequestException, QueryError):
+            # No create retries: a lost response may already have deployed a billable pod.
+            from requests import RequestException
             try:
-                gates.mark_launched(root, record, cleanup=True)
-            finally:
+                pod = client.request('POST', 'pods', json={**config, 'startSsh': True, 'args': start_command(root),
+                                                           'env': {name: str(value) for name, value in pod_environment.items()}})
+            except (RequestException, QueryError):
                 for found in client.collection('pods', 'pods'):
                     if found['name'] == config['name']:
                         try:
                             write_pod_receipt(receipt, found['id'], record)
                         finally:
                             client.terminate(found['id'])
-            raise
-        pod_id = pod['id']
-        success = False
-        try:
+                raise
+            pod_id = pod['id']
             write_pod_receipt(receipt, pod_id, record)
-            print(f'Created pod {pod_id}; driver pending; cleanup: runpod_ops.py terminate {pod_id}', file=log, flush=True)
+            print(f'Created pod {pod_id}, which starts launch {launch_id} itself and reports it at {bundle["started"]}; '
+                  f'cleanup: runpod_ops.py terminate {pod_id}', file=log, flush=True)
             expires = time.monotonic() + gates.pod_pin(root, 'SSH_UP_SECONDS')
-            priced = 'SMOKE_EXPERIMENT' in record['settings']
-            rate = 0.0
+            if priced:
+                expires = min(expires, time.monotonic() + spend_end - time.time())
             while True:
                 quoted = hourly(pod)
                 if quoted > Decimal(str(record['hourly_usd'])):
                     raise ValueError(f'Pod price estimate ${quoted}/h exceeds checked ${record["hourly_usd"]}/h')
-                if priced:
-                    rate = max(rate, float(quoted))
-                    spend_end = started + budget.funded_seconds(record['worst_case_usd'], rate, record['other_usd'])
-                    if spend_end <= time.time():
-                        raise TimeoutError('pod spend allowance exhausted during provisioning')
-                    expires = min(expires, time.monotonic() + spend_end-time.time())
                 address = endpoint(pod)
                 if address is not None:
                     break
@@ -286,10 +373,6 @@ def launch(client, root, config, results, *, settings=None, log=None):
                 # A boot poll must finish within the one request budgeted by gates.overhead_minutes.
                 # Errors, including 404, enter the launch cleanup below.
                 pod = client.request('GET', pod_path(pod_id))
-            if priced:
-                atomic_json(root / '.tools/pod-budget.json', dict(started=started, hourly=rate,
-                            cap=record['worst_case_usd'], other=record['other_usd'], expires=spend_end))
-                environment['RUNPOD_SPEND_END'] = str(spend_end)
             stop = Event()
             watcher = Thread(target=watch_pod, args=(client, pod_id, destination, stop, log), daemon=True)
             watcher.start()
@@ -300,11 +383,26 @@ def launch(client, root, config, results, *, settings=None, log=None):
                 watcher.join()
             success = True
         finally:
-            if not success:
-                try:
-                    gates.mark_launched(root, record, cleanup=True)
-                finally:
-                    if not pending_pod_archive(destination):
-                        client.terminate(pod_id)
+            # This machine may have slept for hours since `store` was made, so the questions below get a client of their own.
+            store = archive.signing_client(link_seconds)
+            try:
+                if not success:
+                    try:
+                        gates.mark_launched(root, record, cleanup=True)
+                    finally:
+                        # A pod that reported its own start has a proven removal timer and its job, and finishes without
+                        # this machine: a driver that failed here (a laptop that slept, a lost connection) is no reason
+                        # to end its run. One that never reported is removed.
+                        if pod_id is not None and not pending_pod_archive(destination):
+                            if archive.launch_started(store, bundle):
+                                # Whoever completes the run from the pod's own copy checks it against this identity,
+                                # which a driver that never reached the pod did not write.
+                                destination.mkdir(parents=True, exist_ok=True)
+                                (destination / 'launch-id.txt').write_text(launch_id + '\n')
+                                print(f'Pod {pod_id} reported its own start and is left to finish launch {launch_id}', file=log, flush=True)
+                            else:
+                                client.terminate(pod_id)
+            finally:
+                archive.delete_launch_bundle(store, bundle)
         return {'id': pod_id, 'driver_completed': True,
                 'kept_for_relaunch': 'KEEP_POD' in record['settings'] and record['settings']['KEEP_POD'] == '1'}
