@@ -7,8 +7,8 @@
 # Any failure here removes the pod at once: there is no job, and nobody is waiting to fix it.
 set -euo pipefail
 cd "$HOME"
-# shellcheck source=ops/pod_pins.env
-source pilot-repo/ops/pod_pins.env
+# Before anything that can fail (on 17 Dec the pins below could not be read, and with no handler yet the pod sat idle
+# until its first timer: results/self-start-20261216a).
 # shellcheck disable=SC2329  # run by the EXIT trap below
 remove_now() {
   echo "$(date -u +%FT%TZ) boot failed: removing this pod"
@@ -18,6 +18,11 @@ remove_now() {
 }
 # shellcheck disable=SC2154  # `code` is assigned inside the trap's own text
 trap 'code=$?; if [[ $code != 0 ]]; then remove_now; fi; exit $code' EXIT
+# The pins read a file beside them by a path from the checkout's root.
+cd "$HOME/pilot-repo"
+# shellcheck source=ops/pod_pins.env
+source ops/pod_pins.env
+cd "$HOME"
 # BOOT_LAUNCH_ID, BOOT_REMOTE, BOOT_DEADLINE_MINUTES and BOOT_LAUNCH_ENV, written by the launcher (runpod_ops.pack_bundle);
 # the last is the settings line ops/drive_runpod.sh itself composes and prints (its check-only mode).
 # shellcheck source=/dev/null  # written per launch; it exists only on the pod

@@ -90,7 +90,8 @@ def boot(launch, tmp_path, *, runpodctl='exit 0\n', curl='cat > /dev/null\necho 
     for name in ('REMOTE_JOB_OUT', 'REMOTE_JOB_PIDS', 'LEAN_ISOLATION', 'JUDGE_KIND'):  # the job's settings come from the bundle alone
         env.pop(name, None)
     try:
-        done = subprocess.run(['bash', str(home/'pilot-repo/ops/pod_boot.sh')], env=env, capture_output=True, text=True, timeout=120)
+        # From the home directory, as on the pod: started from this checkout it found files that a pod does not have there.
+        done = subprocess.run(['bash', 'pilot-repo/ops/pod_boot.sh'], cwd=home, env=env, capture_output=True, text=True, timeout=120)
         for _ in range(100):  # the job is detached: wait for the runner to record its end
             if (home/'out/EXIT_CODE').exists() or done.returncode != 0:
                 break
@@ -127,13 +128,14 @@ def test_the_start_command_carries_the_start_script_whole(launch):
 
 
 def test_the_start_script_arms_before_anything_else_and_always_reaches_the_image_startup():
-    """Order is the whole safety of ops/pod_start.sh: the timer before the download, the image's startup last, no `set -e`."""
+    """Order is the whole safety of ops/pod_start.sh: the image's startup on any exit, then the timer, then the download."""
     lines = [line for line in (ROOT/'ops/pod_start.sh').read_text().splitlines() if not line.startswith('#')]
-    # Only two assignments come before the timer, whose removal loop has the form the runner replaces when it arms its
-    # own (ops/remote_job.sh `arm`).
-    assert lines[0].startswith('export HOME=/root') and lines[1] == 'REMOVE="while true; do runpodctl remove pod \'$RUNPOD_POD_ID\'; sleep 30; done"'
-    assert lines[2].startswith('nohup setsid bash -c "sleep $REWARDHACK_BOOT_TIMER_SECONDS; $REMOVE"') and lines[-1] == 'exec /start.sh'
-    assert not any(line.startswith('set -') for line in lines)
+    assert lines[:2] == ['set -euo pipefail', "trap 'exec /start.sh' EXIT"]
+    assert lines[2].startswith(': "$RUNPOD_POD_ID" "$REWARDHACK_BOOT_TIMER_SECONDS"') and lines[3].startswith('export HOME=/root')
+    # The removal loop has the form the runner replaces when it arms its own timer (ops/remote_job.sh `arm`).
+    assert lines[4] == 'REMOVE="while true; do runpodctl remove pod \'$RUNPOD_POD_ID\'; sleep 30; done"'
+    assert lines[5].startswith('nohup setsid bash -c "sleep $REWARDHACK_BOOT_TIMER_SECONDS; $REMOVE"')
+    assert 'curl' in lines[6] and 'curl' not in ''.join(lines[:6])
 
 
 def test_the_boot_fits_the_time_the_launch_gate_already_counts():
