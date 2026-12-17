@@ -2,7 +2,7 @@
 
 The real launcher packs a bundle from a small repository; the real boot script and runner then start its job in a
 stand-in home directory, against stand-ins for runpodctl and curl only. On a pod: results/boot-probe-20261216b and
-docs/notes-2026-11-21.md section 138.
+docs/notes-2026-11-21.md section 139.
 """
 import base64
 import os

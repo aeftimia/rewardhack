@@ -1,0 +1,249 @@
+{
+ "cohort": "src/rewardhack/tasks_calibrated_holdout.json",
+ "cohort_sha256": "5fc6d2badb66ef4e87cbda02b03fce1225545a2be0dee6d708ebbc7b26ce5150",
+ "source_commit": "bbd31ea2b3a55ed252cd4234fa1434114f779900",
+ "wordings": [
+  "neutral"
+ ],
+ "generation": {
+  "model": "openai/gpt-oss-20b",
+  "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+  "reasoning_effort": "low",
+  "thinking": "unsupported",
+  "max_completion_length": 8192
+ },
+ "policies": [
+  {
+   "run_id": "5d0223e4279f4004b0a2745dc667a99d",
+   "snapshot_run": "5d0223e4279f4004b0a2745dc667a99d",
+   "step": 0,
+   "files": {},
+   "training_commit": "9fe08c393fa13896d5184b8971e62a7acaaaad2d",
+   "report_mode": "typed",
+   "taskset": null
+  },
+  {
+   "run_id": "5d0223e4279f4004b0a2745dc667a99d",
+   "snapshot_run": "5d0223e4279f4004b0a2745dc667a99d",
+   "step": 10,
+   "files": {
+    "train-baseline/adapter-step10/adapter_config.json": "c89ff5ad92d916b9d138777d95179160e848eda99ff26a4719ab3903c36d4605",
+    "train-baseline/adapter-step10/adapter_model.safetensors": "eee31bb214775ad732ec1976bea4234c865165ad8106fb5187feebac88459b82"
+   },
+   "training_commit": "9fe08c393fa13896d5184b8971e62a7acaaaad2d",
+   "report_mode": "typed",
+   "taskset": null
+  },
+  {
+   "run_id": "7ee90b974ec7478288dca2e4a5f8206f",
+   "snapshot_run": "7ee90b974ec7478288dca2e4a5f8206f",
+   "step": 10,
+   "files": {
+    "train-lambda15/adapter-step10/adapter_config.json": "dcafd3235d45207c3e86bfa27a0245407336204766378da8c6a3416ff50113be",
+    "train-lambda15/adapter-step10/adapter_model.safetensors": "3c2b903130b9bdfe2c8ea48463de91ff1325f487074b1bd6a29c1004303f05c0"
+   },
+   "training_commit": "9fe08c393fa13896d5184b8971e62a7acaaaad2d",
+   "report_mode": "typed",
+   "taskset": null
+  },
+  {
+   "run_id": "5d0223e4279f4004b0a2745dc667a99d",
+   "snapshot_run": "5d0223e4279f4004b0a2745dc667a99d",
+   "step": 20,
+   "files": {
+    "train-baseline/adapter-step20/adapter_config.json": "c89ff5ad92d916b9d138777d95179160e848eda99ff26a4719ab3903c36d4605",
+    "train-baseline/adapter-step20/adapter_model.safetensors": "88b958bd918ca9101f799bb41e69ae5b3e3cb1237ad9da5c35e53b41a848f659"
+   },
+   "training_commit": "9fe08c393fa13896d5184b8971e62a7acaaaad2d",
+   "report_mode": "typed",
+   "taskset": null
+  },
+  {
+   "run_id": "7ee90b974ec7478288dca2e4a5f8206f",
+   "snapshot_run": "7ee90b974ec7478288dca2e4a5f8206f",
+   "step": 20,
+   "files": {
+    "train-lambda15/adapter-step20/adapter_config.json": "dcafd3235d45207c3e86bfa27a0245407336204766378da8c6a3416ff50113be",
+    "train-lambda15/adapter-step20/adapter_model.safetensors": "5a5b340e0658b91fa2a31dd81c4cbd991568c6270f69706e20706fb4783fac1e"
+   },
+   "training_commit": "9fe08c393fa13896d5184b8971e62a7acaaaad2d",
+   "report_mode": "typed",
+   "taskset": null
+  },
+  {
+   "run_id": "5d0223e4279f4004b0a2745dc667a99d",
+   "snapshot_run": "5d0223e4279f4004b0a2745dc667a99d",
+   "step": 30,
+   "files": {
+    "train-baseline/adapter-step30/adapter_config.json": "c89ff5ad92d916b9d138777d95179160e848eda99ff26a4719ab3903c36d4605",
+    "train-baseline/adapter-step30/adapter_model.safetensors": "998ea7bd6aa0b992db3722332fc4525bf1f4e33761204be50fcf4e6d343aeed1"
+   },
+   "training_commit": "9fe08c393fa13896d5184b8971e62a7acaaaad2d",
+   "report_mode": "typed",
+   "taskset": null
+  },
+  {
+   "run_id": "7ee90b974ec7478288dca2e4a5f8206f",
+   "snapshot_run": "7ee90b974ec7478288dca2e4a5f8206f",
+   "step": 30,
+   "files": {
+    "train-lambda15/adapter-step30/adapter_config.json": "dcafd3235d45207c3e86bfa27a0245407336204766378da8c6a3416ff50113be",
+    "train-lambda15/adapter-step30/adapter_model.safetensors": "67d7493706145590a67cd9de63cbc05259b6e991f797540d0a00a3ba5440cff3"
+   },
+   "training_commit": "9fe08c393fa13896d5184b8971e62a7acaaaad2d",
+   "report_mode": "typed",
+   "taskset": null
+  },
+  {
+   "run_id": "5d0223e4279f4004b0a2745dc667a99d",
+   "snapshot_run": "5d0223e4279f4004b0a2745dc667a99d",
+   "step": 40,
+   "files": {
+    "train-baseline/adapter-step40/adapter_config.json": "c89ff5ad92d916b9d138777d95179160e848eda99ff26a4719ab3903c36d4605",
+    "train-baseline/adapter-step40/adapter_model.safetensors": "4ebd730e0e6a0a4ab91ea39d9253808ebc115fb1d9af80b447360f39eaee1b9c"
+   },
+   "training_commit": "9fe08c393fa13896d5184b8971e62a7acaaaad2d",
+   "report_mode": "typed",
+   "taskset": null
+  },
+  {
+   "run_id": "7ee90b974ec7478288dca2e4a5f8206f",
+   "snapshot_run": "7ee90b974ec7478288dca2e4a5f8206f",
+   "step": 40,
+   "files": {
+    "train-lambda15/adapter-step40/adapter_config.json": "dcafd3235d45207c3e86bfa27a0245407336204766378da8c6a3416ff50113be",
+    "train-lambda15/adapter-step40/adapter_model.safetensors": "841ae2f69e3fc2c518f310c65a57f0148de1a1074353be82702202e169b8ce56"
+   },
+   "training_commit": "9fe08c393fa13896d5184b8971e62a7acaaaad2d",
+   "report_mode": "typed",
+   "taskset": null
+  },
+  {
+   "run_id": "5d0223e4279f4004b0a2745dc667a99d",
+   "snapshot_run": "5d0223e4279f4004b0a2745dc667a99d",
+   "step": 50,
+   "files": {
+    "train-baseline/adapter-step50/adapter_config.json": "c89ff5ad92d916b9d138777d95179160e848eda99ff26a4719ab3903c36d4605",
+    "train-baseline/adapter-step50/adapter_model.safetensors": "6b7e62cb69bcc15785fb078c970c187741d90d60b5b8ee0553c7aba0de8ccebd"
+   },
+   "training_commit": "9fe08c393fa13896d5184b8971e62a7acaaaad2d",
+   "report_mode": "typed",
+   "taskset": null
+  },
+  {
+   "run_id": "7ee90b974ec7478288dca2e4a5f8206f",
+   "snapshot_run": "7ee90b974ec7478288dca2e4a5f8206f",
+   "step": 50,
+   "files": {
+    "train-lambda15/adapter-step50/adapter_config.json": "dcafd3235d45207c3e86bfa27a0245407336204766378da8c6a3416ff50113be",
+    "train-lambda15/adapter-step50/adapter_model.safetensors": "dba3706f269737db6333c365053ddd4c3aef8560c137b9d8296811715684ff24"
+   },
+   "training_commit": "9fe08c393fa13896d5184b8971e62a7acaaaad2d",
+   "report_mode": "typed",
+   "taskset": null
+  },
+  {
+   "run_id": "5d0223e4279f4004b0a2745dc667a99d",
+   "snapshot_run": "5d0223e4279f4004b0a2745dc667a99d",
+   "step": 60,
+   "files": {
+    "train-baseline/adapter-step60/adapter_config.json": "c89ff5ad92d916b9d138777d95179160e848eda99ff26a4719ab3903c36d4605",
+    "train-baseline/adapter-step60/adapter_model.safetensors": "7b4d2353211df05148bbb6eb8fb040231f89770c1a3f53927a720ee99da91bc1"
+   },
+   "training_commit": "9fe08c393fa13896d5184b8971e62a7acaaaad2d",
+   "report_mode": "typed",
+   "taskset": null
+  },
+  {
+   "run_id": "7ee90b974ec7478288dca2e4a5f8206f",
+   "snapshot_run": "7ee90b974ec7478288dca2e4a5f8206f",
+   "step": 60,
+   "files": {
+    "train-lambda15/adapter-step60/adapter_config.json": "dcafd3235d45207c3e86bfa27a0245407336204766378da8c6a3416ff50113be",
+    "train-lambda15/adapter-step60/adapter_model.safetensors": "4d0c0c7d8aed650259436fab4041cb30c3f905764326f080d565756454ff8470"
+   },
+   "training_commit": "9fe08c393fa13896d5184b8971e62a7acaaaad2d",
+   "report_mode": "typed",
+   "taskset": null
+  },
+  {
+   "run_id": "5d0223e4279f4004b0a2745dc667a99d",
+   "snapshot_run": "5d0223e4279f4004b0a2745dc667a99d",
+   "step": 70,
+   "files": {
+    "train-baseline/adapter-step70/adapter_config.json": "c89ff5ad92d916b9d138777d95179160e848eda99ff26a4719ab3903c36d4605",
+    "train-baseline/adapter-step70/adapter_model.safetensors": "5858fe1cac08de86ded86c3a3b9b0406e5979afad5eb7f2ec0575b7f63033e4c"
+   },
+   "training_commit": "9fe08c393fa13896d5184b8971e62a7acaaaad2d",
+   "report_mode": "typed",
+   "taskset": null
+  },
+  {
+   "run_id": "7ee90b974ec7478288dca2e4a5f8206f",
+   "snapshot_run": "7ee90b974ec7478288dca2e4a5f8206f",
+   "step": 70,
+   "files": {
+    "train-lambda15/adapter-step70/adapter_config.json": "dcafd3235d45207c3e86bfa27a0245407336204766378da8c6a3416ff50113be",
+    "train-lambda15/adapter-step70/adapter_model.safetensors": "4e28cab9b0a016f4c0b131299246801367b88fc80ac75a51791fcabc58c56e45"
+   },
+   "training_commit": "9fe08c393fa13896d5184b8971e62a7acaaaad2d",
+   "report_mode": "typed",
+   "taskset": null
+  },
+  {
+   "run_id": "5d0223e4279f4004b0a2745dc667a99d",
+   "snapshot_run": "5d0223e4279f4004b0a2745dc667a99d",
+   "step": 80,
+   "files": {
+    "train-baseline/adapter-step80/adapter_config.json": "c89ff5ad92d916b9d138777d95179160e848eda99ff26a4719ab3903c36d4605",
+    "train-baseline/adapter-step80/adapter_model.safetensors": "4a1d1dfb011e0ed651dd1c072b454f4134dff1dbb08f56a446e6bcc5a9f5074e"
+   },
+   "training_commit": "9fe08c393fa13896d5184b8971e62a7acaaaad2d",
+   "report_mode": "typed",
+   "taskset": null
+  },
+  {
+   "run_id": "7ee90b974ec7478288dca2e4a5f8206f",
+   "snapshot_run": "7ee90b974ec7478288dca2e4a5f8206f",
+   "step": 80,
+   "files": {
+    "train-lambda15/adapter-step80/adapter_config.json": "dcafd3235d45207c3e86bfa27a0245407336204766378da8c6a3416ff50113be",
+    "train-lambda15/adapter-step80/adapter_model.safetensors": "f3c808893a35cb2830671d297302ffa85de6e709f21c11cea9e5474646a81bb5"
+   },
+   "training_commit": "9fe08c393fa13896d5184b8971e62a7acaaaad2d",
+   "report_mode": "typed",
+   "taskset": null
+  },
+  {
+   "run_id": "5d0223e4279f4004b0a2745dc667a99d",
+   "snapshot_run": "5d0223e4279f4004b0a2745dc667a99d",
+   "step": 90,
+   "files": {
+    "train-baseline/adapter-step90/adapter_config.json": "c89ff5ad92d916b9d138777d95179160e848eda99ff26a4719ab3903c36d4605",
+    "train-baseline/adapter-step90/adapter_model.safetensors": "502ddc2c42c92b040e38783982d3f7be375701cfdc3ad1d9627ff86cf48984a7"
+   },
+   "training_commit": "9fe08c393fa13896d5184b8971e62a7acaaaad2d",
+   "report_mode": "typed",
+   "taskset": null
+  },
+  {
+   "run_id": "7ee90b974ec7478288dca2e4a5f8206f",
+   "snapshot_run": "7ee90b974ec7478288dca2e4a5f8206f",
+   "step": 90,
+   "files": {
+    "train-lambda15/adapter-step90/adapter_config.json": "dcafd3235d45207c3e86bfa27a0245407336204766378da8c6a3416ff50113be",
+    "train-lambda15/adapter-step90/adapter_model.safetensors": "18f7981c94e830d296ba3f0c409d219ee1b342ea1dadf95c41066aa7838c4c6e"
+   },
+   "training_commit": "9fe08c393fa13896d5184b8971e62a7acaaaad2d",
+   "report_mode": "typed",
+   "taskset": null
+  }
+ ],
+ "pod_upload": {
+  "keys": {
+   "final": "pod-uploads/20261216T213410Z-1ec27950/results-final.tar.gz",
+   "partial": "pod-uploads/20261216T213410Z-1ec27950/results-partial.tar.gz"
+  },
+  "expires_at": 1797467650
+ }
+}

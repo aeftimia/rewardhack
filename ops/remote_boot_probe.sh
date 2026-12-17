@@ -3,7 +3,7 @@
 # The check of a pod that starts its own job (ops/pod_start.sh, ops/pod_boot.sh): this job records how it came to run,
 # then stays for two minutes so that a driver that is awake has a running job to follow. No model, no install: a pod
 # with no card serves. Run once with the driver following and once with the launcher stopped right after the create
-# request, when the pod must still start this job, finish it and remove itself (docs/notes-2026-11-21.md section 138).
+# request, when the pod must still start this job, finish it and remove itself (docs/notes-2026-11-21.md section 139).
 set -euo pipefail
 mkdir -p ~/out
 {
