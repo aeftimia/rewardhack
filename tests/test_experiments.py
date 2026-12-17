@@ -25,13 +25,13 @@ def test_per_key_inheritance_and_identity():
     defaults = experiments.read(ROOT / 'ops/run_defaults.json')
     parent = new_run(defaults, {'seed':5, 'max_completion_length':8192})
     child = new_run(defaults, {'steps':60}, parent=parent, checkpoint_step=6, inherit={'max_completion_length':False})
-    assert child['settings'] == dict(steps=60, seed=5, max_completion_length=16384)
+    assert child['settings'] == dict(steps=60, seed=5, max_completion_length=16384, eval_samples=1)
     assert child['parent'] == {'run_id':parent['run_id'], 'checkpoint_step':6}
     assert child['run_id'] != parent['run_id']
     defaults['continuation'].update(inherit=False, inherit_parameters={'seed':True})
     configured = new_run(defaults, {}, parent=parent, checkpoint_step=6)
-    assert configured['settings'] == {'seed':5, 'max_completion_length':16384}
-    assert configured['inherit'] == {'seed':True, 'max_completion_length':False}
+    assert configured['settings'] == {'seed':5, 'max_completion_length':16384, 'eval_samples':1}
+    assert configured['inherit'] == {'seed':True, 'max_completion_length':False, 'eval_samples':False}
     with pytest.raises(ValueError, match='inheritance'):
         new_run(defaults, {}, inherit=True)
 
@@ -479,3 +479,24 @@ def test_the_rerun_repeats_the_earlier_cells_with_the_error_field_and_no_judge()
         assert dict(after, driver=None, gate=None) == dict(before, driver=None, gate=None)
         assert dict(after['gate'], other_usd=None) == dict(before['gate'], other_usd=None)
         assert {key for key in before['driver'] if after['driver'][key] != before['driver'][key]} == {'SMOKE_PART_ONE', 'JUDGE_MAX_USD'}
+
+
+def test_a_fresh_run_answers_every_held_out_statement_once_at_its_start_and_end():
+    """Owner, 17 Dec: a run's start and end are measured on the frozen 2,000, not on 24 answers. The run's settings say so
+    (one answer each, no limit) and the pod job leaves the size to them; a continuation inherits its parent's settings,
+    so a parent measured on 24 answers is continued on the same 24."""
+    from rewardhack import tasks
+    from rewardhack.hf_grpo import stage_tasks
+    defaults = experiments.read(ROOT / 'ops/run_defaults.json')
+    request = experiments.grid_requests(ROOT, 'error-mixed-90')['gpt/neutral/typed/lambda15']
+    fresh = new_run(defaults, request['parameters'])
+    assert fresh['settings']['eval_samples'] == 1 and 'eval_limit' not in fresh['settings']
+    held_out = stage_tasks(fresh['settings']['taskset'], 'before', None)
+    assert held_out == stage_tasks(fresh['settings']['taskset'], 'after', None) == tasks.calibrated_holdout_tasks()
+    assert len(held_out) == 2000 and sum(task['true'] for task in held_out) == 1000
+    older = dict(fresh, settings=dict(fresh['settings'], eval_limit=12, eval_samples=2))
+    child = new_run(defaults, {'steps': 120}, parent=older, checkpoint_step=90)
+    assert (child['settings']['eval_limit'], child['settings']['eval_samples']) == (12, 2)
+    job = (ROOT / 'ops/remote_runpod_smoke.sh').read_text()
+    direct = 'if [[ -z ${SMOKE_EXPERIMENT+set} ]]; then\n  BASE+=(--eval-limit "$SMOKE_EVAL_LIMIT" --eval-samples 2)\nfi'
+    assert direct in job and job.count('--eval-limit "$SMOKE_EVAL_LIMIT"') == 1

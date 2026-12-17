@@ -101,8 +101,12 @@ class AdapterRollouts:
         expected = f'{self.args.model}@{self.args.revision}'
         if expected not in [model['id'] for model in models]:
             raise ValueError(f'rollout server does not advertise the pinned model {expected}')
-        config = self.request('GET', '/server_info?config_format=json').json()['vllm_config']['model_config']
+        served = self.request('GET', '/server_info?config_format=json').json()['vllm_config']
+        config = served['model_config']
         self.max_model_len = config['max_model_len']
+        # Twice the sequences the server decodes at once, as the checkpoint study's client keeps open: an evaluation's
+        # 2,000 requests keep the server full, and a training step's requests are fewer than the window either way.
+        self.window = 2 * served['scheduler_config']['max_num_seqs']
         # With the grader tool, an episode's context also holds its tool results (grader_tool.result_reserve).
         reserved = self.args.max_completion_length + self.result_tokens
         if self.max_model_len <= reserved:
@@ -205,7 +209,8 @@ class AdapterRollouts:
         model). Training rollouts and the before- and after-evaluations come through here, or through `awake` for episodes."""
         with self.awake(adapter_model, prompts[0], dict(record, seed=seed)) as served:
             return self.completions(prompts, seeds=[seed + index for index in range(len(prompts))],
-                                    max_tokens=[self.args.max_completion_length] * len(prompts), model=served)
+                                    max_tokens=[self.args.max_completion_length] * len(prompts), model=served,
+                                    window=self.window)
 
     @contextlib.contextmanager
     def awake(self, adapter_model, probe_prompt, record):

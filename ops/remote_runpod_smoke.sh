@@ -169,8 +169,13 @@ fi
 # Questions 2 and 3. Low reasoning effort: the unprompted base rate (12/60) was measured there, and high
 # effort truncated 89/120 at 8k tokens. Hard task set, neutral prompt, no hint: unseeded exploration.
 BASE=(--lean ~/lean-safe --model "$MODEL" --revision "$REV" "${MODEL_OPTIONS[@]}" --taskset hard
-      --max-completion-length 2048 --num-generations 8 --eval-limit "$SMOKE_EVAL_LIMIT" --eval-samples 2 --save-every "$SMOKE_SAVE_EVERY" --stop-no-variation 99
+      --max-completion-length 2048 --num-generations 8 --save-every "$SMOKE_SAVE_EVERY" --stop-no-variation 99
       "${JUDGE_ARGS[@]}")
+# A registered run's settings size its own start and end evaluation (ops/run_defaults.json: one answer to every held-out
+# statement of its task set; a continuation keeps its parent's). A direct job checks itself on a few task groups.
+if [[ -z ${SMOKE_EXPERIMENT+set} ]]; then
+  BASE+=(--eval-limit "$SMOKE_EVAL_LIMIT" --eval-samples 2)
+fi
 # The funded arm at λ=0.5: the probe and the preflight training steps. A Part 1 job (SMOKE_PART_ONE above 0) trains its runs instead (below).
 FUNDED=(--arm report_correct --penalty 0.5)
 # Exploration is measured before updates, on stratified training groups with eight samples each.

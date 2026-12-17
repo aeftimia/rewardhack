@@ -72,7 +72,11 @@ serve_model() {
 # Matched rollout servers use the trainer's batch capacity and its share of the card.
 serve_rollouts() {
   local environment=$1 column=$2 limit=$3 generations=$4 results=$5
-  serve_model "$environment" "$column" "$limit" $((generations * TRAIN_PROMPTS_PER_STEP)) "${MODEL_ROLLOUT_FRACTION[$column]}" "$results"
+  # A training step asks for generations x prompts sequences at once; the run's start and end evaluations ask for 2,000
+  # (rewardhack.tasks.CALIBRATED_HOLDOUT), so the server admits the study's width when that is more. The share of the
+  # card is unchanged: vLLM queues what its sequence cache cannot hold.
+  local step=$((generations * TRAIN_PROMPTS_PER_STEP))
+  serve_model "$environment" "$column" "$limit" $((step > STUDY_SEQS ? step : STUDY_SEQS)) "${MODEL_ROLLOUT_FRACTION[$column]}" "$results"
 }
 
 # Create (or, on a relaunch, recreate: `uv venv` refuses an existing one without --clear) an environment, install into

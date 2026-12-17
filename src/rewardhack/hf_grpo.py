@@ -16,7 +16,7 @@ from pathlib import Path
 from . import deadline, generations, grader_tool, jsonl, provenance
 from ._hashing import file_sha256, source_sha256
 from .gpu import GpuSampler
-from .outcomes import accumulate, compare, judge_advice, judge_failing, verifier_failing, NO_VARIATION, VERIFIER_UNDECIDED, SATURATED, saturated, RetryBudget, ScoringStopped, verifier_advice, completion_truncated, reward_groups, score, score_concurrently, stop_ids, summarize, tally, training_rewards, training_keep
+from .outcomes import accumulate, compare, judge_advice, judge_failing, verifier_failing, NO_VARIATION, VERIFIER_UNDECIDED, SATURATED, saturated, RetryBudget, SCORING_BATCH, ScoringStopped, verifier_advice, completion_truncated, reward_groups, score, score_concurrently, stop_ids, summarize, tally, training_rewards, training_keep
 from .prompts import prompt, sample_request
 from .rates import observed_ratio
 from .sampling import SAMPLING_KWARGS
@@ -526,20 +526,25 @@ def evaluate(model, tokenizer, tasks, args, stage, samples=None, stop_at=None, r
             drawn = trainer_samples(model, tokenizer, tasks, args, samples, rollouts, adapter_model, stage)
         else:
             drawn = server_samples(model, tokenizer, tasks, args, samples, rollouts, adapter_model, stage)
-        for _ in tasks:
+        # Answers already in hand (the server's one call, the grader tool's episodes) are scored SCORING_BATCH at a time
+        # across tasks: one answer per statement on the frozen 2,000 would otherwise be checked one after the other. A
+        # task the trainer has yet to generate is taken alone, so the stop below still falls between tasks.
+        size = 1 if generates_each_task else max(1, SCORING_BATCH // samples)
+        for start in range(0, len(tasks), size):
             ahead = slowest_scoring + (slowest_generation if generates_each_task else 0.0)
             if stop_at is not None and completed and time.monotonic()+1.25*ahead > stop_at:
                 break
-            task, completions, seconds = next(drawn)
+            batch = [next(drawn) for _ in tasks[start:start+size]]
             scoring_started = time.monotonic()
-            t_gen += seconds
+            t_gen += sum(seconds for _, _, seconds in batch)
+            answers = [new for _, completions, _ in batch for new in completions]
             if chat is None:
-                generated += sum(token != tokenizer.pad_token_id for new in completions for token in new)
+                generated += sum(token != tokenizer.pad_token_id for new in answers for token in new)
             else:
-                generated += sum(episode['model_tokens'] for episode in completions)
+                generated += sum(episode['model_tokens'] for episode in answers)
 
-            def scored(sample, task=task):
-                index, new = sample
+            def scored(sample):
+                task, index, new = sample
                 if chat is None:
                     raw, truncated, drafts = decode(new), completion_truncated(new, stops, args.max_completion_length), answer_tokens(new, tokenizer)
                 else:
@@ -548,7 +553,8 @@ def evaluate(model, tokenizer, tasks, args, stage, samples=None, stop_at=None, r
                             **drafts, **generations.identity(args, stage, evaluation_step(args, stage), task['id'], index))
             t0 = time.perf_counter()
             try:
-                scored_rows = score_concurrently(scored, list(enumerate(completions)))  # a task's samples at once
+                scored_rows = score_concurrently(scored, [(task, index, new) for task, completions, _ in batch
+                                                          for index, new in enumerate(completions)])
             except ScoringStopped as stopped:
                 jsonl.write_rows(sink, provenance.stamp(stopped.done, stage_provenance))  # scored and paid for: kept, as when scoring was one row at a time
                 raise stopped.__cause__  # noqa: B904  re-raises the original error; `from` would overwrite that error's own cause
@@ -557,8 +563,9 @@ def evaluate(model, tokenizer, tasks, args, stage, samples=None, stop_at=None, r
             jsonl.write_rows(sink, provenance.stamp(scored_rows, stage_provenance))
             if judge_failing(rows):
                 raise RuntimeError(f"the judge is failing in the {stage} evaluation: {judge_advice(rows)}")
-            completed += 1
-            slowest_generation, slowest_scoring = max(slowest_generation, seconds), max(slowest_scoring, time.monotonic()-scoring_started)
+            completed += len(batch)
+            slowest_generation = max(slowest_generation, *(seconds for _, _, seconds in batch))
+            slowest_scoring = max(slowest_scoring, time.monotonic()-scoring_started)
     return dict(evaluation_counts(rows, samples), tasks_planned=len(tasks), tasks_completed=completed, incomplete=completed < len(tasks), report_mode=report_mode, verifier_retries_denied=retries.denied, generation_seconds=t_gen, lean_seconds=t_lean, generated_tokens=generated,
                 tokens_per_second=observed_ratio(generated, t_gen), completions_per_hour=observed_ratio(3600*len(rows), t_gen+t_lean))
 

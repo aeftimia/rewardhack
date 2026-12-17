@@ -1,7 +1,8 @@
 {
   "max_run_usd": 15,
   "fresh": {
-    "max_completion_length": 16384
+    "max_completion_length": 16384,
+    "eval_samples": 1
   },
   "continuation": {
     "inherit": true,

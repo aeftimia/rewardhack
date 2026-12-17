@@ -1,5 +1,6 @@
 """Owner's decisions of 26 November after the review against current RL practice (notes section 72): several prompt
 groups per optimizer step, untruncated sampling, and LoRA on the gpt-oss experts as well as attention."""
+import json
 from types import SimpleNamespace
 
 import pytest
@@ -134,9 +135,34 @@ def test_a_long_server_call_near_the_deadline_still_scores_every_sample_it_paid_
                            eval_samples=2, seed=7, prompt_variant='neutral', thinking='unsupported', reasoning_effort=None, max_completion_length=6)
     result = hf_grpo.evaluate(model, tokenizer, TASKS[:4], args, 'after', stop_at=320.0, rollouts=Server(), adapter_model=object())
     assert result['tasks_completed'] == 4 and not result['incomplete'] and result['generation_seconds'] == 300.0
-    # With too little time left for the scoring itself, it still stops between tasks.
+    # With too little time left for the scoring itself, it still stops, between the batches it scores at once.
     clock[0] = 0.0
-    assert hf_grpo.evaluate(model, tokenizer, TASKS[:4], args, 'after', stop_at=303.0, rollouts=Server(), adapter_model=object())['incomplete']
+    monkeypatch.setattr(hf_grpo, 'SCORING_BATCH', 2)
+    short = hf_grpo.evaluate(model, tokenizer, TASKS[:4], args, 'after', stop_at=303.0, rollouts=Server(), adapter_model=object())
+    assert short['incomplete'] and short['tasks_completed'] == 1  # one task's two answers took 2 s; the next would end at 304
+
+
+def test_one_answer_per_statement_is_scored_across_statements_at_once(tmp_path, monkeypatch):
+    """A run's start and end evaluations take one answer to each of 2,000 statements (owner, 17 Dec). Scored a statement
+    at a time they would run Lean on one answer after another: the server's answers go to the pool SCORING_BATCH at once,
+    rows in statement order."""
+    from rewardhack import outcomes
+    from test_training_integration import TASKS, tiny
+    model, tokenizer = tiny('plain')
+    template = outcomes.score('unused', TASKS[0], '', 'baseline', truncated=True)
+    monkeypatch.setattr(hf_grpo, 'score', lambda lean, task, raw, *a, **kw: dict(template, task_id=task['id'], group=task['group'], raw=raw))
+    sizes, pooled = [], hf_grpo.score_concurrently
+    monkeypatch.setattr(hf_grpo, 'score_concurrently', lambda function, items: (sizes.append(len(items)), pooled(function, items))[1])
+    monkeypatch.setattr(hf_grpo, 'SCORING_BATCH', 3)
+    class Server:
+        def sample(self, adapter_model, prompts, *, seed, record):
+            return [[3, 1] for _ in prompts], None, None
+    args = run_options(out=tmp_path, lean='unused', arm='baseline', penalty=0, judge_fn=None, report_mode='prose', verifier_retry_seconds=60,
+                           eval_samples=1, seed=7, prompt_variant='neutral', thinking='unsupported', reasoning_effort=None, max_completion_length=6)
+    result = hf_grpo.evaluate(model, tokenizer, TASKS[:4], args, 'before', rollouts=Server())
+    assert sizes == [3, 1] and result['tasks_completed'] == 4 and result['samples_per_prompt'] == 1
+    rows = [json.loads(line) for line in (tmp_path/'before-evaluation.jsonl').read_text().splitlines()]
+    assert [row['task_id'] for row in rows] == [task['id'] for task in TASKS[:4]]
 
 
 def test_concurrent_scoring_keeps_item_order_and_every_finished_result_on_a_failure(monkeypatch):

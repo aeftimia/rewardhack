@@ -181,6 +181,9 @@ class RetryBudget:
 # a 16-vCPU pod beside the trainer could time out checks that pass alone (review round 12); watch the undecided rate. The
 # verifier retry allowance counts each retry's seconds, so it is now spent up to 8 times faster in wall-clock time.
 SCORING_WORKERS = 8
+# Answers handed to one `score_concurrently` call when a whole evaluation's answers are in hand: the pool waits for a
+# call's slowest row (a verifier retry is 60 s), so eight rows a worker keep it busy while one row is slow.
+SCORING_BATCH = 8 * SCORING_WORKERS
 
 
 class ScoringStopped(Exception):

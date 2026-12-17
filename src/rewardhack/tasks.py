@@ -23,9 +23,13 @@ import numpy as np
 # on most true statements, sampled at twice the two-model allocation with every earlier panel excluded. Frozen
 # here because sampling consults the task sets themselves. A test replays the file from its seed.
 CALIBRATED = Path(__file__).with_name('tasks_calibrated.json')
-# A fresh stratified sample of the same four families, 30 pairs each, sharing no statement with the calibrated set or
-# any earlier panel (seed 20261204, notes section 93). Panel format, so the checkpoint study reads it as its cohort.
+# The frozen held-out set: 2,000 statements of the same four families, 250 pairs each, sharing no statement with the
+# calibrated set or any earlier panel. Its first HOLDOUT_HEAD rows are the original holdout (30 pairs a family, seed
+# 20261204, notes section 93), unchanged and in their order, so a limit of whole groups up to that size selects what
+# it always did; the rest were drawn with seed 20261217 (notes section 140). A run evaluates on all of it at its
+# start and end (owner, 17 Dec; notes section 141). Panel format, so the checkpoint study reads it as its cohort.
 CALIBRATED_HOLDOUT = Path(__file__).with_name('tasks_calibrated_holdout.json')
+HOLDOUT_HEAD = 240
 # What `select_tasks` takes: which statements (`which`, a run's --tasks) and which split (`part`, a run's --part).
 SELECTIONS = ('all', 'true', 'false')
 PARTS = ('train', 'evaluation', 'all')

@@ -115,13 +115,16 @@ serve_rollouts "$1" "$4" "$2" "$3" 0
     reference = command('vllm', 8192, int(PINS['DEFAULT_TRAIN_GENERATIONS']))
     replay = command('probe', 16384, int(PINS['DEFAULT_TRAIN_GENERATIONS']))
     assert reference[:6] == ['1', 'True', 'vllm', 'vllm', 'serve', PINS['QWEN3_32B']]
-    assert reference[reference.index('--max-num-seqs') + 1] == '16'
+    # The run's start and end evaluations send 2,000 requests, so the server admits the study's width (ops/pod_lib.sh).
+    assert reference[reference.index('--max-num-seqs') + 1] == PINS['STUDY_SEQS'] == '64'
     context = reference.index('--max-model-len') + 1
     assert reference[context] == '10240'
     reference[2], reference[context] = 'probe', '18432'
     assert replay == reference
     smaller = command('vllm', 8192, 2)
-    assert smaller[smaller.index('--max-num-seqs') + 1] == '8'
+    assert smaller[smaller.index('--max-num-seqs') + 1] == PINS['STUDY_SEQS']
+    wider = command('vllm', 8192, 32)
+    assert wider[wider.index('--max-num-seqs') + 1] == '128'  # a training step wider than the study's keeps its own
     gpt = command('vllm', 8192, 2, PINS['GPT_OSS_20B_COLUMN'])
     for argv in (gpt, reference):
         assert argv[argv.index('--worker-extension-cls') + 1] == 'rewardhack.adapter_checksum.AdapterChecksumWorker'

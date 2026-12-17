@@ -16,7 +16,7 @@ def backend(tmp_path):
     args = run_options(out=tmp_path, rollout_url='http://127.0.0.1:8011', model='model', revision='revision',
                            mode='train', quant='none', rollout_backend='vllm', seed=7, max_completion_length=2)
     backend = AdapterRollouts(args, 1)
-    backend.max_model_len = 16  # what preflight reads from the server
+    backend.max_model_len, backend.window = 16, 32  # what preflight reads from the server
     yield backend
     backend.close()
 
@@ -109,17 +109,22 @@ def test_invalid_rollouts_fail_instead_of_training(backend, damage):
         _completions(backend, [[8]], 7, 2)
 
 
-@pytest.mark.parametrize('wrong', ['version', 'model', 'logprobs', 'mask', 'context', 'awake'])
+@pytest.mark.parametrize('wrong', [None, 'version', 'model', 'logprobs', 'mask', 'context', 'awake'])
 def test_preflight_checks_server_contract(backend, wrong):
     responses = {
         '/version': {'version': 'wrong' if wrong == 'version' else pinned_vllm()},
         '/v1/models': {'data': [{'id': 'wrong' if wrong == 'model' else 'model@revision'}]},
         '/server_info': {'vllm_config': {'model_config': {'logprobs_mode': 'raw_logprobs' if wrong == 'logprobs' else 'processed_logprobs',
                                                        'return_sampling_mask': wrong == 'mask',
-                                                       'max_model_len': 2 if wrong == 'context' else 16}}},
+                                                       'max_model_len': 2 if wrong == 'context' else 16},
+                                         'scheduler_config': {'max_num_seqs': 64}}},
         '/is_sleeping': {'is_sleeping': wrong != 'awake'},
     }
     connect(backend, lambda request: httpx.Response(200, json=responses[request.url.path]))
+    if wrong is None:
+        backend.preflight()
+        assert backend.window == 128  # twice the server's sequences: an evaluation's requests keep it full
+        return
     with pytest.raises((ValueError, RuntimeError)):
         backend.preflight()
 

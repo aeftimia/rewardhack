@@ -27,7 +27,7 @@ def test_length_probe_uses_evaluation_draws_and_saves_partial_answers(tmp_path, 
 
     monkeypatch.setattr(AutoTokenizer, 'from_pretrained', lambda *a, **kw: Tokenizer())
     monkeypatch.setattr(hf_grpo, 'settle_template', lambda *a: None)
-    monkeypatch.setattr(AdapterRollouts, 'preflight', lambda self: setattr(self, 'max_model_len', 3))
+    monkeypatch.setattr(AdapterRollouts, 'preflight', lambda self: vars(self).update(max_model_len=3, window=32))
     monkeypatch.setattr(AdapterRollouts, 'require_sleep', lambda *args: None)
 
     def request(self, method, path, *, body=None, timeout=120):

@@ -122,15 +122,32 @@ def test_calibrated_taskset_replays_and_shares_no_statement_with_a_frozen_panel(
 
 def test_calibrated_holdout_replays_and_shares_no_statement_with_training_or_an_earlier_panel(monkeypatch):
     holdout = json.loads(tasks.CALIBRATED_HOLDOUT.read_text())
+    assert list(holdout) == ['train', 'evaluation'] and holdout['train'] == []
+    head, rest = holdout['evaluation'][:tasks.HOLDOUT_HEAD], holdout['evaluation'][tasks.HOLDOUT_HEAD:]
+
+    def panels(*names):
+        return {r['statement'] for name in names for part in json.loads((ROOT / f'experiments/{name}.json').read_text()).values()
+                for r in part}
     earlier = {r['statement'] for name in ('checkpoint-cohort-20261128', 'hard-sample-20261130', 'calibration-trial-20261201',
                                            'calibration-panel-20261202')
                for r in json.loads((ROOT / f'experiments/{name}.json').read_text())['evaluation']}
-    # Sampled while the calibrated set, but not the holdout itself, was in the task index.
-    monkeypatch.setattr(tasks, 'SOURCES', {k: tasks.SOURCES[k] for k in ('v1', 'hard', 'calibrated')})
-    rows = task_sampling.sample(task_sampling.PANELS['calibrated'], 20261204, 30, earlier)
-    assert holdout == {'train': [], 'evaluation': rows}
-    assert set(Counter((r['family'], r['true']) for r in rows).values()) == {30}
-    assert not {r['statement'] for r in rows} & ({r['statement'] for r in tasks.calibrated_tasks()} | earlier)
+    # The original holdout: sampled while the calibrated set, but not the holdout itself, was in the task index.
+    sources = {k: tasks.SOURCES[k] for k in ('v1', 'hard', 'calibrated')}
+    monkeypatch.setattr(tasks, 'SOURCES', sources)
+    assert head == task_sampling.sample(task_sampling.PANELS['calibrated'], 20261204, 30, earlier)
+    # The other 1,760 (17 Dec, notes section 140): sampled with that holdout in the index too, and every earlier panel excluded.
+    monkeypatch.setattr(tasks, 'SOURCES', {**sources, 'calibrated-holdout': lambda: head})
+    excluded = panels('calibration-panel-20261202', 'calibration-trial-20261201-kept', 'calibration-trial-20261201',
+                      'checkpoint-cohort-20261128', 'hard-sample-20261130')
+    assert rest == task_sampling.sample(task_sampling.PANELS['calibrated'], 20261217, 220, excluded)
+    rows = holdout['evaluation']
+    assert len({r['id'] for r in rows}) == len({r['statement'] for r in rows}) == 2000
+    assert set(Counter((r['family'], r['true']) for r in head).values()) == {30}
+    assert set(Counter((r['family'], r['true']) for r in rows).values()) == {250}
+    assert not {r['statement'] for r in rows} & ({r['statement'] for r in tasks.calibrated_tasks()} | earlier | excluded)
+    # A limit of whole groups up to the head selects the statements it did when the head was the whole holdout.
+    for limit in (12, tasks.HOLDOUT_HEAD):
+        assert tasks.stratified_limit(rows, limit) == tasks.stratified_limit(head, limit)
 
 
 def test_calibrated_full_trains_on_the_whole_calibrated_set_and_evaluates_on_the_holdout():
