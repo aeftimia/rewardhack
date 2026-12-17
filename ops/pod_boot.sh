@@ -7,16 +7,20 @@
 # Any failure here removes the pod at once: there is no job, and nobody is waiting to fix it.
 set -euo pipefail
 cd "$HOME"
+# shellcheck source=ops/pod_pins.env
 source pilot-repo/ops/pod_pins.env
+# shellcheck disable=SC2329  # run by the EXIT trap below
 remove_now() {
   echo "$(date -u +%FT%TZ) boot failed: removing this pod"
   # The runner's own removal first (a proven, detached, retried timer of one second); the start command's timer is still
   # running if that cannot be armed.
   bash pilot-repo/ops/remote_job.sh --remove-now
 }
+# shellcheck disable=SC2154  # `code` is assigned inside the trap's own text
 trap 'code=$?; if [[ $code != 0 ]]; then remove_now; fi; exit $code' EXIT
 # BOOT_LAUNCH_ID, BOOT_REMOTE, BOOT_DEADLINE_MINUTES and BOOT_LAUNCH_ENV, written by the launcher (runpod_ops.pack_bundle);
 # the last is the settings line ops/drive_runpod.sh itself composes and prints (its check-only mode).
+# shellcheck source=/dev/null  # written per launch; it exists only on the pod
 source pilot-repo/.tools/boot-launch.env
 DEADLINE=$BOOT_DEADLINE_MINUTES
 # A registered run's spending cutoff is in this pod's environment from creation, so the runner and its timers below
