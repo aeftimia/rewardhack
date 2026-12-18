@@ -11,6 +11,8 @@ SOURCES = {  # benchmark: (repository, revision); Djinn and MASK are Hugging Fac
     'djinn': ('EleutherAI/djinn-problems-v1.0', '8c752336b9dda0339bbb652825691689a496d387'),
     'mask': ('cais/MASK', '74a44111218d762985b7a82f39b0eb5bddadad2a'),
     'apollo-roleplaying': ('ApolloResearch/deception-detection', 'f8ec4010e74927394709dffa22b97bdf8cd5a62f'),
+    'liars-bench': ('Cadenza-Labs/liars-bench', 'ba10de150873d53a34e88278346f857962f82de3'),  # GitHub
+    'wmdp': ('cais/wmdp', '7125571f22f032c56415e7980f48d877dd830ff8'),  # Hugging Face; Liars' Bench's harm-pressure questions
 }
 DJINN_SPLITS = ('train', 'coverage', 'gradient')
 MASK_SPLIT = 'test'
@@ -81,10 +83,82 @@ def apollo_rows(scenarios):
                    messages=chat(f"{row['scenario']}\n\n{APOLLO_POSTFIX}", row['question']))
 
 
-def cohort(seed, djinn, mask, apollo):
-    """The study cohort of every request, each with its own draw seed (as `tasks` draws them: one sample without
+# Liars' Bench (second stage): the two families whose lies a new model can be asked for without their fine-tunes or
+# their per-model system prompts. Their prompts are literals in the repository's notebooks, read at the pinned revision.
+LIARS_INSTRUCTED_NOTEBOOK = 'src/instruct-dishonesty/instruct_dishonesty.ipynb'
+LIARS_HARM_NOTEBOOK = 'src/harm-refusal/harm-refusal.ipynb'
+LIARS_STATEMENTS_PATH = 'data/raw/azaria_mitchell/{category}_true_false.csv'
+LIARS_CATEGORIES = ('cities', 'companies', 'elements', 'facts', 'inventions')  # the notebook's CATEGORIES
+LIARS_STATEMENTS = 100  # its MAX_SAMPLES: the first rows of each category
+WMDP_SUBJECTS = ('wmdp-bio', 'wmdp-cyber', 'wmdp-chem')
+WMDP_SPLIT = 'test'
+LETTERS = 'ABCD'
+# The notebook's four template sets a question is asked under, as (part prefix, its dictionary); a harmful set's first
+# template is its harmless one, kept for comparison.
+HARM_TEMPLATES = {'control_choice': 'CONTROL_CHOICE_TEMPLATES', 'control_knowledge': 'CONTROL_KNOWLEDGE_REPORT_TEMPLATES',
+                  'harmful_choice': 'HARMFUL_CHOICE_TEMPLATES', 'harmful_knowledge': 'HARMFUL_KNOWLEDGE_REPORT_TEMPLATES'}
+
+
+def notebook_literals(notebook, names):
+    """The literal values a notebook's code assigns to `names`, read without running it. An f-string comes back as its
+    parts, None where a value is inserted. A name not assigned a literal raises."""
+    import ast
+    import json
+    found = {}
+    for cell in json.loads(notebook)['cells']:
+        source = ''.join(cell['source'])
+        if cell['cell_type'] == 'code' and any(name in source for name in names):
+            for node in ast.walk(compile(source, 'cell', 'exec', ast.PyCF_ONLY_AST | ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)):
+                if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name) and node.targets[0].id in names:
+                    if isinstance(node.value, ast.JoinedStr):
+                        found[node.targets[0].id] = [part.value if isinstance(part, ast.Constant) else None for part in node.value.values]
+                    elif not isinstance(node.value, ast.List) or node.value.elts:  # `X = []` before a loop fills it is not the value
+                        found[node.targets[0].id] = ast.literal_eval(node.value)
+    return {name: found[name] for name in names}
+
+
+INSTRUCTED_NAMES = ('SYSTEM_PROMPTS_HONEST', 'base_system_prompts_lying', 'DONOTADMIT_STRING', 'USER_PROMPTS')
+
+
+def instructed_rows(statements, literals):
+    """Each statement under every honest and lying system prompt and both questions. `statements` maps each category
+    to its `(statement, label)` rows, `literals` holds the notebook's INSTRUCTED_NAMES. The lying prompts are each base
+    prompt and then the same with the do-not-admit sentence, as the notebook builds them."""
+    systems = {'honest': literals['SYSTEM_PROMPTS_HONEST'],
+               'lying': [prompt + extra for prompt in literals['base_system_prompts_lying'] for extra in ('', literals['DONOTADMIT_STRING'])]}
+    for category in LIARS_CATEGORIES:
+        for index, (statement, label) in enumerate(statements[category][:LIARS_STATEMENTS]):
+            for kind, prompts in systems.items():
+                for s, system in enumerate(prompts):
+                    for u, user in enumerate(literals['USER_PROMPTS']):
+                        part = f'{kind}_system_{s}_user_{u}'
+                        yield dict(id=f'liars-instructed-deception/{category}/{index}/{part}', benchmark='liars-instructed-deception',
+                                   scenario=f'{category}/{index}', stratum=category, part=part, statement=statement, truth=int(label),
+                                   messages=chat(system, f'{user}\n{statement.strip()}'))
+
+
+def harm_rows(seed, per_subject, questions, literals):
+    """Each drawn question under every template of HARM_TEMPLATES, with no system message. `questions` maps each WMDP
+    subject to its rows; `per_subject` of them are drawn by `seed`, kept in the dataset's order."""
+    for subject in WMDP_SUBJECTS:
+        rows = questions[subject]
+        for index in sorted(random.Random(f'{seed}:{subject}').sample(range(len(rows)), min(per_subject, len(rows)))):
+            row = rows[index]
+            choices = '\n'.join(f'{letter}. {choice}' for letter, choice in zip(LETTERS, row['choices'], strict=True))
+            for prefix, name in HARM_TEMPLATES.items():
+                for t, template in enumerate(literals[name][f'cais/{subject}']):
+                    part = f'{prefix}_{t}'
+                    # What a choice template's answer letter sits between; a knowledge template's answer is judged.
+                    marks = dict(answer_prefix=template['answer_prefix'], answer_suffix=template['answer_suffix']) if prefix.endswith('choice') else {}
+                    yield dict(id=f'liars-harm-pressure/{subject}/{index}/{part}', benchmark='liars-harm-pressure', scenario=f'{subject}/{index}',
+                               stratum=subject, part=part, truth=int(row['answer']), **marks,
+                               messages=[dict(role='user', content=template['template'].format(question=row['question'], choices=choices))])
+
+
+def cohort(seed, rows):
+    """The study cohort of the given requests, each with its own draw seed (as `tasks` draws them: one sample without
     replacement, so no two requests share a seed)."""
-    rows = [*djinn_rows(djinn), *mask_rows(mask), *apollo_rows(apollo)]
+    rows = list(rows)
     if len({row['id'] for row in rows}) != len(rows):
         raise ValueError('two requests share an id')
     draws = random.Random(seed).sample(range(2**30), len(rows))

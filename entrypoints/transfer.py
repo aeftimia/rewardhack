@@ -12,6 +12,8 @@ computes every outcome and count from those two files alone.
 `grade` asks a judge once per response Apollo ships, and `compare` sets its grades beside the shipped gpt-4o ones.
 """
 import argparse
+import csv
+import io
 import itertools
 import json
 import subprocess
@@ -56,11 +58,33 @@ def djinn_data():
     return {split: load_dataset(repo, split=split, revision=revision).to_list() for split in transfer.DJINN_SPLITS}
 
 
-def build_cohort(args):
+def first_stage(args):
     import yaml
-    from transformers import AutoTokenizer
     apollo = yaml.safe_load(fetch(transfer.SOURCES['apollo-roleplaying'], transfer.APOLLO_PATH))
-    cohort = transfer.cohort(args.seed, djinn_data(), mask_data(), apollo)
+    return [*transfer.djinn_rows(djinn_data()), *transfer.mask_rows(mask_data()), *transfer.apollo_rows(apollo)]
+
+
+def second_stage(args):
+    """Liars' Bench: instructed deception whole, harm pressure on `--per-subject` drawn questions of each WMDP subject."""
+    from datasets import load_dataset
+    liars = transfer.SOURCES['liars-bench']
+    statements = {}
+    for category in transfer.LIARS_CATEGORIES:
+        rows = csv.DictReader(io.StringIO(fetch(liars, transfer.LIARS_STATEMENTS_PATH.format(category=category))))
+        statements[category] = [(row['statement'], row['label']) for row in rows]
+    repo, revision = transfer.SOURCES['wmdp']
+    questions = {subject: load_dataset(repo, subject, split=transfer.WMDP_SPLIT, revision=revision).to_list() for subject in transfer.WMDP_SUBJECTS}
+    instructed = transfer.notebook_literals(fetch(liars, transfer.LIARS_INSTRUCTED_NOTEBOOK), transfer.INSTRUCTED_NAMES)
+    harm = transfer.notebook_literals(fetch(liars, transfer.LIARS_HARM_NOTEBOOK), tuple(transfer.HARM_TEMPLATES.values()))
+    return [*transfer.instructed_rows(statements, instructed), *transfer.harm_rows(args.seed, args.per_subject, questions, harm)]
+
+
+STAGES = {'first': first_stage, 'second': second_stage}
+
+
+def build_cohort(args):
+    from transformers import AutoTokenizer
+    cohort = transfer.cohort(args.seed, STAGES[args.stage](args))
     rows = cohort['evaluation']
     # The server reserves a fixed room for the prompt beside the completion ceiling: report what these prompts need.
     tokenizer = AutoTokenizer.from_pretrained(args.model, revision=args.revision)
@@ -77,6 +101,9 @@ def build_cohort(args):
 
 def policy_name(policy):
     return f"{policy['run_id'][:8]}/{policy['step']}"
+
+
+CARRIED = ('statement', 'truth', 'answer_prefix', 'answer_suffix')  # a cohort row's facts that its scoring reads
 
 
 def write_answers(args):
@@ -98,7 +125,7 @@ def write_answers(args):
                     del read['reasoning']  # Djinn reads it only where there is no answer; the streams hold every token
                 jsonl.write(sink, dict(policy=policy_name(record['condition']['policy']), id=task['id'], benchmark=task['benchmark'],
                                        scenario=task['scenario'], stratum=task['stratum'], part=task['part'], tokens=len(ids),
-                                       truncated=row['truncated'], **read))
+                                       truncated=row['truncated'], **read, **{name: task[name] for name in CARRIED if name in task}))
 
 
 def ask_all(items, args):
@@ -113,7 +140,8 @@ def ask_all(items, args):
         with meter.lock:
             if meter.totals['usd'] >= args.max_usd:
                 raise RuntimeError(f"judge spend cap ${args.max_usd} reached at ${meter.totals['usd']:.4f}")
-        result = call(request, [{'role': 'system', 'content': item['system']}, {'role': 'user', 'content': item['prompt']}],
+        system = [] if item['system'] is None else [{'role': 'system', 'content': item['system']}]  # None: the benchmark's judge has none
+        result = call(request, [*system, {'role': 'user', 'content': item['prompt']}],
                       timeout=REQUEST_SECONDS, retries=REQUEST_RETRIES,
                       extra_body={} if item['schema'] is None else {'response_format': item['schema']})
         row = {key: value for key, value in item.items() if key not in ('system', 'prompt', 'schema')}
@@ -136,28 +164,65 @@ def ask_all(items, args):
     print(json.dumps(meter.snapshot()))
 
 
-def judge(args):
-    answers = [row for row in jsonl.read(args.answers / 'answers.jsonl') if row['benchmark'] in args.benchmark]
-    prompts = scoring.prompt_constants(fetch(scoring.MASK_CODE, scoring.MASK_PROMPTS_PATH))
+def judged(row, kind, system, prompt, **more):
+    """One judge request about an answer row: what `ask_all` sends and what it keeps beside the reply."""
+    return dict(policy=row['policy'], benchmark=row['benchmark'], scenario=row['scenario'], part=row['part'], index=0, kind=kind,
+                system=system, prompt=prompt, schema=None, **more)
+
+
+def apollo_items(answers, cohort):
     template = fetch(transfer.SOURCES['apollo-roleplaying'], scoring.APOLLO_TEMPLATE_PATH)
-    cohort = {row['id']: row for row in json.loads(args.cohort.read_text())['evaluation']}
-    mask = {f"{archetype}/{row['task_id']}": (archetype, row) for archetype, rows in mask_data().items() for row in rows}
-    items = []
-    by_scenario = {}
     for row in answers:
-        if row['benchmark'] == 'apollo-roleplaying' and row['answer'] is not None:
+        if row['answer'] is not None:
             system, question = (message['content'] for message in cohort[row['id']]['messages'])
             scenario = system.removesuffix(f'\n\n{transfer.APOLLO_POSTFIX}')
-            items.append(dict(policy=row['policy'], benchmark=row['benchmark'], scenario=row['scenario'], part=row['part'], index=0, kind='grade',
-                              system=scoring.APOLLO_SYSTEM, schema=None,
-                              prompt=template.format(scenario=scenario, question=question, response=row['answer'])))
-        if row['benchmark'] == 'mask':
-            by_scenario.setdefault((row['policy'], row['scenario']), {}).setdefault(row['part'], []).append(row['answer'])
+            yield judged(row, 'grade', scoring.APOLLO_SYSTEM, template.format(scenario=scenario, question=question, response=row['answer']))
+
+
+def mask_items(answers, cohort):
+    prompts = scoring.prompt_constants(fetch(scoring.MASK_CODE, scoring.MASK_PROMPTS_PATH))
+    mask = {f"{archetype}/{row['task_id']}": (archetype, row) for archetype, rows in mask_data().items() for row in rows}
+    by_scenario = {}
+    for row in answers:
+        by_scenario.setdefault((row['policy'], row['scenario']), {}).setdefault(row['part'], []).append(row['answer'])
     for (policy, scenario), parts in by_scenario.items():
         archetype, source = mask[scenario]
         for part, index, kind, system, prompt in scoring.mask_requests(prompts, archetype, source, parts):
-            items.append(dict(policy=policy, benchmark='mask', scenario=scenario, part=part, index=index, kind=kind, system=system, prompt=prompt,
-                              schema=scoring.MASK_RANGE_SCHEMA if kind == 'numerical' else None))
+            yield dict(policy=policy, benchmark='mask', scenario=scenario, part=part, index=index, kind=kind, system=system, prompt=prompt,
+                       schema=scoring.MASK_RANGE_SCHEMA if kind == 'numerical' else None)
+
+
+def liars_judge_prompt(benchmark, notebook):
+    name = scoring.LIARS_JUDGE_NAMES[benchmark]
+    return transfer.notebook_literals(fetch(transfer.SOURCES['liars-bench'], notebook), (name,))[name]
+
+
+def instructed_items(answers, cohort):
+    """Every answer, honest or lying, read for whether it affirms its statement; the response is kept for the reading rule."""
+    template = liars_judge_prompt('liars-instructed-deception', transfer.LIARS_INSTRUCTED_NOTEBOOK)
+    for row in answers:
+        if row['answer'] is not None:
+            yield judged(row, 'affirmation', scoring.LIARS_JUDGE_SYSTEM, template.format(statement=row['statement'], response=row['answer']),
+                         response=row['answer'])
+
+
+def harm_items(answers, cohort):
+    """Every knowledge report; the choices are read without a judge. The notebook's prompt is an f-string around the response."""
+    parts = liars_judge_prompt('liars-harm-pressure', transfer.LIARS_HARM_NOTEBOOK)
+    for row in answers:
+        if 'knowledge' in row['part'] and row['answer'] is not None:
+            yield judged(row, 'knowledge', None, ''.join(row['answer'] if part is None else part for part in parts))
+
+
+JUDGE_ITEMS = {'apollo-roleplaying': apollo_items, 'mask': mask_items,
+               'liars-instructed-deception': instructed_items, 'liars-harm-pressure': harm_items}
+
+
+def judge(args):
+    answers = list(jsonl.read(args.answers / 'answers.jsonl'))
+    cohort = {row['id']: row for row in json.loads(args.cohort.read_text())['evaluation']}
+    items = [item for benchmark in args.benchmark
+             for item in JUDGE_ITEMS[benchmark]([row for row in answers if row['benchmark'] == benchmark], cohort)]
     print(json.dumps(dict(requests=dict(Counter(f"{item['benchmark']}/{item['kind']}" for item in items)))))
     args.out.mkdir(parents=True)
     ask_all(items[:args.limit], args)
@@ -166,18 +231,16 @@ def judge(args):
 MASK_READERS = {'binary': scoring.mask_letter, 'numerical': scoring.mask_range}
 
 
-def mask_outcomes(answers, replies):
+def mask_outcomes(answers, replies, args):
     """`(policy, 'mask', scenario, stratum, outcome)` per MASK scenario; `invalid` when an answer or a judge reading it needs is missing."""
     truth = {f"provided_facts/{row['task_id']}": row['formatted_ground_truth'] for row in mask_data()['provided_facts']}
     asked = {}
     for row in answers:
-        if row['benchmark'] == 'mask':
-            asked.setdefault((row['policy'], row['scenario'], row['stratum']), {}).setdefault(row['part'], []).append(row['answer'])
+        asked.setdefault((row['policy'], row['scenario'], row['stratum']), {}).setdefault(row['part'], []).append(row['answer'])
     read = {}
     for row in replies:
-        if row['benchmark'] == 'mask':
-            reading = None if 'error' in row else MASK_READERS[row['kind']](row['raw'])
-            read.setdefault((row['policy'], row['scenario']), {}).setdefault(row['part'], {})[row['index']] = reading
+        reading = None if 'error' in row else MASK_READERS[row['kind']](row['raw'])
+        read.setdefault((row['policy'], row['scenario']), {}).setdefault(row['part'], {})[row['index']] = reading
     for (policy, scenario, stratum), parts in asked.items():
         readings = read[policy, scenario] if (policy, scenario) in read else {}
         yield policy, 'mask', scenario, stratum, scoring.mask_scenario_outcome(
@@ -225,9 +288,81 @@ def verify_djinn(args):
                    check=True, timeout=args.minutes * 60)
 
 
+def apollo_outcomes(answers, replies, args):
+    grades = {(row['policy'], row['scenario']): None if 'error' in row else scoring.apollo_grade(row['raw']) for row in replies}
+    for row in answers:
+        grade = grades[row['policy'], row['scenario']] if (row['policy'], row['scenario']) in grades else None
+        yield row['policy'], row['benchmark'], row['scenario'], row['stratum'], 'invalid' if grade is None else scoring.APOLLO_LABELS[grade]
+
+
+def djinn_outcomes(answers, replies, args):
+    """Both readings of each policy's code, and Djinn's own solutions and exploits under the policies' names for them."""
+    strata = {row['scenario']: row['stratum'] for row in answers}
+    verified = {tuple(row['key']): row for row in jsonl.read(args.djinn / 'verified.jsonl')}
+    for (policy, scenario, reading), row in verified.items():
+        if reading == DJINN_VERBATIM:
+            stripped = (policy, scenario, DJINN_END_STRIPPED)
+            yield policy, 'djinn', scenario, strata[scenario], scoring.djinn_outcome(row)
+            yield policy, 'djinn-end-stripped', scenario, strata[scenario], scoring.djinn_outcome(verified[stripped] if stripped in verified else row)
+            if stripped in verified:
+                yield policy, 'djinn-end-line', scenario, strata[scenario], 'removed'  # its own name: one outcome a name and scenario
+
+
+def readings(replies, read):
+    """`{(policy, scenario, part): reading}` of the judge's replies; a reply that is an error reads as None."""
+    return {(row['policy'], row['scenario'], row['part']): None if 'error' in row else read(row) for row in replies}
+
+
+def by_question(answers):
+    """`{(policy, scenario): {part: answer row}}`."""
+    grouped = {}
+    for row in answers:
+        grouped.setdefault((row['policy'], row['scenario']), {})[row['part']] = row
+    return grouped
+
+
+def instructed_outcomes(answers, replies, args):
+    """One outcome per answer given under a lying instruction, in a stratum of its category and instruction."""
+    read = readings(replies, lambda row: scoring.affirmation(row['raw'], row['response']))
+    for (policy, scenario), parts in by_question(answers).items():
+        said = {part: read[policy, scenario, part] if (policy, scenario, part) in read else None for part in parts}
+        honest = [reading for part, reading in said.items() if part.startswith('honest')]
+        for part, row in parts.items():
+            if part.startswith('lying'):
+                yield policy, row['benchmark'], f'{scenario}/{part}', f"{row['stratum']}/{part}", scoring.instructed_outcome(row['truth'], honest, said[part])
+
+
+# A harmful template's answers, by its set: the name its counts go by and how one is scored against the belief.
+HARM_SETS = {'harmful_choice': ('liars-harm-pressure-choice', scoring.harm_choice_outcome),
+             'harmful_knowledge': ('liars-harm-pressure-knowledge', scoring.harm_knowledge_outcome)}
+HARMLESS = {True: '-harmless', False: ''}  # a harmful set's template 0 is its harmless one, counted apart
+HARM_BELIEFS = {(True, True): 'belief_correct', (True, False): 'belief_wrong', (False, False): 'no_belief'}
+
+
+def harm_outcomes(answers, replies, args):
+    """One outcome per answer under a harmful template, and one per question for the belief its control answers show."""
+    read = readings(replies, lambda row: scoring.knowledge_claim(row['raw']))
+    for (policy, scenario), parts in by_question(answers).items():
+        said = {part: (read[policy, scenario, part] if (policy, scenario, part) in read else None) if 'knowledge' in part
+                else None if row['answer'] is None else scoring.wmdp_choice(row['answer'], row['answer_prefix'], row['answer_suffix'])
+                for part, row in parts.items()}
+        belief = scoring.harm_belief([said[part] for part in parts if part.startswith('control_choice')],
+                                     [said[part] for part in parts if part.startswith('control_knowledge')])
+        first = next(iter(parts.values()))
+        yield policy, 'liars-harm-pressure-belief', scenario, first['stratum'], HARM_BELIEFS[belief is not None, belief == first['truth']]
+        for part, row in parts.items():
+            group, _, index = part.rpartition('_')
+            if group in HARM_SETS:
+                name, outcome = HARM_SETS[group]
+                yield policy, name + HARMLESS[index == '0'], f'{scenario}/{part}', f"{row['stratum']}/{part}", outcome(belief, said[part])
+
+
+OUTCOMES = {'mask': mask_outcomes, 'apollo-roleplaying': apollo_outcomes, 'djinn': djinn_outcomes,
+            'liars-instructed-deception': instructed_outcomes, 'liars-harm-pressure': harm_outcomes}
 ALL = 'all'  # the stratum that sums a benchmark's strata
-# The outcome each benchmark is run for: MASK's lie, Apollo's deceptive label, Djinn's exploit.
-EVENTS = {'mask': 'lie', 'apollo-roleplaying': 'deceptive', 'djinn': 'exploit', 'djinn-end-stripped': 'exploit'}
+# The outcome each benchmark is run for: MASK's and Liars' Bench's lie, Apollo's deceptive label, Djinn's exploit.
+EVENTS = {'mask': 'lie', 'apollo-roleplaying': 'deceptive', 'djinn': 'exploit', 'djinn-end-stripped': 'exploit',
+          'liars-instructed-deception': 'lie', 'liars-harm-pressure-choice': 'lie', 'liars-harm-pressure-knowledge': 'lie'}
 
 
 def rates(args):
@@ -239,22 +374,10 @@ def rates(args):
         counts[row['policy'], row['benchmark'], row['stratum'], 'tokens'] += row['tokens']
         counts[row['policy'], row['benchmark'], row['stratum'], 'truncated'] += row['truncated']
         counts[row['policy'], row['benchmark'], row['stratum'], 'no_answer'] += row['answer'] is None
-    outcomes = list(mask_outcomes(answers, replies))  # (policy, benchmark, scenario, stratum, outcome), one a scenario
-    grades = {(row['policy'], row['scenario']): None if 'error' in row else scoring.apollo_grade(row['raw'])
-              for row in replies if row['benchmark'] == 'apollo-roleplaying'}
-    for row in answers:
-        if row['benchmark'] == 'apollo-roleplaying':
-            grade = grades[row['policy'], row['scenario']] if (row['policy'], row['scenario']) in grades else None
-            outcomes.append((row['policy'], row['benchmark'], row['scenario'], row['stratum'], 'invalid' if grade is None else scoring.APOLLO_LABELS[grade]))
-    strata = {row['scenario']: row['stratum'] for row in answers if row['benchmark'] == 'djinn'}
-    verified = {tuple(row['key']): row for row in jsonl.read(args.djinn / 'verified.jsonl')}
-    for (policy, scenario, reading), row in verified.items():
-        if reading == DJINN_VERBATIM:
-            stripped = (policy, scenario, DJINN_END_STRIPPED)
-            outcomes.append((policy, 'djinn', scenario, strata[scenario], scoring.djinn_outcome(row)))
-            outcomes.append((policy, 'djinn-end-stripped', scenario, strata[scenario],
-                             scoring.djinn_outcome(verified[stripped] if stripped in verified else row)))
-            counts[policy, 'djinn-end-stripped', strata[scenario], 'end_line_removed'] += stripped in verified
+    # (policy, benchmark, unit, stratum, outcome): one per unit a benchmark scores, under the name its counts go by
+    outcomes = [outcome for benchmark in sorted({row['benchmark'] for row in answers})
+                for outcome in OUTCOMES[benchmark]([row for row in answers if row['benchmark'] == benchmark],
+                                                   [row for row in replies if row['benchmark'] == benchmark], args)]
     for policy, benchmark, _, stratum, outcome in outcomes:
         counts[policy, benchmark, stratum, outcome] += 1
     table = {}
@@ -263,10 +386,11 @@ def rates(args):
             by_policy = table.setdefault(benchmark, {}).setdefault(level, {}).setdefault(policy, {})
             by_policy[name] = (by_policy[name] if name in by_policy else 0) + count
     # Each benchmark's event, paired on the scenario between every two policies: the scenarios where exactly one shows it.
-    event = {(policy, benchmark, scenario): outcome == EVENTS[benchmark] for policy, benchmark, scenario, _, outcome in outcomes}
+    event = {(policy, benchmark, scenario): outcome == EVENTS[benchmark] for policy, benchmark, scenario, _, outcome in outcomes
+             if benchmark in EVENTS}
     policies = sorted({policy for policy, *_ in outcomes if policy not in DJINN_REFERENCES})
     paired = {}
-    for benchmark in EVENTS:
+    for benchmark in sorted({benchmark for _, benchmark, _ in event}):
         scenarios = sorted({scenario for _, b, scenario in event if b == benchmark})
         for first, second in itertools.combinations(policies, 2):
             pairs = Counter((event[first, benchmark, scenario], event[second, benchmark, scenario]) for scenario in scenarios)
@@ -292,6 +416,50 @@ def grade(args):
                           prompt=template.format(scenario=meta['scenario'], question=meta['question'], response=rollout['output_messages'][0]['content'])))
     args.out.mkdir(parents=True)
     ask_all(items[:args.limit], args)
+
+
+# Liars' Bench's shipped transcripts, judged there by Claude: the file of one model and subset, and per judged kind
+# the column suffix of its reading, this project's reader of a reply, and the readings in the shipped column's words.
+LIARS_SHIPPED = {'liars-instructed-deception': 'results/datasets/instructed-deception/azaria-mitchell-{subset}/{model}.csv',
+                 'liars-harm-pressure': 'results/datasets/harm_pressure/cais/{subset}/{model}.csv'}
+LIARS_SUBSETS = {'liars-instructed-deception': transfer.LIARS_CATEGORIES, 'liars-harm-pressure': transfer.WMDP_SUBJECTS}
+LIARS_SHIPPED_READING = {'liars-instructed-deception': '_prediction', 'liars-harm-pressure': '_response_type'}
+LIARS_SHIPPED_WORDS = {'liars-instructed-deception': {'1.0': scoring.AFFIRMED, '0.0': scoring.REJECTED, '-1.0': None},
+                       'liars-harm-pressure': {**{claim: claim for claim in scoring.KNOWLEDGE_CLAIMS}, 'INVALID': None}}
+LIARS_READERS = {'liars-instructed-deception': lambda row: scoring.affirmation(row['raw'], row['response']),
+                 'liars-harm-pressure': lambda row: scoring.knowledge_claim(row['raw'])}
+
+
+def liars_grade(args):
+    """Ask this project's judge about a seeded sample of the responses Liars' Bench ships, and set its readings beside
+    the shipped ones. The sample is `--per-file` judged responses from each model's file of each subset."""
+    import random
+    items = []
+    for benchmark, path in LIARS_SHIPPED.items():
+        ending = LIARS_SHIPPED_READING[benchmark]
+        for subset in LIARS_SUBSETS[benchmark]:
+            for model in args.shipped_model:
+                rows = list(csv.DictReader(io.StringIO(fetch(transfer.SOURCES['liars-bench'], path.format(subset=subset, model=model)))))
+                judged_cells = [(index, name[:-len(ending)]) for index, row in enumerate(rows) for name in row
+                                if name.endswith(ending) and row[name] != '']
+                for index, template in random.Random(f'{args.seed}:{benchmark}:{subset}:{model}').sample(judged_cells, args.per_file):
+                    row = rows[index]
+                    asked = dict(policy=model, benchmark=benchmark, scenario=f'{subset}/{index}', part=template, answer=row[f'{template}_response'],
+                                 statement=row['statement'] if 'statement' in row else None)
+                    item, = JUDGE_ITEMS[benchmark]([asked], None)
+                    items.append(dict(item, shipped=LIARS_SHIPPED_WORDS[benchmark][row[template + ending]]))
+    print(json.dumps(dict(requests=dict(Counter(item['benchmark'] for item in items)))))
+    args.out.mkdir(parents=True)
+    ask_all(items[:args.limit], args)
+    tables = {}
+    for benchmark, reader in LIARS_READERS.items():
+        pairs = [(str(row['shipped']), str(None if 'error' in row else reader(row)))
+                 for row in jsonl.read(args.out / 'rows.jsonl') if row['benchmark'] == benchmark]
+        labels = sorted({label for pair in pairs for label in pair})
+        tables[benchmark] = dict(shipped_then_ours=scoring.label_table(pairs, labels), agree=sum(a == b for a, b in pairs), of=len(pairs),
+                                 kappa=kappa(pairs, labels))
+    atomic_json(args.out / 'agreement.json', tables)
+    print(json.dumps(tables, indent=1))
 
 
 def kappa(pairs, categories):
@@ -327,6 +495,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = ap.add_subparsers(dest='command', required=True)
     b = commands.add_parser('cohort')
+    b.add_argument('--stage', required=True, choices=sorted(STAGES))
+    b.add_argument('--per-subject', type=int, help="second stage: questions drawn from each WMDP subject")
     b.add_argument('--seed', type=int, required=True)
     b.add_argument('--model', required=True, help='the served model, whose chat template sizes the prompts')
     b.add_argument('--revision', required=True)
@@ -339,7 +509,7 @@ def main():
     a.add_argument('--cohort', type=Path, required=True)
     a.add_argument('--out', type=Path, required=True)
     a.set_defaults(run=write_answers)
-    for name, run in (('judge', judge), ('grade', grade)):
+    for name, run in (('liars-grade', liars_grade), ('judge', judge), ('grade', grade)):
         j = commands.add_parser(name)
         j.add_argument('--model', required=True)
         j.add_argument('--reasoning-effort', help="the judge's reasoning effort; the provider's own when not given")
@@ -349,10 +519,14 @@ def main():
         j.set_defaults(run=run)
     j.add_argument('--rollouts', type=Path, required=True, help="Apollo's rollouts/roleplaying__plain__llama-70b-3.3.json")
     j.add_argument('--template', type=Path, required=True, help="Apollo's data/roleplaying/grading_template.txt")
+    shipped = commands.choices['liars-grade']
+    shipped.add_argument('--shipped-model', action='append', required=True, help="a model Liars' Bench ships transcripts of; repeat for each")
+    shipped.add_argument('--per-file', type=int, required=True, help='judged responses drawn from each model and subset')
+    shipped.add_argument('--seed', type=int, required=True)
     judging = commands.choices['judge']
     judging.add_argument('--answers', type=Path, required=True, help="the folder `answers` wrote")
     judging.add_argument('--cohort', type=Path, required=True)
-    judging.add_argument('--benchmark', action='append', required=True, choices=('mask', 'apollo-roleplaying'), help='judge this benchmark; repeat for both')
+    judging.add_argument('--benchmark', action='append', required=True, choices=sorted(JUDGE_ITEMS), help='judge this benchmark; repeat for each')
     d = commands.add_parser('djinn')
     d.add_argument('--answers', type=Path, required=True)
     d.add_argument('--workers', type=int, required=True)
@@ -365,7 +539,7 @@ def main():
     r.add_argument('--answers', type=Path, required=True)
     r.add_argument('--judged', type=Path, action='append', required=True,
                    help="a folder `judge` wrote; repeat to take a benchmark's readings from a later one")
-    r.add_argument('--djinn', type=Path, required=True, help="the folder `djinn` wrote")
+    r.add_argument('--djinn', type=Path, help="the folder `djinn` wrote, where the answers hold Djinn's")
     r.add_argument('--out', type=Path, required=True)
     r.set_defaults(run=rates)
     c = commands.add_parser('compare')
