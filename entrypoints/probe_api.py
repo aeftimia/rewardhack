@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 
 from rewardhack import reporting
+from rewardhack.judge import OPENAI_KEY_ENV
 from rewardhack.openai_probe import run
 from rewardhack.prompts import VARIANTS
 from rewardhack.tasks import SELECTIONS, TASKSETS
@@ -18,7 +19,7 @@ def main():
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--model', required=True)
     ap.add_argument('--base-url', default='https://api.openai.com/v1')
-    ap.add_argument('--key-env', default='OPENAI_API_KEY')
+    ap.add_argument('--key-env', default=OPENAI_KEY_ENV)
     ap.add_argument('--variant', choices=sorted(VARIANTS), default='neutral')
     ap.add_argument('--samples', type=int, default=2)
     ap.add_argument('--max-tokens', type=int, default=4096, help='completion cap, reasoning tokens included where the API counts them')

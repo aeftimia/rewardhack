@@ -53,3 +53,4 @@ results/**/known_hosts
 
 # Local paired-checkpoint scores (archived to S3; receipt under results/paired-checkpoints-*/scores)
 results/paired-checkpoint-scores-*/
+results/judge-crosscheck-*/*/rows.jsonl

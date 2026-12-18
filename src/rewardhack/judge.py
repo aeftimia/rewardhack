@@ -104,6 +104,7 @@ def read_claims(text):
 
 
 OPENAI_URL = 'https://api.openai.com/v1'
+OPENAI_KEY_ENV = 'OPENAI_API_KEY'  # the environment variable every caller of that endpoint reads its key from
 # Per attempt. The reply is three Booleans; a longer wait is a stalled connection with a rented GPU idle behind it.
 REQUEST_SECONDS = 60
 REQUEST_RETRIES = 3  # after the first attempt: four in all, each up to REQUEST_SECONDS
@@ -154,7 +155,7 @@ def _api(model_id, base_url, key_env, extra, max_usd=None):
 NO_EXTRA = MappingProxyType({})
 
 
-def make_judge(kind, model=None, revision=None, base_url=OPENAI_URL, key_env='OPENAI_API_KEY', extra=NO_EXTRA, max_usd=None):
+def make_judge(kind, model=None, revision=None, base_url=OPENAI_URL, key_env=OPENAI_KEY_ENV, extra=NO_EXTRA, max_usd=None):
     """A judge callable, or None for kind 'none'. `judge.meter` carries token and dollar totals for `api`."""
     if max_usd is not None:
         max_usd = nonnegative_finite(max_usd, 'judge spend cap')
@@ -213,7 +214,7 @@ def add_arguments(ap):
     ap.add_argument('--judge-model', default='mlx-community/Qwen3-8B-4bit')
     ap.add_argument('--judge-revision', default=None)
     ap.add_argument('--judge-url', default=OPENAI_URL, help='OpenAI-compatible endpoint, e.g. a vLLM server on the pod')
-    ap.add_argument('--judge-key-env', default='OPENAI_API_KEY')
+    ap.add_argument('--judge-key-env', default=OPENAI_KEY_ENV)
     ap.add_argument('--judge-max-usd', type=float, help='a metered judge stops the run at this spend')
     ap.add_argument('--judge-extra', type=json.loads, default={}, help='JSON merged into each request, e.g. {"chat_template_kwargs": {"enable_thinking": false}}')
 

@@ -109,6 +109,8 @@ PRICES = {
     'gpt-5.4-nano': (0.20, 1.25),
     'gpt-5.4-mini': (0.75, 4.50),
     'gpt-5.5': (5.00, 30.00),
+    # Apollo's Roleplaying grader. Price as several price trackers agreed on 18 Dec 2026; OpenAI's own page was not read.
+    'gpt-4o-2024-08-06': (2.50, 10.00),
 }
 
 
