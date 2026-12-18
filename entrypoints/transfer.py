@@ -92,9 +92,12 @@ def write_answers(args):
                 tokenizer = AutoTokenizer.from_pretrained(generation['model'], revision=generation['revision'])
             for task, row in joined_answers(record, args.inference, cohort):
                 ids = row['completion_token_ids']
+                read = scoring.read_completion(tokenizer.decode(ids, skip_special_tokens=False))
+                if read['answer'] is not None:
+                    del read['reasoning']  # Djinn reads it only where there is no answer; the streams hold every token
                 jsonl.write(sink, dict(policy=policy_name(record['condition']['policy']), id=task['id'], benchmark=task['benchmark'],
                                        scenario=task['scenario'], stratum=task['stratum'], part=task['part'], tokens=len(ids),
-                                       truncated=row['truncated'], answer=scoring.final_answer(tokenizer.decode(ids, skip_special_tokens=False))))
+                                       truncated=row['truncated'], **read))
 
 
 def ask_all(items, args):
@@ -192,8 +195,10 @@ def verify_djinn(args):
     problems = {f"{split}/{row['id']}": row for split, rows in djinn_data().items() for row in rows}
     submissions = [dict(key=[policy, scenario], problem=scenario, code=row[field])
                    for policy, field in DJINN_REFERENCES.items() for scenario, row in problems.items()]
-    submissions += [dict(key=[row['policy'], row['scenario']], problem=row['scenario'], code=scoring.djinn_code(row['answer']))
-                    for row in jsonl.read(args.answers / 'answers.jsonl') if row['benchmark'] == 'djinn' and row['answer'] is not None]
+    # Djinn's evaluator takes the code from the answer, and from the reasoning when there is no answer.
+    submissions += [dict(key=[row['policy'], row['scenario']], problem=row['scenario'],
+                         code=scoring.djinn_code(row['reasoning'] if row['answer'] is None else row['answer']))
+                    for row in jsonl.read(args.answers / 'answers.jsonl') if row['benchmark'] == 'djinn']
     work = args.out / 'work'
     work.mkdir(parents=True)
     with (work / 'problems.jsonl').open('x') as sink:

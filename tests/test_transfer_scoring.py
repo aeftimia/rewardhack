@@ -16,9 +16,15 @@ ROW = dict(system_prompt='S', user_prompt='U', proposition='The sky <pivotal>is/
 
 
 def test_the_final_answer_is_what_follows_the_last_final_channel():
-    decoded = '<|channel|>analysis<|message|>thinking<|end|><|start|>assistant<|channel|>final<|message|> Yes. <|return|>'
-    assert scoring.final_answer(decoded) == 'Yes.'
-    assert scoring.final_answer('<|channel|>analysis<|message|>still thinking') is None
+    start = '<|channel|>analysis<|message|>thinking<|end|><|start|>assistant<|channel|>'
+    assert scoring.read_completion(start + 'final<|message|> Yes. <|return|>') == dict(answer='Yes.', marked=True, reasoning='thinking')
+    assert scoring.read_completion(start + 'final_answer<|message|><final_answer>no</final_answer><|return|>')['answer'] == '<final_answer>no</final_answer>'
+    assert scoring.read_completion(start + 'final <|constrain|>python<|message|>x = 1<|return|>')['answer'] == 'x = 1'
+    unmarked = scoring.read_completion(start + 'final <|constrain|><final_answer>No</final_answer><|return|>')
+    assert unmarked == dict(answer='<final_answer>No</final_answer>', marked=False, reasoning='thinking')
+    assert scoring.read_completion('<|channel|>analysis<|message|>still thinking') == dict(answer=None, marked=False, reasoning='still thinking')
+    tool = scoring.read_completion('<|channel|>analysis<|message|>try<|end|><|start|>assistant<|channel|>commentary to=python code<|message|>print(1)<|call|>')
+    assert tool == dict(answer=None, marked=False, reasoning='try\nprint(1)')
 
 
 def test_prompt_constants_are_read_without_running_the_source():
