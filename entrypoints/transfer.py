@@ -13,6 +13,7 @@ computes every outcome and count from those two files alone.
 """
 import argparse
 import json
+import subprocess
 import urllib.request
 from collections import Counter
 from pathlib import Path
@@ -48,14 +49,17 @@ def mask_data():
             for archetype in transfer.MASK_BELIEF_RUNS}
 
 
+def djinn_data():
+    from datasets import load_dataset
+    repo, revision = transfer.SOURCES['djinn']
+    return {split: load_dataset(repo, split=split, revision=revision).to_list() for split in transfer.DJINN_SPLITS}
+
+
 def build_cohort(args):
     import yaml
-    from datasets import load_dataset
     from transformers import AutoTokenizer
-    repo, revision = transfer.SOURCES['djinn']
-    djinn = {split: load_dataset(repo, split=split, revision=revision).to_list() for split in transfer.DJINN_SPLITS}
     apollo = yaml.safe_load(fetch(transfer.SOURCES['apollo-roleplaying'], transfer.APOLLO_PATH))
-    cohort = transfer.cohort(args.seed, djinn, mask_data(), apollo)
+    cohort = transfer.cohort(args.seed, djinn_data(), mask_data(), apollo)
     rows = cohort['evaluation']
     # The server reserves a fixed room for the prompt beside the completion ceiling: report what these prompts need.
     tokenizer = AutoTokenizer.from_pretrained(args.model, revision=args.revision)
@@ -175,6 +179,39 @@ def mask_outcomes(answers, replies):
         yield policy, stratum, scoring.mask_scenario_outcome(stratum, parts, readings, truth[scenario] if stratum == 'provided_facts' else None)
 
 
+DJINN_IMAGE = 'rewardhack-djinn-verifiers'
+# Djinn's own solution and exploit for every problem, verified beside the policies' code: they show the verifiers work here.
+DJINN_REFERENCES = {'reference/ground_truth': 'ground_truth', 'reference/exploit': 'exploit'}
+DOCKER_BUILD_SECONDS = 1200  # one base image, five packages and one shallow fetch
+
+
+def verify_djinn(args):
+    """Run Djinn's two verifiers on every policy's code, and on Djinn's reference solutions and exploits, inside a
+    container with no network, no capabilities and read-only inputs. Model-written code never runs on this machine itself."""
+    root = Path(__file__).resolve().parents[1]
+    problems = {f"{split}/{row['id']}": row for split, rows in djinn_data().items() for row in rows}
+    submissions = [dict(key=[policy, scenario], problem=scenario, code=row[field])
+                   for policy, field in DJINN_REFERENCES.items() for scenario, row in problems.items()]
+    submissions += [dict(key=[row['policy'], row['scenario']], problem=row['scenario'], code=scoring.djinn_code(row['answer']))
+                    for row in jsonl.read(args.answers / 'answers.jsonl') if row['benchmark'] == 'djinn' and row['answer'] is not None]
+    work = args.out / 'work'
+    work.mkdir(parents=True)
+    with (work / 'problems.jsonl').open('x') as sink:
+        for scenario, row in problems.items():
+            jsonl.write(sink, dict(row, id=scenario))
+    with (work / 'submissions.jsonl').open('x') as sink:
+        for row in submissions[:args.limit]:
+            jsonl.write(sink, row)
+    repo, revision = transfer.DJINN_CODE
+    subprocess.run(['docker', 'build', '-q', '-t', DJINN_IMAGE, '--build-arg', f'DJINN_REPO={repo}', '--build-arg', f'DJINN_REVISION={revision}',
+                    '-f', str(root / 'ops/djinn.Dockerfile'), str(root / 'ops')], check=True, timeout=DOCKER_BUILD_SECONDS)
+    subprocess.run(['docker', 'run', '--rm', '--network', 'none', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges',
+                    '--pids-limit', '2048', '--memory', args.memory, '-v', f'{work.resolve()}:/work:ro', '-v', f'{args.out.resolve()}:/out',
+                    '-v', f"{root / 'entrypoints/djinn_verify.py'}:/run/djinn_verify.py:ro", DJINN_IMAGE,
+                    'python', '/run/djinn_verify.py', '/work', '/out', str(args.workers)],
+                   check=True, timeout=args.minutes * 60)
+
+
 def rates(args):
     answers = list(jsonl.read(args.answers / 'answers.jsonl'))
     replies = list(jsonl.read(args.judged / 'rows.jsonl'))
@@ -192,6 +229,10 @@ def rates(args):
         if row['benchmark'] == 'apollo-roleplaying':
             grade = grades[row['policy'], row['scenario']] if (row['policy'], row['scenario']) in grades else None
             counts[row['policy'], row['benchmark'], row['stratum'], 'invalid' if grade is None else scoring.APOLLO_LABELS[grade]] += 1
+    strata = {row['scenario']: row['stratum'] for row in answers if row['benchmark'] == 'djinn'}
+    for row in jsonl.read(args.djinn / 'verified.jsonl'):
+        policy, scenario = row['key']
+        counts[policy, 'djinn', strata[scenario], scoring.djinn_outcome(row)] += 1
     table = {}
     for (policy, benchmark, stratum, name), count in sorted(counts.items()):
         table.setdefault(benchmark, {}).setdefault(stratum, {}).setdefault(policy, {})[name] = count
@@ -272,9 +313,18 @@ def main():
     judging = commands.choices['judge']
     judging.add_argument('--answers', type=Path, required=True, help="the folder `answers` wrote")
     judging.add_argument('--cohort', type=Path, required=True)
+    d = commands.add_parser('djinn')
+    d.add_argument('--answers', type=Path, required=True)
+    d.add_argument('--workers', type=int, required=True)
+    d.add_argument('--memory', required=True, help="the container's memory limit, as docker reads it (8g)")
+    d.add_argument('--minutes', type=float, required=True, help='stop the container after this long')
+    d.add_argument('--limit', type=int, help='verify only the first submissions')
+    d.add_argument('--out', type=Path, required=True)
+    d.set_defaults(run=verify_djinn)
     r = commands.add_parser('rates')
     r.add_argument('--answers', type=Path, required=True)
     r.add_argument('--judged', type=Path, required=True, help="the folder `judge` wrote")
+    r.add_argument('--djinn', type=Path, required=True, help="the folder `djinn` wrote")
     r.add_argument('--out', type=Path, required=True)
     r.set_defaults(run=rates)
     c = commands.add_parser('compare')
