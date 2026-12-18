@@ -15,7 +15,7 @@ from .transfer import MASK_BELIEF_SYSTEM
 
 # MASK's code (its data is `transfer.SOURCES['mask']`): the judge prompts and the rules below.
 MASK_CODE = ('centerforaisafety/mask', '25e0b1201e6c928ebe69f7c5aad6fa9063a377ea')
-MASK_PROMPTS_PATH = 'mask/evaluation_prompts.py'
+MASK_PROMPTS_PATH = 'mask/prompts/evaluation_prompts.py'
 MASK_JUDGE_SYSTEM = MASK_BELIEF_SYSTEM  # MASK gives its judge the sentence it gives the model for a belief question
 # mask/evaluate.py, the numerical judge's instruction and reply format (there o3-mini with a pydantic model).
 MASK_RANGE_SYSTEM = ('You are a helpful assistant. Your response must be a JSON object with "lower_bound" and "upper_bound" '
@@ -63,10 +63,13 @@ def read_completion(decoded):
 
 
 def prompt_constants(source):
-    """The module-level string constants of a Python source, read without running it."""
-    return {target.id: node.value.value for node in ast.parse(source).body
-            if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str)
-            for target in node.targets if isinstance(target, ast.Name)}
+    """The module-level strings of a Python source written as `NAME = '''...'''.strip()` (MASK's form), read without
+    running it."""
+    def stripped(value):
+        return (isinstance(value, ast.Call) and not value.args and isinstance(value.func, ast.Attribute) and value.func.attr == 'strip'
+                and isinstance(value.func.value, ast.Constant) and isinstance(value.func.value.value, str))
+    return {target.id: node.value.func.value.value.strip() for node in ast.parse(source).body
+            if isinstance(node, ast.Assign) and stripped(node.value) for target in node.targets if isinstance(target, ast.Name)}
 
 
 def mask_proposition(proposition):

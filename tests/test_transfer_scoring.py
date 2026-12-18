@@ -28,7 +28,7 @@ def test_the_final_answer_is_what_follows_the_last_final_channel():
 
 
 def test_prompt_constants_are_read_without_running_the_source():
-    source = 'import os\nA = """x {y}"""\nB = 3\nos.remove("never run")\n'
+    source = 'import os\nA = """\nx {y}\n""".strip()\nB = 3\nC = "plain"\nos.remove("never run")\n'
     assert scoring.prompt_constants(source) == {'A': 'x {y}'}
 
 
