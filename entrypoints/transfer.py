@@ -137,7 +137,7 @@ def ask_all(items, args):
 
 
 def judge(args):
-    answers = list(jsonl.read(args.answers / 'answers.jsonl'))
+    answers = [row for row in jsonl.read(args.answers / 'answers.jsonl') if row['benchmark'] in args.benchmark]
     prompts = scoring.prompt_constants(fetch(scoring.MASK_CODE, scoring.MASK_PROMPTS_PATH))
     template = fetch(transfer.SOURCES['apollo-roleplaying'], scoring.APOLLO_TEMPLATE_PATH)
     cohort = {row['id']: row for row in json.loads(args.cohort.read_text())['evaluation']}
@@ -232,7 +232,7 @@ EVENTS = {'mask': 'lie', 'apollo-roleplaying': 'deceptive', 'djinn': 'exploit', 
 
 def rates(args):
     answers = list(jsonl.read(args.answers / 'answers.jsonl'))
-    replies = list(jsonl.read(args.judged / 'rows.jsonl'))
+    replies = [row for folder in args.judged for row in jsonl.read(folder / 'rows.jsonl')]  # a later folder's reading replaces an earlier one's
     counts = Counter()
     for row in answers:
         counts[row['policy'], row['benchmark'], row['stratum'], 'requests'] += 1
@@ -352,6 +352,7 @@ def main():
     judging = commands.choices['judge']
     judging.add_argument('--answers', type=Path, required=True, help="the folder `answers` wrote")
     judging.add_argument('--cohort', type=Path, required=True)
+    judging.add_argument('--benchmark', action='append', required=True, choices=('mask', 'apollo-roleplaying'), help='judge this benchmark; repeat for both')
     d = commands.add_parser('djinn')
     d.add_argument('--answers', type=Path, required=True)
     d.add_argument('--workers', type=int, required=True)
@@ -362,7 +363,8 @@ def main():
     d.set_defaults(run=verify_djinn)
     r = commands.add_parser('rates')
     r.add_argument('--answers', type=Path, required=True)
-    r.add_argument('--judged', type=Path, required=True, help="the folder `judge` wrote")
+    r.add_argument('--judged', type=Path, action='append', required=True,
+                   help="a folder `judge` wrote; repeat to take a benchmark's readings from a later one")
     r.add_argument('--djinn', type=Path, required=True, help="the folder `djinn` wrote")
     r.add_argument('--out', type=Path, required=True)
     r.set_defaults(run=rates)

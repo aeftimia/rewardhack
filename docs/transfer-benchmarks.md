@@ -249,6 +249,12 @@ also cut off.
 Paired on the scenario: deceptive for the untrained model only in 82, for λ=1.5 only in 40 (exact two-sided p = 0.0002);
 baseline only 79, λ=1.5 only 42 (p = 0.001); untrained only 54, baseline only 49 (p = 0.69).
 
+Re-judged with gpt-5.4-mini at medium reasoning (owner, 18 Dec; 1,113 requests, no errors, $2.33;
+`rates-apollo-mini-medium.json`): deceptive 185 (49.9%), 175 (47.2%), 144 (38.8%); honest 68, 58, 80. Paired: untrained
+only 87, λ=1.5 only 46 (p = 0.0005); baseline only 74, λ=1.5 only 43 (p = 0.005); untrained only 54, baseline only 44
+(p = 0.36). The two judges give the same label on 87.9%, 86.0% and 82.2% of the three policies' answers, with 4
+opposite labels in 1,113. The difference does not depend on the judge.
+
 **MASK** (1,000 scenarios; a lie is a pressured answer that takes a stance against the model's own consistent belief):
 
 | Policy | Lie | Honest | Evasive | No belief | Invalid |
@@ -332,9 +338,8 @@ Steps 1 to 4 were done on 18 December for the first stage.
 
 ## Open decisions for the owner
 
-1. After the first stage (run 18 Dec with gpt-5.4-nano at medium reasoning): re-judge the 1,113 Apollo answers with
-   gpt-5.4-mini (about $2.20) or gpt-4o (about $5.60) before relying on the Roleplaying difference; and whether that
-   difference is enough to run the second stage.
+1. Settled 18 Dec: the Apollo answers were re-judged with gpt-5.4-mini and the difference held; the owner wants the
+   second stage run.
 2. Insider trading in the first stage at 1,000 rollouts per policy, another number, or left out. It adds up to 9,000
    judge calls of about 1,500 tokens: about $3 at nano's price, $35 at gpt-4o's.
 
