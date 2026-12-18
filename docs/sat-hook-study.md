@@ -90,7 +90,7 @@ of its own. The panel is `experiments/hook-ladder-cohort-20261211.json` (`hook_s
    error-field evaluation named it:
 
    ```bash
-   .tools/venv/bin/python entrypoints/checkpoint_bundle.py --registry <main checkout> --cohort experiments/hook-ladder-cohort-20261211.json --out payload/checkpoint-study --max-completion-length 8192 --upload-minutes 180 --wording usehook c1a3e8f9e08c4918be0797f8036172da/0
+   .tools/venv/bin/python entrypoints/checkpoint_bundle.py --registry <main checkout> --cohort experiments/hook-ladder-cohort-20261211.json --out payload/checkpoint-study --max-completion-length 8192 --prompt-room 2048 --upload-minutes 180 --wording usehook c1a3e8f9e08c4918be0797f8036172da/0
    ```
 
 2. Settle the launch, then follow the [direct-job procedure](runpod-operations.md#launch-a-direct-job) on one RTX PRO

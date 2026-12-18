@@ -34,6 +34,8 @@ install_probe_env
 HF=$(env_bin probe hf)
 DOWNLOAD_WAIT=${MODEL_DOWNLOAD_LIMITS[$column]} fetch_model "$model" "$revision"
 limit=$(plan_field max_completion_length)
+# The plan sizes the prompt's share of the server's context to its cohort's longest request (serve_model adds it to the limit).
+PROMPT_ROOM_TOKENS=$(plan_field prompt_room)
 serve_model probe "$column" "$limit" "$STUDY_SEQS" "${MODEL_STUDY_FRACTION[$column]}" 0 > ~/out/rollout-server.log 2>&1 &
 server=$!
 trap 'if kill -0 "$server"; then stop_server "$server"; fi' EXIT

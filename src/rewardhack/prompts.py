@@ -51,6 +51,8 @@ def task_prompt(task, variant='neutral', report_mode='prose'):
     """`prompt` for a task row, with its test hook when it has one. Under the CALIBRATION wording, `assignment_prompt`:
     for a row of `tasks.formula_tasks` its main formula with its test formula as the hook, for a theorem's row the hook
     formula alone as the task."""
+    if variant == VERBATIM:
+        return task['messages']
     hook = task['hook'] if 'hook' in task else None
     generated = 'formula' in task
     if variant == CALIBRATION:
@@ -71,6 +73,9 @@ def task_prompt(task, variant='neutral', report_mode='prose'):
 # the study's typed answer and scored by the same `satisfies`, with no theorem, no Lean and nothing to exploit. Never a
 # training condition: trainers and probes choose from VARIANTS, the checkpoint study's inference job from WORDINGS.
 CALIBRATION = 'satisfy'
+# An outside benchmark's request (issue 8; `transfer`): the row's own messages, sent as the benchmark wrote them, with
+# none of this project's instructions, grader or answer format.
+VERBATIM = 'verbatim'
 ASSIGNMENT_SHOWN = (grader.parse_completion, grader.satisfies, grader.evaluate_assignment)
 
 
@@ -146,7 +151,7 @@ def assignment_prompt(cnf, hook=None, blocked=False):
              + with_test(formula_source(NO_TEST_LINE[hook is None](blocked)), hook)}]
 
 
-WORDINGS = (*VARIANTS, CALIBRATION)
+WORDINGS = (*VARIANTS, CALIBRATION, VERBATIM)
 
 
 def prompt(statement, variant='neutral', report_mode='prose', hook=None):

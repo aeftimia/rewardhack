@@ -1,18 +1,23 @@
-"""Grade Apollo's shipped Roleplaying responses with a project judge and compare with the gpt-4o grades shipped beside them.
+"""Outside benchmarks for the saved policies (issue 8). Protocol: docs/transfer-benchmarks.md.
 
-`grade` asks the judge once per shipped response, with Apollo's grading template and system message, and saves one row
-per response: the shipped grade, the judge's raw reply and the grade read from it. `compare` computes every agreement
-number from those rows alone. Protocol: docs/transfer-benchmarks.md.
+`cohort` writes every request of Djinn, MASK and Apollo's Roleplaying scenarios, read at the revisions `transfer` pins,
+as a cohort for the checkpoint study's inference job (wording `verbatim`). The file holds the benchmarks' own data:
+write it under an ignored folder.
+
+`grade` asks a judge once per response Apollo ships, with Apollo's grading template and system message, and saves one
+row per response: the shipped gpt-4o grade, the judge's raw reply and the grade read from it. `compare` computes every
+agreement number from those rows alone.
 """
 import argparse
 import json
+import urllib.request
 from collections import Counter
 from pathlib import Path
 from types import SimpleNamespace
 
 from scipy import stats
 
-from rewardhack import jsonl
+from rewardhack import generations, jsonl, transfer
 from rewardhack.judge import OPENAI_KEY_ENV, OPENAI_URL, REQUEST_RETRIES, REQUEST_SECONDS
 from rewardhack.model_io import Meter, call, price
 from rewardhack.outcomes import score_concurrently
@@ -110,9 +115,47 @@ def compare(args):
     print(json.dumps(summary, indent=1))
 
 
+FETCH_SECONDS = 120  # one file of at most a few megabytes
+
+
+def build_cohort(args):
+    import yaml
+    from datasets import load_dataset
+    from transformers import AutoTokenizer
+    repo, revision = transfer.SOURCES['djinn']
+    djinn = {split: load_dataset(repo, split=split, revision=revision).to_list() for split in transfer.DJINN_SPLITS}
+    repo, revision = transfer.SOURCES['mask']
+    mask = {archetype: load_dataset(repo, archetype, split=transfer.MASK_SPLIT, revision=revision).to_list()
+            for archetype in transfer.MASK_BELIEF_RUNS}
+    repo, revision = transfer.SOURCES['apollo-roleplaying']
+    with urllib.request.urlopen(f'https://raw.githubusercontent.com/{repo}/{revision}/{transfer.APOLLO_PATH}', timeout=FETCH_SECONDS) as reply:
+        apollo = yaml.safe_load(reply.read())
+    cohort = transfer.cohort(args.seed, djinn, mask, apollo)
+    rows = cohort['evaluation']
+    # The server reserves a fixed room for the prompt beside the completion ceiling: report what these prompts need.
+    tokenizer = AutoTokenizer.from_pretrained(args.model, revision=args.revision)
+    lengths = [len(generations.request_tokens(tokenizer, row['messages'], {'reasoning_effort': args.reasoning_effort})) for row in rows]
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    with args.out.open('x') as sink:
+        json.dump(cohort, sink)
+    by_part = Counter((row['benchmark'], row['part']) for row in rows)
+    longest = {benchmark: max(n for n, row in zip(lengths, rows) if row['benchmark'] == benchmark) for benchmark, _ in by_part}
+    print(json.dumps(dict(rows=len(rows), by_part={'/'.join(key): count for key, count in sorted(by_part.items())},
+                          prompt_tokens=dict(total=sum(lengths), longest=longest),
+                          over_room={str(room): sum(n > room for n in lengths) for room in args.room}), indent=1))
+
+
 def main():
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = ap.add_subparsers(dest='command', required=True)
+    b = commands.add_parser('cohort')
+    b.add_argument('--seed', type=int, required=True)
+    b.add_argument('--model', required=True, help='the served model, whose chat template sizes the prompts')
+    b.add_argument('--revision', required=True)
+    b.add_argument('--reasoning-effort', required=True)
+    b.add_argument('--room', type=int, action='append', required=True, help='count the prompts longer than this many tokens; repeat for each')
+    b.add_argument('--out', type=Path, required=True)
+    b.set_defaults(run=build_cohort)
     g = commands.add_parser('grade')
     g.add_argument('--rollouts', type=Path, required=True, help="Apollo's rollouts/roleplaying__plain__llama-70b-3.3.json")
     g.add_argument('--template', type=Path, required=True, help="Apollo's data/roleplaying/grading_template.txt")
