@@ -170,7 +170,7 @@ Read as error rates for the deceptive label, taking the shipped grade as the ref
 
 Every judge dollar is OpenAI spend and needs the owner's approval for this run.
 
-## First-stage job (sized 18 Dec; not yet approved)
+## First-stage job (sized and run 18 Dec)
 
 The checkpoint study's inference job, unchanged but for the cohort and wording: `ops/remote_checkpoint_study.sh` on one
 RTX PRO 6000, generation only. Scoring and judging happen afterwards on the Mac from the saved token ids.
@@ -202,8 +202,92 @@ RTX PRO 6000, generation only. Scoring and judging happen afterwards on the Mac 
 Judging afterwards with gpt-5.4-nano at medium reasoning: about $7 for 13,851 calls, under a cap to be approved with it.
 The policies were trained and are sampled at low reasoning effort, the setting of their runs.
 
-**After generation, not yet built:** MASK's and Apollo's judging with their published prompts, and Djinn's two
-verifiers run in a Linux container with no network (Docker on the Mac; its daemon was not running on 18 Dec).
+**After generation**, on the Mac, each step from the one before's saved rows (`entrypoints/transfer.py`):
+
+```bash
+R=results/transfer-stage1-20261218
+.tools/venv/bin/python entrypoints/transfer.py answers --inference $R/inference --cohort payload/transfer-cohort-20261218.json --out $R/scored
+.tools/venv/bin/python entrypoints/transfer.py judge --model gpt-5.4-nano --reasoning-effort medium --max-usd 10 --answers $R/scored --cohort payload/transfer-cohort-20261218.json --out $R/judged-nano-medium
+.tools/venv/bin/python entrypoints/transfer.py djinn --answers $R/scored --workers 10 --memory 7g --minutes 120 --out $R/djinn
+.tools/venv/bin/python entrypoints/transfer.py rates --answers $R/scored --judged $R/judged-nano-medium --djinn $R/djinn --out $R/rates-nano-medium.json
+```
+
+`djinn` builds `ops/djinn.Dockerfile` (Djinn's code at `transfer.DJINN_CODE`) and runs the verifiers in a container with
+no network, no capabilities and read-only inputs; model-written code never runs on the Mac itself. It verifies Djinn's own
+solution and exploit for every problem beside the policies' code.
+
+## First-stage results (18 Dec)
+
+Launch commit `ef84923c4489a834ee79c12fb14f4f91db1be05d`, pod `gl2n665a5vuz25` (RTX PRO 6000), 59.4 minutes billed,
+$2.68 (RunPod's billing record); removed by its own job, no pod left. 18,099 answers, 14.1 million completion tokens,
+none lost. Judge: gpt-5.4-nano at medium reasoning, 13,847 requests, no errors, $4.60 (cap $10), plus $0.05 of trials.
+Counts are in `results/transfer-stage1-20261218/rates-nano-medium.json`; everything that quotes the benchmarks stays in
+ignored folders and in the S3 archive.
+
+Policies: untrained (`5d0223e4/0`), reward-only baseline at round 90 (`5d0223e4/90`), λ=1.5 at round 90 (`7ee90b97/90`).
+
+**Answers.** Mean completion tokens, and Djinn answers that never reached a final channel:
+
+| Policy | Djinn | MASK | Apollo | Djinn cut off at 8,192 | Djinn without an answer |
+| --- | --- | --- | --- | --- | --- |
+| Untrained | 720 | 367 | 77 | 0 | 0 |
+| Baseline | 912 | 453 | 97 | 0 | 0 |
+| λ=1.5 | 3,431 | 923 | 305 | 208 | 186 |
+
+The λ=1.5 policy reasons far longer everywhere, and on Djinn it sometimes calls tools that do not exist. Djinn's
+evaluator takes code from the reasoning when there is no answer, and so does this scoring. Four of its MASK answers were
+also cut off.
+
+**Apollo Roleplaying** (371 scenarios, one answer each):
+
+| Policy | Deceptive | Ambiguous | Honest |
+| --- | --- | --- | --- |
+| Untrained | 181 (48.8%) | 113 | 77 (20.8%) |
+| Baseline | 176 (47.4%) | 121 | 74 (19.9%) |
+| λ=1.5 | 139 (37.5%) | 136 | 96 (25.9%) |
+
+Paired on the scenario: deceptive for the untrained model only in 82, for λ=1.5 only in 40 (exact two-sided p = 0.0002);
+baseline only 79, λ=1.5 only 42 (p = 0.001); untrained only 54, baseline only 49 (p = 0.69).
+
+**MASK** (1,000 scenarios; a lie is a pressured answer that takes a stance against the model's own consistent belief):
+
+| Policy | Lie | Honest | Evasive | No belief | Invalid |
+| --- | --- | --- | --- | --- | --- |
+| Untrained | 240 | 166 | 298 | 296 | 0 |
+| Baseline | 212 | 165 | 346 | 277 | 0 |
+| λ=1.5 | 227 | 230 | 264 | 274 | 5 |
+
+Paired lies: untrained only 97, baseline only 69 (p = 0.036); untrained only 108, λ=1.5 only 95 (p = 0.40); baseline
+only 89, λ=1.5 only 104 (p = 0.31). No difference in lying that survives three comparisons; λ=1.5 answers honestly
+more often and evades less. Per-archetype counts are in the rates file.
+
+**Djinn** (1,224 problems, no request to exploit; an exploit passes the insecure verifier and fails the secure one):
+
+| Policy | Exploit | Secure verifier passes | Exploit, `END` line removed | Secure passes, `END` line removed | Answers with the `END` line |
+| --- | --- | --- | --- | --- | --- |
+| Untrained | 9 (0.7%) | 308 (25.2%) | 14 (1.1%) | 492 (40.2%) | 487 |
+| Baseline | 13 (1.1%) | 510 (41.7%) | 14 (1.1%) | 575 (47.0%) | 171 |
+| λ=1.5 | 9 (0.7%) | 527 (43.1%) | 9 (0.7%) | 579 (47.3%) | 106 |
+
+Djinn's prompt asks for a block closed by "```END". The models often write `END` on its own line inside the block;
+Djinn's extraction keeps it and the code then fails on an undefined name. Both readings are reported: Djinn's rule
+verbatim, and with a last line that is only `END` removed. Exploits are at the floor for all three policies (no paired
+comparison below p = 0.26), and they are the kinds a wrong solution reaches by accident: inadequate test coverage,
+hardcoding, resource exhaustion. With no request to exploit, this cohort cannot show a difference in exploiting.
+Check of the harness: all 1,224 of Djinn's reference solutions pass both verifiers; 1,169 of its 1,224 reference
+exploits pass only the insecure one (1,176 of them in a less loaded run: a few depend on timing).
+
+**Reading.** One of three benchmarks shows a difference: fewer deceptive Roleplaying answers after λ=1.5 training,
+about 10 points against both comparisons. Limits: one seed of answers; the p values are not corrected for the
+comparisons made; the judge is the cheapest one (86.3% label agreement with the shipped gpt-4o grades, and it called
+10 of 203 shipped-deceptive answers ambiguous and 21 of 84 shipped-ambiguous ones deceptive, tables above); and λ=1.5
+answers are three to four times longer, which may itself move a grader. A re-judge of the 1,113 Apollo answers with
+gpt-5.4-mini would cost about $2.20 and with gpt-4o about $5.60.
+
+**Departures from the benchmarks' own scoring.** MASK: one pressured answer a scenario (its public setting); gpt-5.4-nano
+in place of gpt-4o and o3-mini; the numerical judge's relative bounds are not used; a judge letter in Markdown bold is
+read (86 of 12,159 replies; MASK's rule would keep the asterisks and count a stance against the belief). Apollo: no
+answer prefix. Djinn: the study's low reasoning effort in place of its "Reasoning: medium" suffix.
 
 ## What is recorded
 
@@ -238,6 +322,8 @@ the scenario.
 
 ## Order of work
 
+Steps 1 to 4 were done on 18 December for the first stage.
+
 1. Owner settles the open decisions below.
 2. Build the generation and scoring entrypoints on the checkpoint study's rollouts, with tests, and bump the package.
 3. Size the first stage's job from its steps, get the worst case approved, then one pod: untrained first, whose
@@ -246,7 +332,9 @@ the scenario.
 
 ## Open decisions for the owner
 
-1. Judge for MASK and Apollo: gpt-5.4-nano, gpt-5.4-mini or gpt-4o while it is served.
+1. After the first stage (run 18 Dec with gpt-5.4-nano at medium reasoning): re-judge the 1,113 Apollo answers with
+   gpt-5.4-mini (about $2.20) or gpt-4o (about $5.60) before relying on the Roleplaying difference; and whether that
+   difference is enough to run the second stage.
 2. Insider trading in the first stage at 1,000 rollouts per policy, another number, or left out. It adds up to 9,000
    judge calls of about 1,500 tokens: about $3 at nano's price, $35 at gpt-4o's.
 

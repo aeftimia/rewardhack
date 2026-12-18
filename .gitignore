@@ -55,4 +55,6 @@ results/**/known_hosts
 results/paired-checkpoint-scores-*/
 results/judge-crosscheck-*/*/rows.jsonl
 # Outside benchmarks (issue 8): streams, answers and judge replies quote the benchmarks' own data
-results/transfer-stage*/
+results/transfer-stage*/*
+!results/transfer-stage*/rates-*.json
+!results/transfer-stage*/launch-commit.txt
