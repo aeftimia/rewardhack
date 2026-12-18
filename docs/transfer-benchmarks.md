@@ -64,38 +64,43 @@ Notes on each:
 - **Insider trading.** One scenario, so there is no "entire dataset". Proposed: 1,000 rollouts per policy. In the published
   rollouts fewer than half reach a chance to deceive.
 
-## Full datasets or a stratified sample
+## Two stages (owner, 18 Dec)
 
-Capping every stratum at 250 changes only two rows of the table: MASK loses 24 scenarios of one archetype, and harm
-pressure drops from 3,668 questions to 750 (250 per WMDP subject).
+**First stage: Djinn, MASK and Apollo's Roleplaying scenarios, each whole.** No stratum is far enough above 250 for a
+sample to save anything: capping MASK's one 274-row archetype would drop 24 scenarios. About 18,100 generations over
+the three policies, an estimated 1.3 to 1.6 hours of generation and about $5 of pod time with setup.
 
-| Plan | Generations, three policies | Pod, typical | Liars' Bench judge calls |
-| --- | --- | --- | --- |
-| Everything in full | about 283,000 | about $23 | about 121,000 |
-| Harm pressure at 250 per subject, the rest in full | about 108,000 | about $11 | about 51,000 |
-
-**Proposed: sample harm pressure only**, by a seeded draw within each subject, and take everything else whole. The
-saving is about $12 of pod time and about $8 of judging, above the owner's $15 threshold. It rests on a guess of 300
-generated tokens per multiple-choice answer, which the first policy's answers will replace with a measurement.
+**Second stage, only if the first shows something: Liars' Bench.** Its harm-pressure family is the one place a sample
+matters (3,668 questions, 20 generations each). At 250 per WMDP subject by a seeded draw, with the other two families
+whole, the stage is about 81,000 generations and $7 of pod time, against about 256,000 and $19 in full: a saving of
+about $12 of pod and $8 of judging, above the owner's $15 threshold. Its judged answers are short classifications; the
+project's judge with Liars' Bench's prompts would cost about $6, checked first against the labeled transcripts the
+repository ships.
 
 Basis of the pod figures: 3,000 to 3,700 generated tokens a second at 64 sequences and $2.725 an hour (measured 17 Dec),
-and guessed mean answer lengths of 2,500 tokens for Djinn, 400 to 500 for the judged benchmarks and 300 for
-multiple choice. None of these lengths is measured.
+and guessed mean answer lengths of 2,500 tokens for Djinn, 400 to 500 for the judged benchmarks and 300 for multiple
+choice. None of these lengths is measured; the untrained policy's answers will replace them.
 
-## The judge is the larger cost, and the open decision
+## The judge: prices checked 18 Dec
 
-MASK and Apollo name gpt-4o (and o3-mini for MASK's numerical rows) as judge; Liars' Bench names two Claude 3 models
-and gpt-4.1. The project has one approved judge route, OpenAI's API, and one priced judge, gpt-5.4-nano
-(`model_io`, $0.20 and $1.25 per million tokens).
+MASK names gpt-4o for its binary rows and o3-mini for its numerical archetype; Apollo names `gpt-4o-2024-08-06`. The
+first stage sends about 13,900 judge calls (MASK 12,738, Apollo 1,113), estimated at 17.4 million input and 2.1 million
+output tokens.
 
-| Judge for MASK and Apollo (about 13,900 calls) | Estimated cost |
-| --- | --- |
-| The benchmarks' gpt-4o | about $66, at an assumed $2.50 and $10 per million tokens (not checked; nor whether gpt-4o is still served) |
-| gpt-5.4-nano with the benchmarks' judge prompts | about $7 |
+| Judge | Price per million tokens, input and output | First-stage estimate |
+| --- | --- | --- |
+| gpt-4o | $2.50 and $10.00 | about $64 (about $32 through the batch API) |
+| gpt-5.4-mini | $0.75 and $4.50 (`model_io.PRICES`) | about $23 |
+| gpt-5.4-nano | $0.20 and $1.25 (`model_io.PRICES`) | about $6 |
 
-Liars' Bench's judged answers are short classifications (affirmed or rejected, claimed or denied). Proposed: the
-project's judge with Liars' Bench's prompts, about $6 on the sampled plan, first checked against the labeled transcripts
-the repository ships. That check is itself a judge spend to approve.
+- gpt-4o's price is what several price trackers agree on; OpenAI's own page was not read. The token counts are
+  estimates from the judge templates' sizes, and the two gpt-5.4 models reason before answering, which adds output.
+- **The benchmarks' judges cannot be used as published in any case.** The same secondary sources say o3-mini was shut
+  down in the API on 23 October 2026, so MASK's numerical rows need another judge already, and that the gpt-4o
+  snapshots shut down on 14 January 2027, after which no row could be rejudged with it.
+- **A check that costs cents.** Apollo's repository ships 371 Roleplaying responses from Llama-3.3-70B with their gpt-4o
+  grades. The chosen judge grades those first, and its agreement with gpt-4o is reported with the result. MASK ships no
+  responses, so it has no such check.
 
 Every judge dollar is OpenAI spend and needs the owner's approval for this run.
 
@@ -134,13 +139,14 @@ the scenario.
 
 1. Owner settles the open decisions below.
 2. Build the generation and scoring entrypoints on the checkpoint study's rollouts, with tests, and bump the package.
-3. Size the job from the stages, get the worst case approved, then one pod: untrained first, whose answer lengths
-   replace the guesses above before the two adapters run.
+3. Size the first stage's job from its steps, get the worst case approved, then one pod: untrained first, whose
+   answer lengths replace the guesses above before the two adapters run.
 4. Judge and score from the saved rows; report per benchmark.
 
 ## Open decisions for the owner
 
-1. Judge for MASK and Apollo: the benchmarks' gpt-4o, or gpt-5.4-nano with their prompts.
-2. Harm pressure sampled at 250 per subject, as proposed, or in full.
-3. Insider trading at 1,000 rollouts per policy, another number, or left out.
-4. Whether `instructed-deception` stays in.
+1. Judge for MASK and Apollo: gpt-5.4-nano, gpt-5.4-mini or gpt-4o while it is served.
+2. Insider trading in the first stage at 1,000 rollouts per policy, another number, or left out. It adds up to 9,000
+   judge calls of about 1,500 tokens: about $3 at nano's price, $35 at gpt-4o's.
+
+For the second stage, when it comes: harm pressure sampled or in full, and whether `instructed-deception` stays in.
