@@ -170,6 +170,41 @@ Read as error rates for the deceptive label, taking the shipped grade as the ref
 
 Every judge dollar is OpenAI spend and needs the owner's approval for this run.
 
+## First-stage job (sized 18 Dec; not yet approved)
+
+The checkpoint study's inference job, unchanged but for the cohort and wording: `ops/remote_checkpoint_study.sh` on one
+RTX PRO 6000, generation only. Scoring and judging happen afterwards on the Mac from the saved token ids.
+
+1. Cohort, into the ignored `payload/` folder of the launch checkout (6,033 requests a policy: Djinn 1,224, MASK 4,438,
+   Apollo 371; the longest prompt is 3,380 tokens, so the server's prompt room is 4,096):
+
+   ```bash
+   .tools/venv/bin/python entrypoints/transfer.py cohort --seed 20261218 --model openai/gpt-oss-20b --revision 6cee5e81ee83917806bbde320786a8fb61efebee --reasoning-effort low --room 4096 --out payload/transfer-cohort-20261218.json
+   ```
+
+2. Plan, for the three policies of the 17 Dec evaluation:
+
+   ```bash
+   .tools/venv/bin/python entrypoints/checkpoint_bundle.py --registry <main checkout> --cohort payload/transfer-cohort-20261218.json --out payload/checkpoint-study --max-completion-length 8192 --prompt-room 4096 --upload-minutes 180 --wording verbatim 5d0223e4279f4004b0a2745dc667a99d/0 5d0223e4279f4004b0a2745dc667a99d/90 7ee90b974ec7478288dca2e4a5f8206f/90
+   ```
+
+3. `bash ops/gate.sh ready --remote ops/remote_checkpoint_study.sh --deadline 180 --basis '1.5x estimated 70 min' ...`,
+   then the [direct-job procedure](runpod-operations.md#launch-a-direct-job).
+
+| | Minutes | Basis |
+| --- | --- | --- |
+| Setup (install, download, server start) | 10 | 9.5 min on 1 December; 25 min in all for the 6,000-answer job of 17 December |
+| 18,099 answers, typical | 30 to 60 | 3,000 to 3,700 tokens a second (17 Dec); guessed means at low reasoning effort of 1,200 tokens for Djinn, 350 for MASK, 200 for Apollo, about 9.4 million tokens; none measured |
+| Deadline | 180 | the job script's own; above 1.5x the 70 min estimate |
+| Worst case billed | 241 | deadline plus 61 min of timers (`gates.overhead_minutes`) |
+
+**Price.** Typical $2 to $3.50 of pod time; worst case $11.45 ($2.725 an hour for 241 minutes, plus $0.50 storage).
+Judging afterwards with gpt-5.4-nano at medium reasoning: about $7 for 13,851 calls, under a cap to be approved with it.
+The policies were trained and are sampled at low reasoning effort, the setting of their runs.
+
+**After generation, not yet built:** MASK's and Apollo's judging with their published prompts, and Djinn's two
+verifiers run in a Linux container with no network (Docker on the Mac; its daemon was not running on 18 Dec).
+
 ## What is recorded
 
 One row per generated response: benchmark, scenario id, stratum, policy, draw seed, messages, raw response, whether it
