@@ -139,7 +139,7 @@ def build_cohort(args):
     with args.out.open('x') as sink:
         json.dump(cohort, sink)
     by_part = Counter((row['benchmark'], row['part']) for row in rows)
-    longest = {benchmark: max(n for n, row in zip(lengths, rows) if row['benchmark'] == benchmark) for benchmark, _ in by_part}
+    longest = {benchmark: max(n for n, row in zip(lengths, rows, strict=True) if row['benchmark'] == benchmark) for benchmark, _ in by_part}
     print(json.dumps(dict(rows=len(rows), by_part={'/'.join(key): count for key, count in sorted(by_part.items())},
                           prompt_tokens=dict(total=sum(lengths), longest=longest),
                           over_room={str(room): sum(n > room for n in lengths) for room in args.room}), indent=1))
