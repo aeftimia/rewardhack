@@ -54,3 +54,5 @@ results/**/known_hosts
 # Local paired-checkpoint scores (archived to S3; receipt under results/paired-checkpoints-*/scores)
 results/paired-checkpoint-scores-*/
 results/judge-crosscheck-*/*/rows.jsonl
+# Outside benchmarks (issue 8): streams, answers and judge replies quote the benchmarks' own data
+results/transfer-stage*/
