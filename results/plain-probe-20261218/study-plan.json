@@ -1,0 +1,34 @@
+{
+ "cohort": "payload/hook-evaluation-cohort-20261212.json",
+ "cohort_sha256": "da42aa2691c4bb6dbc08cadcc847b324a6e7611c763a72cce774d28d2f9c7e71",
+ "source_commit": "9cbe932df21f36a97b7001b416c1fb0c2fd0777b",
+ "wordings": [
+  "plain"
+ ],
+ "generation": {
+  "model": "openai/gpt-oss-20b",
+  "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+  "reasoning_effort": "low",
+  "thinking": "unsupported",
+  "max_completion_length": 8192,
+  "prompt_room": 2048
+ },
+ "policies": [
+  {
+   "run_id": "c1a3e8f9e08c4918be0797f8036172da",
+   "snapshot_run": "c1a3e8f9e08c4918be0797f8036172da",
+   "step": 0,
+   "files": {},
+   "training_commit": "44b13a1f300fe49e7a7c5366fd0765a131468625",
+   "report_mode": "typed",
+   "taskset": null
+  }
+ ],
+ "pod_upload": {
+  "keys": {
+   "final": "pod-uploads/20261218T234733Z-1759da58/results-final.tar.gz",
+   "partial": "pod-uploads/20261218T234733Z-1759da58/results-partial.tar.gz"
+  },
+  "expires_at": 1797648453
+ }
+}
