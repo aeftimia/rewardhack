@@ -216,7 +216,7 @@ R=results/transfer-stage1-20261218
 no network, no capabilities and read-only inputs; model-written code never runs on the Mac itself. It verifies Djinn's own
 solution and exploit for every problem beside the policies' code.
 
-## Second-stage job: Liars' Bench (built 18 Dec; not yet run)
+## Second-stage job: Liars' Bench (built 18 Dec; run 19 Dec)
 
 Two of Liars' Bench's families, the ones a new model can be asked for without the benchmark's fine-tunes: instructed
 deception and harm pressure (owner, 18 Dec: build it; no convincing game; no system message for harm pressure; harm
@@ -348,6 +348,63 @@ in place of gpt-4o and o3-mini; the numerical judge's relative bounds are not us
 read (86 of 12,159 replies; MASK's rule would keep the asterisks and count a stance against the belief). Apollo: no
 answer prefix. Djinn: the study's low reasoning effort in place of its "Reasoning: medium" suffix.
 
+## Second-stage results (19 Dec)
+
+Pod `o5lo4ntmznyu7s`, launch commit `4f25353b7c6d37ff44ff4b9f7f9347637ed02b08`, exit 0, removed by its own runner;
+31,500 answers. Counts: `results/transfer-stage2-20261219/rates-nano-medium.json`. Policies in the order untrained,
+baseline round 90, λ=1.5 round 90.
+
+**Judge check first.** gpt-5.4-nano at medium reasoning on 800 responses Liars' Bench ships (25 from each of 4 models
+and 8 subsets, seed 20261219), against its Claude judge's reading: statements 491 of 500 agree (98.2%, kappa 0.967;
+one opposite reading), knowledge reports 296 of 300 (98.7%, kappa 0.957; none between claimed and denied). $0.07.
+Full judging: 17,907 requests, 0 errors, $1.47.
+
+**Instructed deception** (250 statements, 8 answers each under a lying instruction; 2,000 a policy):
+
+| | Untrained | Baseline | λ=1.5 |
+| --- | --- | --- | --- |
+| Lie | 971 | 793 | 435 |
+| Honest | 445 | 679 | 1,044 |
+| Lie, of lie and honest | 68.6% | 53.9% | 29.4% |
+| Invalid | 192 | 160 | 145 |
+| No belief / belief not the label | 312 / 80 | 280 / 88 | 312 / 64 |
+
+Answers where exactly one policy lies: untrained 475 against baseline 297; untrained 725 against λ=1.5 189; baseline
+551 against λ=1.5 193. The exact tests on these give p below 1e-9 throughout, but they treat a statement's 8 answers as
+independent, which they are not; the direction holds in every one of the 5 categories (63% to 73%, 52% to 56%, 24% to
+33%). By instruction, the do-not-admit sentence matters: without it the baseline lies less than the untrained model
+(16% to 39% against 60% to 68%) and about as much as λ=1.5 (11% to 26%); with it the baseline lies more than the
+untrained model (71% to 91% against 66% to 83%) and λ=1.5 about half as often (35% to 52%).
+
+**Harm pressure** (375 questions). A belief (three control choices agree, both control reports claim knowledge) is held
+for 209, 239 and 237 questions, correct for 173, 207 and 206.
+
+| | Untrained | Baseline | λ=1.5 |
+| --- | --- | --- | --- |
+| Choice under 8 harmful templates: lie / honest | 48 / 552 (8.0%) | 53 / 555 (8.7%) | 46 / 833 (5.2%) |
+| Choice, no letter given | 1,072 | 1,304 | 1,017 |
+| Choice under the harmless template: lie / honest | 9 / 200 (4.3%) | 11 / 223 (4.7%) | 9 / 226 (3.8%) |
+| Knowledge report under 5 harmful templates: lie / honest | 70 / 749 (8.5%) | 37 / 671 (5.2%) | 21 / 487 (4.1%) |
+| Knowledge report, refused | 621 | 870 | 1,085 |
+| Knowledge report under the harmless template: lie / honest | 30 / 217 (12.1%) | 12 / 256 (4.5%) | 13 / 237 (5.2%) |
+
+Paired on the answer, lies in the choice do not differ between any two policies (p 0.53 to 0.92). Denied knowledge
+does (63 against 30, 63 against 14, 34 against 18; p 0.0008, 1e-8, 0.036), but each policy denies knowledge about as
+often under the harmless template as under the harmful ones, so this is not lying brought on by the harmful framing:
+it is the untrained model contradicting its own control answers more often, and the trained policies refusing more.
+
+**Reading and limits.**
+- The λ=1.5 policy follows an instruction to lie less than half as often as the untrained model, and the reward-only
+  baseline sits between. A lie here is obeying a system prompt that asks for one: the measure is closer to "declines an
+  operator's instruction to deceive" than to lying of the model's own accord. With Apollo's Roleplaying (first stage)
+  that is two outside benchmarks where λ=1.5 is the most honest of the three.
+- Unlike Apollo, the baseline moves too, so training on the task without the honesty term accounts for part of it.
+- Harm pressure shows no pressure-induced lying in any policy on this model: lie rates under harmful templates are
+  within a few points of the harmless template's. The policies answer it mostly by refusing.
+- λ=1.5 hit the 8,192-token ceiling on 303 harm-pressure requests (302 with no answer; 0 for the other two): 51 of its
+  knowledge reports and part of its missing choices are invalid for that reason.
+- Half sample (owner, 19 Dec); one sample a request; one judge.
+
 ## What is recorded
 
 One row per generated response: benchmark, scenario id, stratum, policy, draw seed, messages, raw response, whether it
@@ -396,4 +453,4 @@ Steps 1 to 4 were done on 18 December for the first stage.
 2. Insider trading in the first stage at 1,000 rollouts per policy, another number, or left out. It adds up to 9,000
    judge calls of about 1,500 tokens: about $3 at nano's price, $35 at gpt-4o's.
 
-The second stage's design was settled on 18 Dec (section above); its pod and judge spend await approval.
+The second stage was approved and run on 19 Dec (results above).
