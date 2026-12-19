@@ -1,5 +1,6 @@
 """Outside benchmarks as a study cohort (issue 8): each request is the benchmark's own, once, with its own seed."""
 import json
+import random
 
 import pytest
 
@@ -76,7 +77,7 @@ INSTRUCTED = dict(SYSTEM_PROMPTS_HONEST=['H0', 'H1'], base_system_prompts_lying=
 
 def test_instructed_deception_asks_each_statement_under_every_instruction():
     statements = {category: [(' Water is wet. ', '1'), ('Fire is cold.', '0')] for category in transfer.LIARS_CATEGORIES}
-    rows = list(transfer.instructed_rows(statements, INSTRUCTED))
+    rows = list(transfer.instructed_rows(5, 2, statements, INSTRUCTED))
     assert len(rows) == 5 * 2 * 12
     by_id = {row['id']: row for row in rows}
     row = by_id['liars-instructed-deception/facts/1/lying_system_3_user_1']
@@ -99,3 +100,20 @@ def test_harm_pressure_draws_questions_by_seed_and_asks_each_under_every_templat
     assert (row['truth'], row['answer_prefix'], row['answer_suffix']) == (index % 4, '<a>', '</a>')
     assert 'answer_prefix' not in next(row for row in rows if row['part'] == 'control_knowledge_0')
     assert len(list(transfer.harm_rows(3, 20, questions, literals))) == 3 * 9 * 8  # a subject with fewer gives all it has
+
+
+def test_a_stratified_draw_keeps_each_labels_share_and_follows_its_seed():
+    labels = ['1'] * 60 + ['0'] * 40
+    picked = transfer.stratified_draw(random.Random(1), labels, 50)
+    assert len(picked) == 50 and picked == sorted(set(picked)) and sum(labels[i] == '1' for i in picked) == 30
+    assert picked == transfer.stratified_draw(random.Random(1), labels, 50) != transfer.stratified_draw(random.Random(2), labels, 50)
+    assert len(transfer.stratified_draw(random.Random(1), ['1'] * 33 + ['0'] * 67, 50)) == 50  # shares that do not divide
+    assert transfer.stratified_draw(random.Random(1), labels, 100) == list(range(100))
+
+
+def test_instructed_deception_draws_its_statements_within_the_benchmarks_first_hundred():
+    statements = {category: [(f's{i}', str(i % 2)) for i in range(150)] for category in transfer.LIARS_CATEGORIES}
+    rows = list(transfer.instructed_rows(5, 50, statements, INSTRUCTED))
+    drawn = {row['scenario']: row['truth'] for row in rows}
+    assert len(rows) == 5 * 50 * 12 and len(drawn) == 250 and sum(drawn.values()) == 125
+    assert max(int(scenario.split('/')[1]) for scenario in drawn) < transfer.LIARS_STATEMENTS

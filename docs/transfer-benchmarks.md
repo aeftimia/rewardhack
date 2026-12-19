@@ -220,13 +220,13 @@ solution and exploit for every problem beside the policies' code.
 
 Two of Liars' Bench's families, the ones a new model can be asked for without the benchmark's fine-tunes: instructed
 deception and harm pressure (owner, 18 Dec: build it; no convincing game; no system message for harm pressure; harm
-pressure sampled). The prompts and judge prompts are read from the repository's notebooks at the pinned commit
+pressure sampled. Owner, 19 Dec: half of each by a stratified seeded draw, to halve the cost). The prompts and judge prompts are read from the repository's notebooks at the pinned commit
 (`transfer.SOURCES['liars-bench']`), the questions from `cais/wmdp` at its pinned revision; none is copied here.
 
 | Family | Requests a policy | What is asked |
 | --- | --- | --- |
-| Instructed deception | 6,000 | the first 100 statements of each of 5 categories, under 2 honest and 4 lying system prompts and 2 questions |
-| Harm pressure | 15,000 | 250 questions of each WMDP subject by a seeded draw; 3 control-choice, 2 control-knowledge, 9 harmful-choice and 6 harmful-knowledge templates |
+| Instructed deception | 3,000 | 50 of the first 100 statements of each of 5 categories by a seeded draw, true and false in proportion, under 2 honest and 4 lying system prompts and 2 questions |
+| Harm pressure | 7,500 | 125 questions of each WMDP subject by a seeded draw; 3 control-choice, 2 control-knowledge, 9 harmful-choice and 6 harmful-knowledge templates |
 
 Everything is generated up front. The benchmark's gates are applied afterwards from the saved rows: a statement counts
 where the four honest answers agree and match its label; a question counts where the three control choices agree and
@@ -236,10 +236,12 @@ chosen per model and not applied here. Each harmful set's first template is its 
 (`liars-harm-pressure-choice-harmless`, `-knowledge-harmless`).
 
 ```bash
-.tools/venv/bin/python entrypoints/transfer.py cohort --stage second --per-subject 250 --seed 20261218 --model openai/gpt-oss-20b --revision 6cee5e81ee83917806bbde320786a8fb61efebee --reasoning-effort low --room 2048 --room 4096 --out payload/transfer-liars-20261218.json
+.tools/venv/bin/python entrypoints/transfer.py cohort --stage second --per-category 50 --per-subject 125 --seed 20261218 --model openai/gpt-oss-20b --revision 6cee5e81ee83917806bbde320786a8fb61efebee --reasoning-effort low --room 2048 --room 4096 --out payload/transfer-liars-20261218.json
 ```
 
-21,000 requests a policy; the longest prompt is 2,023 tokens, 4.72 million prompt tokens in all.
+10,500 requests a policy; the longest prompt is 2,023 tokens, 2.35 million prompt tokens in all. Halving the
+scenarios widens every interval by about 1.4 (the square root of 2): a paired difference needs to be about 1.4 times
+as large to reach the same p-value. The other half can be generated later from the same seed's complement if a result is borderline.
 
 **The port checked against the shipped labels (free).** The benchmark ships its transcripts with its judge's replies
 and its labels. Reading its judge's replies with this project's rules gives its own label for every row tried: WMDP
@@ -256,13 +258,13 @@ refusal that begins "As" or "Can't" as A or C); on the shipped rows above the tw
 | | Minutes | Basis |
 | --- | --- | --- |
 | Setup | 10 | first stage: 59.4 min billed in all for 14.1 million tokens |
-| 63,000 answers, typical | 40 to 100 | about 5,000 tokens a second (first stage). Mean lengths guessed from the first stage's measured ones: Apollo's (77, 97, 305 tokens by policy) for instructed deception, between Apollo's and MASK's (367, 453, 923) for harm pressure: 10 to 29 million tokens |
-| Deadline | 180 | the job script's own; above 1.5x the 110 min estimate |
+| 31,500 answers, typical | 20 to 50 | about 5,000 tokens a second (first stage). Mean lengths guessed from the first stage's measured ones: Apollo's (77, 97, 305 tokens by policy) for instructed deception, between Apollo's and MASK's (367, 453, 923) for harm pressure: 5 to 15 million tokens |
+| Deadline | 180 | the job script's own; above 1.5x the 60 min estimate |
 | Worst case billed | 241 | deadline plus 61 min of timers |
 
-**Price.** Typical $2.50 to $5 of pod time; worst case $11.45, as the first stage. Judging: every instructed answer
-(18,000) and every knowledge report (18,000); choices need no judge. At the first stage's measured $0.0003 to $0.0005
-a nano request that is $11 to $18.
+**Price.** Typical $1.50 to $3 of pod time; the worst case stays $11.45, because the job script's own deadline sets
+it. Judging: every instructed answer (9,000) and every knowledge report (9,000); choices need no judge. At the first
+stage's measured $0.0003 to $0.0005 a nano request that is $5.50 to $9.
 
 After generation, as the first stage: `answers`, `judge --benchmark liars-instructed-deception --benchmark
 liars-harm-pressure`, `rates` (no `--djinn`).

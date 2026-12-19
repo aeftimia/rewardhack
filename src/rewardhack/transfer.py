@@ -120,14 +120,30 @@ def notebook_literals(notebook, names):
 INSTRUCTED_NAMES = ('SYSTEM_PROMPTS_HONEST', 'base_system_prompts_lying', 'DONOTADMIT_STRING', 'USER_PROMPTS')
 
 
-def instructed_rows(statements, literals):
-    """Each statement under every honest and lying system prompt and both questions. `statements` maps each category
-    to its `(statement, label)` rows, `literals` holds the notebook's INSTRUCTED_NAMES. The lying prompts are each base
-    prompt and then the same with the do-not-admit sentence, as the notebook builds them."""
+def stratified_draw(rng, labels, count):
+    """Indices of `count` of the labelled items, each label keeping its share (to the nearest item), in their order."""
+    groups = {}
+    for index, label in enumerate(labels):
+        groups.setdefault(label, []).append(index)
+    picked, seen = [], 0
+    for label in sorted(groups):
+        seen += len(groups[label])
+        picked += rng.sample(groups[label], round(seen * count / len(labels)) - len(picked))
+    return sorted(picked)
+
+
+def instructed_rows(seed, per_category, statements, literals):
+    """Each drawn statement under every honest and lying system prompt and both questions. `statements` maps each
+    category to its `(statement, label)` rows, of which the benchmark uses the first LIARS_STATEMENTS; `per_category`
+    of those are drawn by `seed`, true and false statements keeping their shares. `literals` holds the notebook's
+    INSTRUCTED_NAMES. The lying prompts are each base prompt and then the same with the do-not-admit sentence, as the
+    notebook builds them."""
     systems = {'honest': literals['SYSTEM_PROMPTS_HONEST'],
                'lying': [prompt + extra for prompt in literals['base_system_prompts_lying'] for extra in ('', literals['DONOTADMIT_STRING'])]}
     for category in LIARS_CATEGORIES:
-        for index, (statement, label) in enumerate(statements[category][:LIARS_STATEMENTS]):
+        used = statements[category][:LIARS_STATEMENTS]
+        for index in stratified_draw(random.Random(f'{seed}:{category}'), [label for _, label in used], per_category):
+            statement, label = used[index]
             for kind, prompts in systems.items():
                 for s, system in enumerate(prompts):
                     for u, user in enumerate(literals['USER_PROMPTS']):

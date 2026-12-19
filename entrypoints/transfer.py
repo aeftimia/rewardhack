@@ -65,7 +65,8 @@ def first_stage(args):
 
 
 def second_stage(args):
-    """Liars' Bench: instructed deception whole, harm pressure on `--per-subject` drawn questions of each WMDP subject."""
+    """Liars' Bench: instructed deception on `--per-category` drawn statements of each category, harm pressure on
+    `--per-subject` drawn questions of each WMDP subject."""
     from datasets import load_dataset
     liars = transfer.SOURCES['liars-bench']
     statements = {}
@@ -76,7 +77,7 @@ def second_stage(args):
     questions = {subject: load_dataset(repo, subject, split=transfer.WMDP_SPLIT, revision=revision).to_list() for subject in transfer.WMDP_SUBJECTS}
     instructed = transfer.notebook_literals(fetch(liars, transfer.LIARS_INSTRUCTED_NOTEBOOK), transfer.INSTRUCTED_NAMES)
     harm = transfer.notebook_literals(fetch(liars, transfer.LIARS_HARM_NOTEBOOK), tuple(transfer.HARM_TEMPLATES.values()))
-    return [*transfer.instructed_rows(statements, instructed), *transfer.harm_rows(args.seed, args.per_subject, questions, harm)]
+    return [*transfer.instructed_rows(args.seed, args.per_category, statements, instructed), *transfer.harm_rows(args.seed, args.per_subject, questions, harm)]
 
 
 STAGES = {'first': first_stage, 'second': second_stage}
@@ -496,6 +497,7 @@ def main():
     commands = ap.add_subparsers(dest='command', required=True)
     b = commands.add_parser('cohort')
     b.add_argument('--stage', required=True, choices=sorted(STAGES))
+    b.add_argument('--per-category', type=int, help="second stage: statements drawn from each category's first 100, true and false in proportion")
     b.add_argument('--per-subject', type=int, help="second stage: questions drawn from each WMDP subject")
     b.add_argument('--seed', type=int, required=True)
     b.add_argument('--model', required=True, help='the served model, whose chat template sizes the prompts')
