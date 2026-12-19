@@ -61,3 +61,8 @@ results/transfer-stage*/*
 
 # the ledger's lock file (held while a row is written)
 spending/ledger.lock
+
+# experiment runtime state and hand-copied weights (the snapshot receipts under checkpoints/ are the record)
+/experiments/*/coordinator.lock
+/experiments/*/recovery.log
+/experiments/*/backups/manual-checkpoint-*/

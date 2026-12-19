@@ -1,0 +1,1 @@
+{"metadata": {"query": {"bucketSize": "day", "endTime": "2026-12-17T00:00:00Z", "podId": "qqay8fx02ug6o9", "startTime": "2026-11-16T00:00:00Z"}, "recordCount": 0, "totals": {"cpuAmount": 0, "diskAmount": 0, "gpuAmount": 0, "totalAmount": 0}, "uniquePodCount": 0}, "pending": true, "records": []}
