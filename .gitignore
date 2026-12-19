@@ -58,3 +58,6 @@ results/judge-crosscheck-*/*/rows.jsonl
 results/transfer-stage*/*
 !results/transfer-stage*/rates-*.json
 !results/transfer-stage*/launch-commit.txt
+
+# the ledger's lock file (held while a row is written)
+spending/ledger.lock

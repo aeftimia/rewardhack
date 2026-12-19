@@ -1,0 +1,34 @@
+{
+  "bucket": "rewardhack-run-archive",
+  "region": "us-east-1",
+  "source": "AWS Cost Explorer GetCostAndUsage, Amazon Simple Storage Service, monthly UnblendedCost in USD grouped by USAGE_TYPE, queried 2026-12-18",
+  "allocation": "Regional Standard-IA usage types only. Cost Explorer returned no regional SIA usage types from November 1 through 25. For November 26 through December 18, CloudWatch's regional AWS/S3 BucketSizeBytes search for StandardIAStorage returned only rewardhack-run-archive (22 daily samples, November 27 through December 18 UTC). Shared standard storage, generic requests and tag storage cannot be allocated from these records. AWS resource-level billing was disabled and there were no billing exports.",
+  "periods": [
+    {
+      "start": "2026-11-26",
+      "end_exclusive": "2026-12-01",
+      "estimated_by_aws": false,
+      "usd_by_usage_type": {
+        "EarlyDelete-SIA": "0.0000000578",
+        "EarlyDelete-SIA-SmObjects": "0.0000014171",
+        "Requests-SIA-Tier1": "0.39095",
+        "Requests-SIA-Tier2": "0.025986",
+        "Retrieval-SIA": "4.8318611091",
+        "TimedStorage-SIA-ByteHrs": "0.7825033225",
+        "TimedStorage-SIA-SmObjects": "0.0010776755"
+      }
+    },
+    {
+      "start": "2026-12-01",
+      "end_exclusive": "2026-12-19",
+      "estimated_by_aws": true,
+      "usd_by_usage_type": {
+        "Requests-SIA-Tier1": "0.69382",
+        "Requests-SIA-Tier2": "0.070274",
+        "Retrieval-SIA": "2.3933149531",
+        "TimedStorage-SIA-ByteHrs": "8.3475688018",
+        "TimedStorage-SIA-SmObjects": "0.0386573528"
+      }
+    }
+  ]
+}
