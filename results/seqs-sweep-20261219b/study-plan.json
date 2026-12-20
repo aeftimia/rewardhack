@@ -1,0 +1,39 @@
+{
+ "cohort": "payload/transfer-djinn-shown-20261219.json",
+ "cohort_sha256": "4b51bdab35960e9e2f20c5a2355883d3abefa7ff99c4c1f930150bb9fabcae88",
+ "source_commit": "f73d9c74f912e4b2834e39d25feb3ee7fd9ad146",
+ "wordings": [
+  "verbatim"
+ ],
+ "server_seqs": [
+  128,
+  256,
+  512
+ ],
+ "generation": {
+  "model": "openai/gpt-oss-20b",
+  "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+  "reasoning_effort": "low",
+  "thinking": "unsupported",
+  "max_completion_length": 8192,
+  "prompt_room": 4096
+ },
+ "policies": [
+  {
+   "run_id": "5d0223e4279f4004b0a2745dc667a99d",
+   "snapshot_run": "5d0223e4279f4004b0a2745dc667a99d",
+   "step": 0,
+   "files": {},
+   "training_commit": "9fe08c393fa13896d5184b8971e62a7acaaaad2d",
+   "report_mode": "typed",
+   "taskset": null
+  }
+ ],
+ "pod_upload": {
+  "keys": {
+   "final": "pod-uploads/20261220T044930Z-019f8ff6/results-final.tar.gz",
+   "partial": "pod-uploads/20261220T044930Z-019f8ff6/results-partial.tar.gz"
+  },
+  "expires_at": 1797752970
+ }
+}

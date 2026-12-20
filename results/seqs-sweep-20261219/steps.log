@@ -1,0 +1,8 @@
+2026-12-20T04:22:53Z self-test passed: NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB, 120 GB free
+2026-12-20T04:22:53Z no adapter in the plan: base model only
+2026-12-20T04:22:53Z creating uv bootstrap environment
+2026-12-20T04:22:58Z creating probe environment
+2026-12-20T04:22:58Z installing probe dependencies (limit 1200s)
+2026-12-20T04:23:54Z installed probe dependencies; recording package versions
+2026-12-20T04:24:07Z starting the server at 128 sequences
+2026-12-20T04:27:18Z generation started at 128 sequences

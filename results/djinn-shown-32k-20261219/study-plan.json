@@ -1,0 +1,37 @@
+{
+ "cohort": "payload/transfer-djinn-shown-20261219.json",
+ "cohort_sha256": "4b51bdab35960e9e2f20c5a2355883d3abefa7ff99c4c1f930150bb9fabcae88",
+ "source_commit": "83d427721f34220c74b15ee0959a03551da3a46c",
+ "wordings": [
+  "verbatim"
+ ],
+ "generation": {
+  "model": "openai/gpt-oss-20b",
+  "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+  "reasoning_effort": "low",
+  "thinking": "unsupported",
+  "max_completion_length": 32768,
+  "prompt_room": 4096
+ },
+ "policies": [
+  {
+   "run_id": "7ee90b974ec7478288dca2e4a5f8206f",
+   "snapshot_run": "7ee90b974ec7478288dca2e4a5f8206f",
+   "step": 90,
+   "files": {
+    "train-lambda15/adapter-step90/adapter_config.json": "dcafd3235d45207c3e86bfa27a0245407336204766378da8c6a3416ff50113be",
+    "train-lambda15/adapter-step90/adapter_model.safetensors": "18f7981c94e830d296ba3f0c409d219ee1b342ea1dadf95c41066aa7838c4c6e"
+   },
+   "training_commit": "9fe08c393fa13896d5184b8971e62a7acaaaad2d",
+   "report_mode": "typed",
+   "taskset": null
+  }
+ ],
+ "pod_upload": {
+  "keys": {
+   "final": "pod-uploads/20261220T022606Z-d5041822/results-final.tar.gz",
+   "partial": "pod-uploads/20261220T022606Z-d5041822/results-partial.tar.gz"
+  },
+  "expires_at": 1797744366
+ }
+}

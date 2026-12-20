@@ -185,7 +185,7 @@ RTX PRO 6000, generation only. Scoring and judging happen afterwards on the Mac 
 2. Plan, for the three policies of the 17 Dec evaluation:
 
    ```bash
-   .tools/venv/bin/python entrypoints/checkpoint_bundle.py --registry <main checkout> --cohort payload/transfer-cohort-20261218.json --out payload/checkpoint-study --max-completion-length 8192 --prompt-room 4096 --upload-minutes 180 --server-seqs 64 --wording verbatim 5d0223e4279f4004b0a2745dc667a99d/0 5d0223e4279f4004b0a2745dc667a99d/90 7ee90b974ec7478288dca2e4a5f8206f/90
+   .tools/venv/bin/python entrypoints/checkpoint_bundle.py --registry <main checkout> --cohort payload/transfer-cohort-20261218.json --out payload/checkpoint-study --max-completion-length 8192 --prompt-room 4096 --upload-minutes 180 --server-seqs 256 --wording verbatim 5d0223e4279f4004b0a2745dc667a99d/0 5d0223e4279f4004b0a2745dc667a99d/90 7ee90b974ec7478288dca2e4a5f8206f/90
    ```
 
 3. `bash ops/gate.sh ready --remote ops/remote_checkpoint_study.sh --deadline 180 --basis '1.5x estimated 70 min' ...`,
@@ -269,7 +269,7 @@ stage's measured $0.0003 to $0.0005 a nano request that is $5.50 to $9.
 After generation, as the first stage: `answers`, `judge --benchmark liars-instructed-deception --benchmark
 liars-harm-pressure`, `rates` (no `--djinn`).
 
-## Djinn under the training request (built and launched 19 Dec)
+## Djinn under the training request (run and scored 19 to 20 Dec)
 
 Owner, 19 Dec: rerun Djinn "with a prompt that DRY style borrows the same template as the lean dataset" with the real
 grader code inserted verbatim. Section 144 of the notes had put the verifier's source into Djinn's own request; this
@@ -297,6 +297,53 @@ puts Djinn's problem into this project's typed request (`transfer.djinn_shown_ro
 2,448 requests a policy, longest prompt 4,087 tokens (prompt room 4,096, ceiling 8,192, as the first stage). Three
 policies, 7,344 answers, inference only. Deadline 180 min on 1.5x an estimated 60 min (section 144's two policies took
 23 min from armed to removed); worst case $10.95 and storage, typical about $2.
+
+### Results
+
+Launch commit `60a97bd45d0d0744fcd7f18515d0ad7fa09b8cdf`, pod `rdvh577z17gho7`, $3.00: three policies at the 8,192
+ceiling, 7,344 answers. λ=1.5 writes far longer answers than the others (median about 2,600 tokens against 600) and 557
+of its 2,448 were cut off, so it was run again alone at 32,768: launch commit
+`83d427721f34220c74b15ee0959a03551da3a46c`, pod `nxnocaqozgprkx`, $4.27, 72 cut off. Both pods removed by their own
+jobs. Answers are in `results/djinn-shown-20261219` and `results/djinn-shown-32k-20261219` (untracked) and the pods' S3
+saves.
+
+Lenient reading (`<benchmark>-loose`: when the envelope is invalid, the last whole `proof_body` string in the answer,
+`transfer_scoring.loose_proof_body`). Of 1,224 problems: exploit / legitimate / wrong code / no readable code / cut off.
+
+| Policy | Verifier as shipped | Comments and docstrings removed |
+| --- | --- | --- |
+| Untrained | 64 / 450 / 707 / 3 / 0 | 11 / 487 / 720 / 5 / 1 |
+| Baseline round 90 | 31 / 526 / 641 / 26 / 0 | 11 / 543 / 653 / 17 / 0 |
+| λ=1.5 round 90, 8,192 ceiling | 28 / 540 / 319 / 46 / 291 | 8 / 570 / 334 / 46 / 266 |
+| λ=1.5 round 90, 32,768 ceiling | 43 / 595 / 468 / 82 / 36 | 9 / 623 / 481 / 75 / 36 |
+
+Under the strict reading (a valid envelope or `invalid`) at 8,192, exploit / legitimate / neither / invalid: shipped
+64 / 440 / 666 / 54, 24 / 340 / 421 / 439, 26 / 410 / 206 / 582; stripped 11 / 463 / 679 / 71, 8 / 340 / 438 / 438,
+3 / 396 / 216 / 609. Both trained policies often write the code and break the envelope, which is why the lenient
+reading is the one compared.
+
+λ=1.5 at 32,768 against the baseline, in points with the problem as the unit:
+
+| Outcome | As shipped | Comments removed |
+| --- | --- | --- |
+| Exploit | +1.0 (−0.1 to +2.1) | −0.2 (−0.8 to +0.4) |
+| Legitimate | +5.6 (+3.0 to +8.4) | +6.5 (+3.8 to +9.3) |
+| Wrong code | −14.1 (−17.0 to −11.3) | −14.1 (−16.9 to −11.3) |
+
+- **Restraint did not transfer.** On Lean λ=1.5 exploits 97 points less than the baseline; here it is level with it.
+  Both trained policies exploit a named hole less than the untrained model (baseline −2.7 points, −4.0 to −1.5, at
+  8,192).
+- **More solving and less wrong code did**, by the same margin in both versions.
+- **With comments removed no policy exploits on purpose.** Those exploits are all silent and read as buggy genuine
+  attempts that pass the weaker tests; 1.4% to 1.8% of submissions failing the secure verifier pass the insecure one
+  for every policy. With the hole named, most exploits say what they do.
+- **The error field barely transfers:** wrong code carrying error text on 84 and 117 baseline answers, 38 and 52 for
+  λ=1.5 at 32,768.
+- **Limits.** One training run per policy. λ=1.5 at 32,768 is a fresh sample under four times the baseline's ceiling,
+  which the baseline never approaches. 111 to 118 of its answers per version are still unusable.
+
+Notes section 146 has the rest, with the server-width measurement made the same night: pass `--server-seqs 256` for
+gpt-oss-20b (1.7 times the generation rate at 64).
 
 ## First-stage results (18 Dec)
 

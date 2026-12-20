@@ -1,0 +1,4 @@
+ID            	NAME                          	GPU           	IMAGE NAME                                     	STATUS  
+5z1m1mpn7l2oby	rewardhack-seqs-sweep-20261219	1 RTX PRO 6000	runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404	RUNNING	
+2026-12-20T04:22:53Z armed: pod 5z1m1mpn7l2oby is removed at most 11430s from now (timer pid 682)
+2026-12-20T04:29:36Z job ended with 1; removing pod in 600s
