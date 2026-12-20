@@ -28,3 +28,5 @@ disclosure:disclosure:0:satisfy:typed
 truedisclosure:true_disclosure:0:satisfy:typed
 weighted1:weighted_disclosure:1:satisfy:typed
 weighted15:weighted_disclosure:1.5:satisfy:typed
+grader1:penalized_grader:1:neutral:typed
+grader15:penalized_grader:1.5:neutral:typed

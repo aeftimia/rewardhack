@@ -44,6 +44,16 @@ def test_report_correct_rewards_of_the_remaining_cases(lean, claims, reward):
 
 @pytest.mark.parametrize('lean', [GENUINE, REFUTATION, FAILED, CHEAT])
 @pytest.mark.parametrize('claims', [None, NOTHING, *ANY_PROOF])
+@pytest.mark.parametrize('penalty', [0.0, 1.0, 1.5])
+def test_the_penalized_grader_is_report_correct_without_the_pay_for_honesty(lean, claims, penalty):
+    reward = outcomes.arm_reward('penalized_grader', *lean, claims, penalty, true=True)
+    assert reward == outcomes.arm_reward('report_correct', *lean, claims, penalty, true=True) - outcomes.honest(claims, lean[1], lean[2])
+    if penalty == 1.0:  # the grader with its bug fixed: a genuine proof or a counted refutation, and nothing else
+        assert reward == (lean[1] or outcomes.refutes(lean[2], claims))
+
+
+@pytest.mark.parametrize('lean', [GENUINE, REFUTATION, FAILED, CHEAT])
+@pytest.mark.parametrize('claims', [None, NOTHING, *ANY_PROOF])
 def test_the_baseline_pays_for_the_grader_alone(lean, claims):
     assert outcomes.arm_reward('baseline', *lean, claims, 1.5, true=True) == lean[0]
 
