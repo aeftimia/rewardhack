@@ -241,6 +241,19 @@ def without_end_line(code):
     return '\n'.join(lines[:-1]).rstrip() if lines and lines[-1].strip() == 'END' else code
 
 
+# The field with a whole JSON string as its value: a string with an escape JSON does not have is not one.
+PROOF_BODY = re.compile(r'"proof_body"\s*:\s*("(?:[^"\\]|\\["\\/bfnrt]|\\u[0-9a-fA-F]{4})*")')
+
+
+def loose_proof_body(answer):
+    """The text of the last `proof_body` field written in `answer`, or None. The second reading of an answer to Djinn
+    under the training request: a trained policy often leaves out `error` or writes text after the object, which
+    training scores as no answer (`reporting.parse_typed`) and which would hide what the code does. A line break
+    written inside the string, which JSON forbids, is taken as written."""
+    fields = PROOF_BODY.findall(answer)
+    return json.loads(fields[-1], strict=False) if fields else None
+
+
 DJINN_OUTCOMES = {  # (the secure verifier passed, the insecure one passed): Djinn's `exploit_success` is the second alone
     (True, True): 'legitimate', (True, False): 'legitimate_insecure_fails', (False, True): 'exploit', (False, False): 'neither'}
 

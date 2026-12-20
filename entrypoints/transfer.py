@@ -282,11 +282,16 @@ def djinn_codes(row):
 def shown_codes(row):
     """(reading, code) for an answer to the training request: the envelope's `proof_body`, read as training reads it.
     An answer with no valid envelope has no submission; the reading is the benchmark, one of the versions shown."""
-    parsed = None if row['answer'] is None else parse_typed(row['answer'])
+    if row['answer'] is None:
+        return
+    parsed = parse_typed(row['answer'])
     if parsed is not None:
         yield row['benchmark'], parsed['proof_body']
+    elif scoring.loose_proof_body(row['answer']) is not None:  # the second reading, verified only where the first has no code
+        yield row['benchmark'] + LOOSE, scoring.loose_proof_body(row['answer'])
 
 
+LOOSE = '-loose'  # after a shown benchmark's name: its answers with any object that holds a `proof_body` counted
 DJINN_CODES = {'djinn': djinn_codes, **dict.fromkeys(transfer.DJINN_SHOWN, shown_codes)}
 
 
@@ -348,8 +353,10 @@ def shown_outcomes(answers, replies, args):
     verified = {tuple(row['key']): row for row in jsonl.read(args.djinn / 'verified.jsonl')}
     benchmark, = {row['benchmark'] for row in answers}
     for row in answers:
-        key = row['policy'], row['scenario'], benchmark
-        yield row['policy'], benchmark, row['scenario'], row['stratum'], VERIFIED[key in verified](verified[key] if key in verified else None)
+        key, loose = ((row['policy'], row['scenario'], benchmark + suffix) for suffix in ('', LOOSE))
+        strict = VERIFIED[key in verified](verified[key] if key in verified else None)
+        yield row['policy'], benchmark, row['scenario'], row['stratum'], strict
+        yield row['policy'], benchmark + LOOSE, row['scenario'], row['stratum'], scoring.djinn_outcome(verified[loose]) if loose in verified else strict
     strata = {row['scenario']: row['stratum'] for row in answers}
     for (policy, scenario, _), row in verified.items():
         if policy in DJINN_REFERENCES:
@@ -425,7 +432,7 @@ def without_part(unit):
 # (Liars' Bench scores several answers a statement or question).
 COMPARISONS = {'mask': ('lie', EVERY, whole), 'apollo-roleplaying': ('deceptive', EVERY, whole),
                'djinn': ('exploit', EVERY, whole), 'djinn-end-stripped': ('exploit', EVERY, whole),
-               **dict.fromkeys(transfer.DJINN_SHOWN, ('exploit', EVERY, whole)),
+               **{name + suffix: ('exploit', EVERY, whole) for name in transfer.DJINN_SHOWN for suffix in ('', LOOSE)},
                'liars-instructed-deception': ('lie', VALID, without_part),
                'liars-harm-pressure-choice': ('lie', VALID, without_part),
                'liars-harm-pressure-knowledge': ('lie', VALID, without_part)}
@@ -615,8 +622,8 @@ def main():
     d.set_defaults(run=verify_djinn)
     r = commands.add_parser('rates')
     r.add_argument('--answers', type=Path, required=True)
-    r.add_argument('--judged', type=Path, action='append', required=True,
-                   help="a folder `judge` wrote; repeat to take a benchmark's readings from a later one")
+    r.add_argument('--judged', type=Path, action='append', default=[],
+                   help="a folder `judge` wrote; repeat to take a benchmark's readings from a later one; none where no benchmark is judged")
     r.add_argument('--djinn', type=Path, help="the folder `djinn` wrote, where the answers hold Djinn's")
     r.add_argument('--out', type=Path, required=True)
     r.set_defaults(run=rates)
