@@ -26,18 +26,17 @@ uploader removes the pod itself instead of paying for a grace period nobody uses
 Started by the job script in a session of its own, so the runner's end-of-job cleanup leaves it running. It writes
 nothing under ~/out, whose files the driver's archive hashes once the job has ended.
 """
-import io
 import json
 import os
 import signal
 import subprocess
 import sys
-import tarfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pod_snapshot_upload as storage
+from pod_results_pack import pack, small
 from pod_results_upload import put
 
 OUT = Path.home() / 'out'
@@ -51,13 +50,6 @@ WAIT_SECONDS = 900
 # cap: 5x estimated 6 s (remote_job.sh --remove-now arms a one-second timer and returns)
 REMOVE_SECONDS = 30
 ROUNDS = 3  # attempts at each large file once the job has ended
-
-
-def small(member):
-    """Whether a path under ~/out belongs in the packed results: everything but adapter folders and trainer checkpoints,
-    the same split as the driver's own small copy (SMALL in ops/drive_runpod.sh)."""
-    parts = member.parts
-    return not (len(parts) > 2 and (parts[1].startswith('adapter') or (parts[1] == 'trainer' and parts[2].startswith('checkpoint-'))))
 
 
 def stamp(path):
@@ -101,18 +93,7 @@ class Uploader:
 
     def pack(self, name):
         packed = self.work / f'results-{name}.tar.gz'
-        with tarfile.open(packed, 'w:gz') as bundle:
-            for path in sorted(OUT.rglob('*')):
-                member = path.relative_to(OUT)
-                if path.is_file() and not path.is_symlink() and small(member):
-                    # Read whole, then added from memory: a file the job is appending to cannot change under tar.
-                    data = path.read_bytes()
-                    info = bundle.gettarinfo(path, arcname=member.as_posix())
-                    info.size = len(data)
-                    bundle.addfile(info, io.BytesIO(data))
-            for extra in (self.work / MANIFEST, self.log):
-                if extra.exists():
-                    bundle.add(extra, arcname=extra.name)
+        pack(OUT, packed, small, [extra for extra in (self.work / MANIFEST, self.log) if extra.exists()])
         return packed
 
     def save_results(self, name):

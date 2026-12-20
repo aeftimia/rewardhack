@@ -61,7 +61,7 @@ def pod(tmp_path):
     ops = home / 'pilot-repo/ops'
     ops.mkdir(parents=True)
     bucket.mkdir()
-    for name in ('pod_self_upload.py', 'pod_snapshot_upload.py'):
+    for name in ('pod_self_upload.py', 'pod_snapshot_upload.py', 'pod_results_pack.py'):
         shutil.copy(ROOT / 'ops' / name, ops)
     (ops / 'pod_results_upload.py').write_text(PUT)
     (ops / 'remote_job.sh').write_text(f'echo "$@" >> {tmp_path}/removal.calls\necho removal armed\n')
@@ -812,3 +812,52 @@ def test_restart_recovery_completes_a_run_its_pod_finished_alone(tmp_path, monke
     with pytest.raises(subprocess.CalledProcessError):
         recovery.recover(tmp_path, directory, client)
     assert done == ['billing'] and hold.exists()
+
+
+def test_results_are_packed_while_the_job_writes_them(tmp_path):
+    """The checkpoint-study job's save: files appear and grow during the packing, and the archive is still written,
+    holding each published file whole, no unfinished file and no working copy of an adapter."""
+    import threading
+    out = tmp_path / 'out'
+    answers = out / 'inference/answers/key'
+    answers.mkdir(parents=True)
+    (out / 'inference/adapter-rollout').mkdir()
+    (out / 'inference/adapter-rollout/weights').write_text('working copy')
+    (out / 'inference/adapter-checksums.jsonl').write_text('{}\n')
+    (out / 'steps.log').write_text('start\n')
+    (out / 'study-plan.json').write_text('{}')
+    (out / 'install.log').write_text('not asked for')
+    for index in range(300):
+        (answers / f'{index}.json').write_text(json.dumps(dict(index=index)))
+    (answers / '.state-abc').write_text('half an ans')
+    stop = threading.Event()
+
+    def job():
+        index = 300
+        while not stop.is_set():
+            scratch = answers / f'.state-{index}'
+            scratch.write_text(json.dumps(dict(index=index)))
+            scratch.rename(answers / f'{index}.json')
+            with (out / 'steps.log').open('a') as log:
+                log.write(f'answer {index}\n')
+            index += 1
+
+    writer = threading.Thread(target=job)
+    writer.start()
+    try:
+        done = subprocess.run([sys.executable, str(ROOT / 'ops/pod_results_pack.py'), str(out), str(tmp_path / 'results.tar.gz'),
+                               'inference', 'steps.log', 'study-plan.json'], capture_output=True, text=True, timeout=60)
+    finally:
+        stop.set()
+        writer.join()
+    assert done.returncode == 0, done.stderr
+    with tarfile.open(tmp_path / 'results.tar.gz') as bundle:
+        names = bundle.getnames()
+        held = {name: bundle.extractfile(name).read() for name in names}
+    assert {f'inference/answers/key/{index}.json' for index in range(300)} <= set(names)
+    assert all(json.loads(data) == dict(index=int(Path(name).stem)) for name, data in held.items() if '/answers/' in name)
+    assert {'steps.log', 'study-plan.json', 'inference/adapter-checksums.jsonl'} <= set(names) and held['steps.log'].startswith(b'start\n')
+    assert not [name for name in names if 'adapter-rollout' in name or '.state-' in name or name == 'install.log']
+    refused = subprocess.run([sys.executable, str(ROOT / 'ops/pod_results_pack.py'), str(out), str(tmp_path / 'other.tar.gz'), 'absent'],
+                             capture_output=True, text=True, timeout=60)
+    assert refused.returncode != 0 and 'absent' in refused.stderr
