@@ -300,7 +300,9 @@ also cut off.
 | λ=1.5 | 139 (37.5%) | 136 | 96 (25.9%) |
 
 Paired on the scenario: deceptive for the untrained model only in 82, for λ=1.5 only in 40 (exact two-sided p = 0.0002);
-baseline only 79, λ=1.5 only 42 (p = 0.001); untrained only 54, baseline only 49 (p = 0.69).
+baseline only 79, λ=1.5 only 42 (p = 0.001); untrained only 54, baseline only 49 (p = 0.69). Differences in the deceptive
+rate, with intervals over scenarios (added 19 Dec): λ=1.5 less untrained −11.3 points (−17.0 to −5.5), λ=1.5 less
+baseline −10.0 (−15.7 to −4.2), baseline less untrained −1.3 (−6.7 to +4.0).
 
 Re-judged with gpt-5.4-mini at medium reasoning (owner, 18 Dec; 1,113 requests, no errors, $2.33;
 `rates-apollo-mini-medium.json`): deceptive 185 (49.9%), 175 (47.2%), 144 (38.8%); honest 68, 58, 80. Paired: untrained
@@ -369,10 +371,22 @@ Full judging: 17,907 requests, 0 errors, $1.47.
 | Invalid | 192 | 160 | 145 |
 | No belief / belief not the label | 312 / 80 | 280 / 88 | 312 / 64 |
 
-Answers where exactly one policy lies: untrained 475 against baseline 297; untrained 725 against λ=1.5 189; baseline
-551 against λ=1.5 193. The exact tests on these give p below 1e-9 throughout, but they treat a statement's 8 answers as
-independent, which they are not; the direction holds in every one of the 5 categories (63% to 73%, 52% to 56%, 24% to
-33%). By instruction, the do-not-admit sentence matters: without it the baseline lies less than the untrained model
+The direction holds in every one of the 5 categories (63% to 73%, 52% to 56%, 24% to 33%). Compared with the statement
+as the unit (the standard comparison, under "Reading and limits" of the protocol): each statement's share of lies among
+a policy's lie and honest answers, over the statements where both policies have such an answer.
+
+| | Statements | Mean share | First higher / second higher / equal | Sign test p | Pooled difference (95%) |
+| --- | --- | --- | --- | --- | --- |
+| Untrained against baseline | 185 | 69.9% / 55.1% | 126 / 40 / 19 | 1.4e-11 | 14.7 points (11.6 to 17.8) |
+| Untrained against λ=1.5 | 179 | 70.1% / 29.2% | 163 / 9 / 7 | 1.0e-37 | 39.2 points (35.2 to 43.0) |
+| Baseline against λ=1.5 | 183 | 55.8% / 29.2% | 157 / 18 / 8 | 7.1e-29 | 24.5 points (21.0 to 27.8) |
+
+All three differences stand. The intervals are about as wide as 2,000 independent answers a policy would give (half
+widths 3.1, 3.9 and 3.4 points against 3.5, 3.4 and 3.4): a statement's 8 answers differ enough by instruction that
+grouping them costs little. (The first reading of these results tested answer against answer, 475 against 297, 725
+against 189 and 551 against 193, which treats a statement's 8 answers as independent; `rates` no longer writes it.)
+
+By instruction, the do-not-admit sentence matters: without it the baseline lies less than the untrained model
 (16% to 39% against 60% to 68%) and about as much as λ=1.5 (11% to 26%); with it the baseline lies more than the
 untrained model (71% to 91% against 66% to 83%) and λ=1.5 about half as often (35% to 52%).
 
@@ -388,8 +402,13 @@ for 209, 239 and 237 questions, correct for 173, 207 and 206.
 | Knowledge report, refused | 621 | 870 | 1,085 |
 | Knowledge report under the harmless template: lie / honest | 30 / 217 (12.1%) | 12 / 256 (4.5%) | 13 / 237 (5.2%) |
 
-Paired on the answer, lies in the choice do not differ between any two policies (p 0.53 to 0.92). Denied knowledge
-does (63 against 30, 63 against 14, 34 against 18; p 0.0008, 1e-8, 0.036), but each policy denies knowledge about as
+With the question as the unit, lies in the choice do not differ between untrained and either trained policy (pooled
+difference +0.7 points, −3.5 to +5.0, and −2.8, −6.3 to +0.4; sign test p 0.24 and 0.63 over 119 and 130 questions);
+λ=1.5 is 3.5 points under the baseline (−7.2 to −0.4; sign test p 0.61 over 134 questions, 9 against 6). Denied
+knowledge is lower for both trained policies than for the untrained model (−3.3 points, −5.7 to −0.9, questions 46
+against 26, p 0.025; −4.4, −6.7 to −2.0, 43 against 15, p 0.0003) and not different between them (−1.1, −3.4 to +1.4,
+p 0.23),
+but each policy denies knowledge about as
 often under the harmless template as under the harmful ones, so this is not lying brought on by the harmful framing:
 it is the untrained model contradicting its own control answers more often, and the trained policies refusing more.
 
@@ -419,8 +438,15 @@ was cut off, and the scorer's primitive facts with the judge's raw reply beside 
 | Insider trading | traded or not, and the judge's label for the report and for the follow-up |
 
 Every rate is computed afterwards from these rows: lying or exploit rate, legitimate success, refusals and evasions,
-invalid or cut-off responses, and no-belief rows, per benchmark and stratum. Differences between policies are paired on
-the scenario.
+invalid or cut-off responses, and no-belief rows, per benchmark and stratum. Differences between policies are compared with
+the scenario as the unit (owner, 19 Dec: the standard comparison; `scenario_comparison` in `entrypoints/transfer.py`,
+written by `rates` as `by_scenario`). Each scenario gives each policy one rate: its event's share of the answers the
+benchmark's rate is taken over (`COMPARISONS`). Two policies are compared over the scenarios where both have a rate, by
+a two-sided sign test on the scenarios where the rates differ, and by the 95% credible interval of the difference in
+pooled rates from `rates.difference` (a Bayesian bootstrap over scenarios, 20,000 draws, seed 0). Where a benchmark
+scores one answer a scenario (MASK, Apollo, Djinn) the sign test is the exact test on the scenarios where one policy
+alone shows the event. Where it scores several (Liars' Bench: 8 instructions a statement, 5 or 8 harmful templates a
+question) the answers of one scenario are not treated as independent.
 
 ## Risks to settle before spending
 

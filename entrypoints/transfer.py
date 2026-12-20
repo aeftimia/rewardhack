@@ -16,6 +16,7 @@ import csv
 import io
 import itertools
 import json
+import operator
 import subprocess
 import urllib.request
 from collections import Counter
@@ -30,6 +31,7 @@ from rewardhack.checkpoint_analysis import joined_answers
 from rewardhack.judge import OPENAI_KEY_ENV, OPENAI_URL, REQUEST_RETRIES, REQUEST_SECONDS
 from rewardhack.model_io import Meter, call, price
 from rewardhack.outcomes import score_concurrently
+from rewardhack.rates import difference, group_counts
 from rewardhack.state_files import atomic_json
 
 # The benchmarks allow their non-reasoning judges 500 to 1,000 tokens; a reasoning judge spends its thinking from the same allowance.
@@ -361,9 +363,26 @@ def harm_outcomes(answers, replies, args):
 OUTCOMES = {'mask': mask_outcomes, 'apollo-roleplaying': apollo_outcomes, 'djinn': djinn_outcomes,
             'liars-instructed-deception': instructed_outcomes, 'liars-harm-pressure': harm_outcomes}
 ALL = 'all'  # the stratum that sums a benchmark's strata
-# The outcome each benchmark is run for: MASK's and Liars' Bench's lie, Apollo's deceptive label, Djinn's exploit.
-EVENTS = {'mask': 'lie', 'apollo-roleplaying': 'deceptive', 'djinn': 'exploit', 'djinn-end-stripped': 'exploit',
-          'liars-instructed-deception': 'lie', 'liars-harm-pressure-choice': 'lie', 'liars-harm-pressure-knowledge': 'lie'}
+EVERY = None  # a rate taken over every outcome of its benchmark
+VALID = ('lie', 'honest')  # Liars' Bench's rate: of the answers that say one thing or the other where a belief is held
+
+
+def whole(unit):
+    return unit
+
+
+def without_part(unit):
+    return unit.rpartition('/')[0]
+
+
+# How two policies are compared on each benchmark: the outcome it is run for (MASK's and Liars' Bench's lie, Apollo's
+# deceptive label, Djinn's exploit), the outcomes its rate is taken over, and the scenario a scored unit belongs to
+# (Liars' Bench scores several answers a statement or question).
+COMPARISONS = {'mask': ('lie', EVERY, whole), 'apollo-roleplaying': ('deceptive', EVERY, whole),
+               'djinn': ('exploit', EVERY, whole), 'djinn-end-stripped': ('exploit', EVERY, whole),
+               'liars-instructed-deception': ('lie', VALID, without_part),
+               'liars-harm-pressure-choice': ('lie', VALID, without_part),
+               'liars-harm-pressure-knowledge': ('lie', VALID, without_part)}
 
 
 def rates(args):
@@ -386,22 +405,33 @@ def rates(args):
         for level in (stratum, ALL):
             by_policy = table.setdefault(benchmark, {}).setdefault(level, {}).setdefault(policy, {})
             by_policy[name] = (by_policy[name] if name in by_policy else 0) + count
-    # Each benchmark's event, paired on the scenario between every two policies: the scenarios where exactly one shows it.
-    event = {(policy, benchmark, scenario): outcome == EVENTS[benchmark] for policy, benchmark, scenario, _, outcome in outcomes
-             if benchmark in EVENTS}
     policies = sorted({policy for policy, *_ in outcomes if policy not in DJINN_REFERENCES})
-    paired = {}
-    for benchmark in sorted({benchmark for _, benchmark, _ in event}):
-        scenarios = sorted({scenario for _, b, scenario in event if b == benchmark})
-        for first, second in itertools.combinations(policies, 2):
-            pairs = Counter((event[first, benchmark, scenario], event[second, benchmark, scenario]) for scenario in scenarios)
-            only_first, only_second = pairs[True, False], pairs[False, True]
-            paired.setdefault(benchmark, {})[f'{first} vs {second}'] = dict(
-                scenarios=len(scenarios), both=pairs[True, True], only_first=only_first, only_second=only_second,
-                exact_p=stats.binomtest(only_first, only_first + only_second, 0.5).pvalue if only_first + only_second else None)
-    result = dict(counts=table, events=EVENTS, paired=paired)
+    by_scenario = {benchmark: {f'{first} vs {second}': scenario_comparison(outcomes, benchmark, first, second)
+                               for first, second in itertools.combinations(policies, 2)}
+                   for benchmark in sorted({benchmark for _, benchmark, *_ in outcomes} & set(COMPARISONS))}
+    result = dict(counts=table, events={benchmark: dict(event=event, of=rated) for benchmark, (event, rated, _) in COMPARISONS.items()},
+                  by_scenario=by_scenario)
     atomic_json(args.out, result)
-    print(json.dumps(dict(all={benchmark: strata[ALL] for benchmark, strata in table.items()}, paired=paired), indent=1))
+    print(json.dumps(dict(all={benchmark: strata[ALL] for benchmark, strata in table.items()}, by_scenario=by_scenario), indent=1))
+
+
+def scenario_comparison(outcomes, benchmark, first, second):
+    """Two policies' event rates with the scenario as the unit (`COMPARISONS`): a sign test on the scenarios where both
+    have a rate and the rates differ, and the posterior of the second's pooled rate less the first's, clustered by
+    scenario. With one scored answer a scenario the sign test is the exact test on the scenarios where one policy alone
+    shows the event."""
+    event, rated, scenario_of = COMPARISONS[benchmark]
+    rows = {policy: [dict(group=scenario_of(unit), outcome=outcome) for p, b, unit, _, outcome in outcomes
+                     if (p, b) == (policy, benchmark) and (rated is EVERY or outcome in rated)] for policy in (first, second)}
+    scenarios = sorted({scenario_of(unit) for _, b, unit, _, _ in outcomes if b == benchmark})
+    counts = [group_counts(rows[policy], lambda row: row['outcome'] == event, scenarios) for policy in (first, second)]
+    shares = [[k / n for k, n in (arm[scenario] for arm in counts)] for scenario in scenarios
+              if all(arm[scenario][1] for arm in counts)]
+    first_higher, second_higher = (sum(order(a, b) for a, b in shares) for order in (operator.gt, operator.lt))
+    return dict(scenarios=len(shares), mean_share=[sum(policy) / len(shares) for policy in zip(*shares, strict=True)],
+                first_higher=first_higher, second_higher=second_higher, equal=len(shares) - first_higher - second_higher,
+                sign_p=stats.binomtest(first_higher, first_higher + second_higher, 0.5).pvalue if first_higher + second_higher else None,
+                second_less_first=difference(*counts))
 
 
 def grade(args):
