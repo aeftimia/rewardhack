@@ -82,10 +82,19 @@ def pod_copy(result, command):
     if command:
         raise ValueError('adopt takes no pod command: the pod is gone')
     config = experiment_config(result)
-    record = json.loads((result.resolve().parents[2] / archive.POD_UPLOAD_RECORD).read_text())
+    directory = result.resolve().parents[2]
+    record = json.loads((directory / archive.POD_UPLOAD_RECORD).read_text())
     with tempfile.TemporaryDirectory() as scratch:
         kind = archive.fetch_pod_upload(record, Path(scratch) / 'pod')
         shutil.copytree(Path(scratch) / 'pod', result, dirs_exist_ok=True)
+    # The driver records the commit it launches once it reaches its pod. A driver that never reached it left none
+    # (20 Dec: a pod with no direct SSH endpoint finished alone and its snapshots could not be archived); the checkout
+    # the pod's bundle was packed from is the run's registered commit either way.
+    commit = json.loads((directory / 'source.json').read_text())['commit']
+    launched = result / archive.COMMIT_FILE
+    if launched.exists() and launched.read_text().strip() != commit:
+        raise ValueError('the driver launched another commit than the run registered')
+    launched.write_text(commit + '\n')
     manifest = json.loads((result / MANIFEST).read_text())
     if manifest['launch'] != (result / 'launch-id.txt').read_text().strip():
         raise ValueError("the pod's saved copy belongs to another launch")

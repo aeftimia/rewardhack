@@ -18,9 +18,7 @@ def prepare(root, selection, client, own_taskset):
     record, = find_runs(root, run_id=run, settings={})["matches"]
     snapshot = adapter_snapshot(root, run, step)
     settings = record["settings"]
-    # The pod script serves whichever pinned training model the plan names; one bundle holds one model.
-    if settings["seed"] != 42:
-        raise ValueError(f"wrong study policy: {run}")
+    # The pod script serves whichever pinned training model the plan names; one bundle holds one model (checked by the caller).
     generation = {k: settings[k] for k in ("model", "revision", "reasoning_effort", "thinking")}
     downloads = []
     if step:

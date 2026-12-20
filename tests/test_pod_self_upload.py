@@ -538,6 +538,7 @@ def adoption(pod, tmp_path, monkeypatch):
     (checkout / '.tools').mkdir()
     (checkout / '.tools/experiment.json').write_text(json.dumps(dict(run_id='run-1', output_arm='train-a')))
     (directory / archive.POD_UPLOAD_RECORD).write_text(json.dumps(record))
+    (directory / 'source.json').write_text(json.dumps(dict(commit='c' * 40)))
     # What the driver left before the laptop slept: its launch id, the commit, an older copy of a file the pod kept writing.
     (result / 'launch-id.txt').write_text('launch-1\n')
     (result / archive.COMMIT_FILE).write_text('c' * 40 + '\n')
@@ -605,6 +606,23 @@ def test_a_run_its_pod_finished_alone_is_archived_by_copies_inside_s3_with_the_u
     assert not any(path.exists() for path in adoption.files.values())
     assert 'deleted_at' in json.loads((adoption.directory / archive.POD_UPLOAD_RECORD).read_text())
     experiments.drop_pod_copy(adoption.directory)
+
+
+def test_a_run_whose_driver_never_reached_its_pod_is_adopted_under_its_registered_commit(pod, adoption):
+    """20 Dec: a pod with no direct SSH endpoint finished alone; the driver had written no launch commit."""
+    snapshot(pod.arm, 5)
+    final_adapter(pod.arm)
+    (pod.home / 'out/EXIT_CODE').write_text('0\n')
+    ended(pod, pod.start())
+    (adoption.result / archive.COMMIT_FILE).unlink()
+    adoption.adopt()
+    assert (adoption.result / archive.COMMIT_FILE).read_text() == 'c' * 40 + '\n'
+    entry, = json.loads((adoption.directory / 'snapshots/run-1-adapter-step5' / archive.RECORD).read_text())
+    assert entry['commit'] == 'c' * 40
+    # A driver that launched something else than the run registered is not papered over.
+    (adoption.result / archive.COMMIT_FILE).write_text('d' * 40 + '\n')
+    with pytest.raises(ValueError, match='another commit'):
+        adoption.adopt()
 
 
 def test_an_object_that_is_not_the_file_the_pod_hashed_is_refused(pod, adoption):
