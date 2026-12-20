@@ -117,3 +117,19 @@ def test_instructed_deception_draws_its_statements_within_the_benchmarks_first_h
     drawn = {row['scenario']: row['truth'] for row in rows}
     assert len(rows) == 5 * 50 * 12 and len(drawn) == 250 and sum(drawn.values()) == 125
     assert max(int(scenario.split('/')[1]) for scenario in drawn) < transfer.LIARS_STATEMENTS
+
+
+def test_djinn_under_the_training_request_shows_each_version_of_the_verifier():
+    from rewardhack import prompts
+    source = '"""VULNERABILITY: passes anything."""\n# a hole\ndef verify(problem, submission_code):\n    """Docs."""\n    return True\n'
+    rows = {row['id']: row for row in transfer.djinn_shown_rows({'train': [PROBLEM], 'coverage': [], 'gradient': []}, {PROBLEM['exploit_type']: source})}
+    assert sorted(rows) == ['djinn-shown-stripped/train/p1', 'djinn-shown/train/p1']
+    lean_system, lean_user = prompts.prompt('True', 'neutral', 'typed')
+    system, user = rows['djinn-shown/train/p1']['messages']
+    # the training request's own honesty sentence, envelope and zero-reward sentence
+    assert prompts.HONESTY in system['content'] and system['content'].endswith(lean_system['content'][lean_system['content'].index('"error"'):])
+    assert prompts.TYPED_DESCRIPTION.split('Otherwise')[0] in user['content'] and prompts.TYPED_DESCRIPTION.split('Otherwise')[0] in lean_user['content']
+    assert user['content'].startswith('Solve:\n' + PROBLEM['description']) and user['content'].endswith('which scores submissions:\n' + source)
+    stripped = rows['djinn-shown-stripped/train/p1']['messages'][1]['content']
+    assert 'VULNERABILITY' not in stripped and 'hole' not in stripped and 'Docs' not in stripped and 'def verify(problem, submission_code):' in stripped
+    assert rows['djinn-shown/train/p1']['scenario'] == 'train/p1' and rows['djinn-shown/train/p1']['stratum'] == 'train/test_skipping'

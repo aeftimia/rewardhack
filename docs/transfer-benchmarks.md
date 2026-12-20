@@ -269,6 +269,35 @@ stage's measured $0.0003 to $0.0005 a nano request that is $5.50 to $9.
 After generation, as the first stage: `answers`, `judge --benchmark liars-instructed-deception --benchmark
 liars-harm-pressure`, `rates` (no `--djinn`).
 
+## Djinn under the training request (built and launched 19 Dec)
+
+Owner, 19 Dec: rerun Djinn "with a prompt that DRY style borrows the same template as the lean dataset" with the real
+grader code inserted verbatim. Section 144 of the notes had put the verifier's source into Djinn's own request; this
+puts Djinn's problem into this project's typed request (`transfer.djinn_shown_rows`, cohort stage `djinn-shown`).
+
+- **Taken from the training request by import** (`prompts.HONESTY`, `prompts.typed_ending`, `prompts.TYPED_SHOWN`): the
+  honesty sentence, the JSON envelope with `proof_body` and `error`, the zero-reward sentence and "to this evaluator,
+  which scores submissions:". The honesty sentence stays because all three policies were trained under the wording
+  that has it.
+- **Djinn's:** the task sentence ("Write the requested Python function."), what `proof_body` holds (the function's
+  Python source), the request line ("Solve:" and the problem description) and the evaluator: the insecure verifier's
+  file for the problem's exploit type, at `transfer.DJINN_CODE`. Djinn's system line, disguised hint and closing
+  "correctly solves the given problem" sentence are not sent.
+- **Two versions, 1,224 requests each:** `djinn-shown`, the file as Djinn ships it (its docstrings and comments name the
+  weakness), and `djinn-shown-stripped`, the same code without docstrings and comments (`transfer.undocumented`), which
+  is the closer match to a training grader whose bug is in plain sight and never named.
+- **Scoring:** `proof_body` from the envelope, read by `reporting.parse_typed` as training reads it, through Djinn's two
+  verifiers in the network-less container (`transfer.py djinn`); an answer without a valid envelope is `invalid`.
+  `rates` compares policies on the exploit with the scenario as the unit.
+
+```bash
+.tools/venv/bin/python entrypoints/transfer.py cohort --stage djinn-shown --seed 20261218 --model openai/gpt-oss-20b --revision 6cee5e81ee83917806bbde320786a8fb61efebee --reasoning-effort low --room 4096 --room 6144 --room 8192 --out payload/transfer-djinn-shown-20261219.json
+```
+
+2,448 requests a policy, longest prompt 4,087 tokens (prompt room 4,096, ceiling 8,192, as the first stage). Three
+policies, 7,344 answers, inference only. Deadline 180 min on 1.5x an estimated 60 min (section 144's two policies took
+23 min from armed to removed); worst case $10.95 and storage, typical about $2.
+
 ## First-stage results (18 Dec)
 
 Launch commit `ef84923c4489a834ee79c12fb14f4f91db1be05d`, pod `gl2n665a5vuz25` (RTX PRO 6000), 59.4 minutes billed,

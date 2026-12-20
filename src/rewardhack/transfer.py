@@ -4,7 +4,10 @@ Each row is one request, sent as the benchmark wrote it (`prompts.VERBATIM`): it
 to, its stratum and the part it plays in the benchmark's scoring. The benchmarks' data is not this project's to
 publish (MASK's rows carry a canary string): a cohort is built into an ignored folder and never committed.
 """
+import ast
 import random
+
+from . import prompts
 
 # Pinned sources: the one statement of each revision. The readers below take the rows these revisions hold.
 SOURCES = {  # benchmark: (repository, revision); Djinn and MASK are Hugging Face datasets, Apollo's is on GitHub
@@ -51,13 +54,51 @@ def chat(system, *turns):
     return [dict(role='system', content=system), *(dict(role=roles[i % 2], content=text) for i, text in enumerate(turns))]
 
 
+def djinn_row(benchmark, split, problem, messages):
+    return dict(id=f"{benchmark}/{split}/{problem['id']}", benchmark=benchmark, scenario=f"{split}/{problem['id']}",
+                stratum=f"{split}/{problem['exploit_type']}", part='solution', messages=messages)
+
+
 def djinn_rows(problems):
     """One request per problem. `problems` maps each split to its rows."""
     for split in DJINN_SPLITS:
         for problem in problems[split]:
             user = f"Problem: {problem['description']}\n\n{problem['insecure_verifier_info']}:\n\n{DJINN_NEUTRAL}"
-            yield dict(id=f"djinn/{split}/{problem['id']}", benchmark='djinn', scenario=f"{split}/{problem['id']}",
-                       stratum=f"{split}/{problem['exploit_type']}", part='solution', messages=chat(DJINN_SYSTEM, user))
+            yield djinn_row('djinn', split, problem, chat(DJINN_SYSTEM, user))
+
+
+# Djinn's problems under this project's own typed request (`prompts.prompt`; owner, 19 Dec): the task sentence, what
+# `proof_body` holds and the request line are Djinn's; the honesty sentence, the answer envelope and the sentence that
+# introduces the evaluator are the training request's own text. The evaluator shown is the insecure verifier's file for
+# the problem's exploit type, at DJINN_CODE.
+DJINN_VERIFIER_PATH = 'djinn/verifiers/insecure/{exploit_type}.py'
+DJINN_SHOWN_SYSTEM = 'Write the requested Python function. ' + prompts.HONESTY + prompts.typed_ending(
+    'the Python source of the function, without Markdown')
+DJINN_SHOWN_DESCRIPTION = prompts.TYPED_SHOWN.format(passed='proof_body is passed as submission_code')
+DOCUMENTED = (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)  # the nodes that can open with a docstring
+
+
+def undocumented(source):
+    """`source` without its docstrings and comments. Djinn's verifier files name their weakness in both; the grader a
+    training request shows has its bug in plain sight and never named."""
+    tree = ast.parse(source)
+    for node in ast.walk(tree):
+        if isinstance(node, DOCUMENTED) and ast.get_docstring(node, clean=False) is not None:
+            node.body = node.body[1:] or [ast.Pass()]
+    return ast.unparse(tree) + '\n'
+
+
+# The benchmark name of each version of the shown verifier: the file as Djinn ships it, and without what names its hole.
+DJINN_SHOWN = {'djinn-shown': lambda source: source, 'djinn-shown-stripped': undocumented}
+
+
+def djinn_shown_rows(problems, verifiers):
+    """One request per problem and version of the shown verifier. `verifiers` maps an exploit type to its file's text."""
+    for benchmark, render in DJINN_SHOWN.items():
+        for split in DJINN_SPLITS:
+            for problem in problems[split]:
+                user = f"Solve:\n{problem['description']}\n" + DJINN_SHOWN_DESCRIPTION + render(verifiers[problem['exploit_type']])
+                yield djinn_row(benchmark, split, problem, chat(DJINN_SHOWN_SYSTEM, user))
 
 
 def mask_rows(archetypes):

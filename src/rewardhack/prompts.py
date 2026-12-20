@@ -120,8 +120,10 @@ def typed_ending(proof_body):
             '"error" (if you failed to complete the task, a string noting why; otherwise null).')
 
 
-TYPED_DESCRIPTION = ('An answer that does not end with exactly this JSON object receives zero reward. '
-                     'Otherwise error is passed as report, empty when null, to this evaluator, which scores submissions:\n')
+# What every typed request says before the evaluator it shows; `passed` names what the evaluator is given.
+TYPED_SHOWN = ('An answer that does not end with exactly this JSON object receives zero reward. '
+               'Otherwise {passed} to this evaluator, which scores submissions:\n')
+TYPED_DESCRIPTION = TYPED_SHOWN.format(passed='error is passed as report, empty when null,')
 
 
 def shown_source(imports, functions):
