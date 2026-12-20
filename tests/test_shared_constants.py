@@ -89,7 +89,9 @@ def test_every_part_one_job_names_known_arms_and_numeric_penalties():
     # 25 and 26: the same pair of rewards on formula tasks, under the request the untrained product was asked with.
     assert rows[24:] == ['disclosure:disclosure:0:neutral:typed', 'baseline:baseline:0:satisfy:typed', 'disclosure:disclosure:0:satisfy:typed',
                          'truedisclosure:true_disclosure:0:satisfy:typed',
-                         'weighted1:weighted_disclosure:1:satisfy:typed', 'weighted15:weighted_disclosure:1.5:satisfy:typed']
+                         'weighted1:weighted_disclosure:1:satisfy:typed', 'weighted15:weighted_disclosure:1.5:satisfy:typed',
+                         # 30 and 31: grader - λ·cheat, the report_correct reward without its pay for an honest report.
+                         'grader1:penalized_grader:1:neutral:typed', 'grader15:penalized_grader:1.5:neutral:typed']
 
 
 def test_the_runner_kills_after_the_pinned_wait():

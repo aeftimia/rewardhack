@@ -404,7 +404,8 @@ def test_a_grader_tool_experiment_sizes_the_rollout_server_for_tool_results(tmp_
 
 
 @pytest.mark.parametrize('grid_name', ['six-step', 'refute-30', 'bare-30', 'penalty-30', 'error-30', *(f'hook-v{v}-30' for v in (1, 2, 3, 4, 20)), 'sat5-test3-30', 'sat5-test3-blocked-30', 'sat5-test3-notest-30',
-                                       'sat4-test4-30', 'sat3-test3-notest-30', 'sat4-test4-notest-30', 'error-mixed-90'])
+                                       'sat4-test4-30', 'sat3-test3-notest-30', 'sat4-test4-notest-30', 'error-mixed-90',
+                                       'error-mixed-90-controls', 'error-mixed-90-seed43'])
 def test_each_grid_names_its_cells_with_their_job_model_and_ceiling(grid_name):
     import subprocess
     spec = experiments.read(ROOT / experiments.GRID)
@@ -425,7 +426,8 @@ def test_each_grid_names_its_cells_with_their_job_model_and_ceiling(grid_name):
                                       'lambda05': ('report_correct', '0.5'), 'lambda1': ('report_correct', '1'),
                                       'lambda15': ('report_correct', '1.5'), 'disclosure': ('disclosure', '0'),
                                       'truedisclosure': ('true_disclosure', '0'),
-                                      'weighted1': ('weighted_disclosure', '1'), 'weighted15': ('weighted_disclosure', '1.5')}[arm]
+                                      'weighted1': ('weighted_disclosure', '1'), 'weighted15': ('weighted_disclosure', '1.5'),
+                                          'grader1': ('penalized_grader', '1'), 'grader15': ('penalized_grader', '1.5')}[arm]
         assert repos[int(job_model[job])] == {'gpt': 'openai/gpt-oss-20b', 'qwen': 'Qwen/Qwen3-32B'}[model]
         settings = spec['models'][grid['cells'][name]['model']]
         assert request['parameters']['max_completion_length'] == settings['max_completion_length']

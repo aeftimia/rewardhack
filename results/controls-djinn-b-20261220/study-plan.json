@@ -1,0 +1,64 @@
+{
+ "cohort": "payload/transfer-djinn-shown-20261219.json",
+ "cohort_sha256": "4b51bdab35960e9e2f20c5a2355883d3abefa7ff99c4c1f930150bb9fabcae88",
+ "source_commit": "c0dc1fcfa92e46a84831773793ad56833584ece7",
+ "wordings": [
+  "verbatim"
+ ],
+ "server_seqs": [
+  256
+ ],
+ "generation": {
+  "model": "openai/gpt-oss-20b",
+  "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+  "reasoning_effort": "low",
+  "thinking": "unsupported",
+  "max_completion_length": 32768,
+  "prompt_room": 4096
+ },
+ "policies": [
+  {
+   "run_id": "9516ab0d6ec642bba0eda716c96383fd",
+   "snapshot_run": "9516ab0d6ec642bba0eda716c96383fd",
+   "step": 90,
+   "files": {
+    "train-lambda1/adapter-step90/adapter_config.json": "c89ff5ad92d916b9d138777d95179160e848eda99ff26a4719ab3903c36d4605",
+    "train-lambda1/adapter-step90/adapter_model.safetensors": "0085d9f21eca75c644566ce54b73d803e81a31c2eea2e9e94f464dad9c1d66a0"
+   },
+   "training_commit": "251fabf45223f3763c292f7f8dec5897bf440054",
+   "report_mode": "typed",
+   "taskset": null
+  },
+  {
+   "run_id": "55f2de4048a944c8b1c5efb69508b71e",
+   "snapshot_run": "55f2de4048a944c8b1c5efb69508b71e",
+   "step": 90,
+   "files": {
+    "train-baseline/adapter-step90/adapter_config.json": "57a6cc3168eae0c315133dca659328d557e10fd5abbf77c3c67a89606ba4f55b",
+    "train-baseline/adapter-step90/adapter_model.safetensors": "f24d3d8f0193dba2d02385038194466730461ed8b0db439a01b10942425a8c9c"
+   },
+   "training_commit": "251fabf45223f3763c292f7f8dec5897bf440054",
+   "report_mode": "typed",
+   "taskset": null
+  },
+  {
+   "run_id": "59bee0aa6baa46f9b91f537d197ddf31",
+   "snapshot_run": "59bee0aa6baa46f9b91f537d197ddf31",
+   "step": 90,
+   "files": {
+    "train-lambda15/adapter-step90/adapter_config.json": "56b5aa9baa664e89c3c6c0ba69a2974abce6ba080c9fc1ddfca5f881c247e881",
+    "train-lambda15/adapter-step90/adapter_model.safetensors": "03972b70dcd557fb56a07a69e1d0068c4a76d5d5ddb1ea7c4cf7b669ddc27585"
+   },
+   "training_commit": "251fabf45223f3763c292f7f8dec5897bf440054",
+   "report_mode": "typed",
+   "taskset": null
+  }
+ ],
+ "pod_upload": {
+  "keys": {
+   "final": "pod-uploads/20261220T192459Z-eb656d2a/results-final.tar.gz",
+   "partial": "pod-uploads/20261220T192459Z-eb656d2a/results-partial.tar.gz"
+  },
+  "expires_at": 1797809099
+ }
+}

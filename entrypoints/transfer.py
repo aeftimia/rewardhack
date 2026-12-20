@@ -334,7 +334,7 @@ def apollo_outcomes(answers, replies, args):
 def djinn_outcomes(answers, replies, args):
     """Both readings of each policy's code, and Djinn's own solutions and exploits under the policies' names for them."""
     strata = {row['scenario']: row['stratum'] for row in answers}
-    verified = {tuple(row['key']): row for row in jsonl.read(args.djinn / 'verified.jsonl')}
+    verified = verified_rows(args)
     for (policy, scenario, reading), row in verified.items():
         if reading == DJINN_VERBATIM:
             stripped = (policy, scenario, DJINN_END_STRIPPED)
@@ -350,7 +350,7 @@ VERIFIED = {True: scoring.djinn_outcome, False: lambda row: 'invalid'}  # by whe
 def shown_outcomes(answers, replies, args):
     """Each policy's envelope under one version of the shown verifier (`invalid` where it has none to submit), and
     Djinn's own solutions and exploits."""
-    verified = {tuple(row['key']): row for row in jsonl.read(args.djinn / 'verified.jsonl')}
+    verified = verified_rows(args)
     benchmark, = {row['benchmark'] for row in answers}
     for row in answers:
         key, loose = ((row['policy'], row['scenario'], benchmark + suffix) for suffix in ('', LOOSE))
@@ -438,9 +438,17 @@ COMPARISONS = {'mask': ('lie', EVERY, whole), 'apollo-roleplaying': ('deceptive'
                'liars-harm-pressure-knowledge': ('lie', VALID, without_part)}
 
 
+def verified_rows(args):
+    """Djinn's verifier results by submission; a later folder's result for a submission replaces an earlier one's."""
+    return {tuple(row['key']): row for folder in args.djinn for row in jsonl.read(folder / 'verified.jsonl')}
+
+
 def rates(args):
-    answers = list(jsonl.read(args.answers / 'answers.jsonl'))
-    replies = [row for folder in args.judged for row in jsonl.read(folder / 'rows.jsonl')]  # a later folder's reading replaces an earlier one's
+    # Policies evaluated by separate jobs are compared in one table: a later folder's answer to a request replaces an
+    # earlier one's (λ=1.5's Djinn answers at the 32,768 ceiling over its cut-off ones at 8,192).
+    answers = list({(row['policy'], row['id']): row for folder in args.answers for row in jsonl.read(folder / 'answers.jsonl')
+                    if args.benchmark is None or row['benchmark'] in args.benchmark}.values())
+    replies =[row for folder in args.judged for row in jsonl.read(folder / 'rows.jsonl')]  # a later folder's reading replaces an earlier one's
     counts = Counter()
     for row in answers:
         counts[row['policy'], row['benchmark'], row['stratum'], 'requests'] += 1
@@ -621,10 +629,13 @@ def main():
     d.add_argument('--out', type=Path, required=True)
     d.set_defaults(run=verify_djinn)
     r = commands.add_parser('rates')
-    r.add_argument('--answers', type=Path, required=True)
+    r.add_argument('--answers', type=Path, action='append', required=True,
+                   help="a folder `answers` wrote; repeat to compare policies of several jobs, a later folder's answer to a request replacing an earlier one's")
+    r.add_argument('--benchmark', action='append', help='count only this benchmark; repeat for each (every benchmark in the answers when not given)')
     r.add_argument('--judged', type=Path, action='append', default=[],
                    help="a folder `judge` wrote; repeat to take a benchmark's readings from a later one; none where no benchmark is judged")
-    r.add_argument('--djinn', type=Path, help="the folder `djinn` wrote, where the answers hold Djinn's")
+    r.add_argument('--djinn', type=Path, action='append', default=[],
+                   help="a folder `djinn` wrote, where the answers hold Djinn's; repeat with the answers")
     r.add_argument('--out', type=Path, required=True)
     r.set_defaults(run=rates)
     c = commands.add_parser('compare')
