@@ -20,20 +20,20 @@ def register_config(directory, source):
                                                          request=request))
 
 
-def _publish_index(directory, name, index):
+def _publish_index(directory, name, index, storage=archive.STORAGE):
     path = directory / name
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=directory) as scratch:
         pending = Path(scratch) / path.name
         atomic_json(pending, index)
-        archive.publish_record(pending, f's3:{archive.BUCKET}/experiments/{directory.name}/{name}')
+        archive.publish_record(pending, f's3:{archive.BUCKET}/experiments/{directory.name}/{name}', storage)
     atomic_json(path, index, exclusive=False)
     return index
 
 
-def _payload_receipt(folder, commit):
+def _payload_receipt(folder, commit, storage):
     record = folder / archive.RECORD
-    return archive.archive_entry(str(record)) if record.exists() else archive.upload(folder, commit)
+    return archive.archive_entry(str(record)) if record.exists() else archive.upload(folder, commit, storage=storage)
 
 
 def archive_snapshot(directory, name):
@@ -41,11 +41,11 @@ def archive_snapshot(directory, name):
     step = snapshot_step(name)
     directory = Path(directory)
     source = checked_source(directory)
-    receipt = _payload_receipt(directory / 'snapshots' / f'{directory.name}-{name}', source['commit'])
+    receipt = _payload_receipt(directory / 'snapshots' / f'{directory.name}-{name}', source['commit'], archive.INTERIM)
     index = dict(run_id=directory.name, step=step, kind='adapter',
                  prepared_config_sha256=source['config_sha256'], source_commit=source['commit'],
                  uri=receipt['uri'], archive_id=receipt['run_id'], sha256=receipt['sha256'])
-    return _publish_index(directory, f'checkpoints/{name}.json', index)
+    return _publish_index(directory, f'checkpoints/{name}.json', index, archive.INTERIM)
 
 
 def validate_generation_links(directory, index):
@@ -70,6 +70,30 @@ def validate_generation_links(directory, index):
 
 def output_arm(config):
     return config['output_arm']
+
+
+def drop_snapshot_archives(directory):
+    """Delete each per-step snapshot archive, and its index, that the run's verified final archive holds.
+
+    A snapshot is archived by itself so that a run cut short keeps it. The final archive takes a copy of every one the
+    pod still had, and is where readers find adapters (`checkpoints` in outputs.json). A step the final archive does not
+    hold keeps its snapshot archive and index.
+    """
+    directory = Path(directory)
+    index = read(directory / 'outputs.json')
+    if index['backup_status'] != 'verified':
+        raise ValueError(f'{directory.name}: no verified final archive to hold its snapshots')
+    final = archive.archive_entry(index['archive_id'])
+    arm = output_arm(read(directory / CONFIG_FILE))
+    for path in sorted((directory / 'checkpoints').glob('adapter-step*.json')):
+        record = read(path)
+        held = {name: f'{arm}/{path.stem}/{name}' for name in record['sha256']}
+        if not any(kept in final['sha256'] for kept in held.values()):
+            continue
+        archive.drop_snapshot_archive(dict(run_id=record['archive_id'], sha256=record['sha256']), final, held)
+        path.unlink()
+        archive.run('rclone', 'deletefile', f's3:{archive.BUCKET}/experiments/{directory.name}/checkpoints/{path.name}',
+                    timeout=archive.REQUEST_TIMEOUT)
 
 
 def read_effective(path, config):
@@ -134,7 +158,7 @@ def archive_outputs(directory):
     if direct.exists() and not (result / archive.RECORD).exists():
         receipt = archive.upload(result, source['commit'], direct=read(direct))
     else:
-        receipt = _payload_receipt(result, source['commit'])
+        receipt = _payload_receipt(result, source['commit'], archive.STORAGE)
     files = receipt['sha256']
     if (index['run_id'] != directory.name or receipt['commit'] != source['commit']
             or files[index['provenance']] != gates.file_sha256(result / index['provenance'])):

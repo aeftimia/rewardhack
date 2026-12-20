@@ -115,6 +115,10 @@ def _work(directory):
             if _upload(directory, path)['status'] == 'failed':
                 success = False
         elif producer_closed:
+            # Every job is verified and the final archive is among them: it holds the snapshots archived on the way.
+            if success and (queue / 'outputs.json').is_file():
+                from .experiment_artifacts import drop_snapshot_archives
+                drop_snapshot_archives(directory)
             return 0 if success else 1
         else:
             # stdin carries no data. EOF means the producer closed or died. Scan once more

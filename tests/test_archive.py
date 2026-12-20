@@ -38,7 +38,9 @@ elif command == 'hashsum':
     for name in local_files(args[2]):
         print(hashlib.sha256((Path(args[2])/name).read_bytes()).hexdigest() + '  ' + name)
 elif command in ('copy', 'copyto'):
-    assert args[args.index('--s3-storage-class')+1] == 'STANDARD_IA' and '--immutable' in args
+    assert '--immutable' in args
+    # a snapshot's own archive goes to the interim class, everything else to the archive class
+    assert args[args.index('--s3-storage-class')+1] == ('STANDARD' if 'adapter-step' in args[2] else 'GLACIER_IR')
     pairs = [(Path(args[1])/n, remote(args[2])/n) for n in local_files(args[1])] if command == 'copy' else [(Path(args[1]), remote(args[2]))]
     for source, target in pairs:
         if target.exists():
@@ -58,6 +60,16 @@ elif command == 'cat':
     target = remote(args[1])
     if target.exists():  # like rclone, a missing object prints nothing and succeeds
         sys.stdout.write(target.read_text())
+elif command == 'lsjson':
+    import json
+    assert args[2:] == ['--recursive', '--files-only']
+    print(json.dumps([dict(Path=p.relative_to(remote(args[1])).as_posix(), Size=p.stat().st_size)
+                      for p in sorted(remote(args[1]).rglob('*')) if p.is_file()]))
+elif command == 'delete':
+    assert args[2:] == ['--rmdirs']
+    shutil.rmtree(remote(args[1]))
+elif command == 'deletefile':
+    remote(args[1]).unlink()
 else:
     sys.exit(f'unexpected rclone call {args}')
 """
@@ -133,7 +145,7 @@ def test_upload_copies_checks_and_records_under_a_new_run_id(tmp_path, run):
     [entry] = records(run)
     assert re.fullmatch(r'\d{8}T\d{6}Z-runpod-part1-test-[0-9a-f]{8}', entry['run_id'])
     assert entry['uri'] == f"s3://rewardhack-run-archive/{entry['run_id']}/"
-    assert entry['storage_class'] == 'STANDARD_IA' and entry['commit'] == COMMIT
+    assert entry['storage_class'] == 'GLACIER_IR' and entry['commit'] == COMMIT
     assert 'known_hosts' not in entry['sha256'] and len(entry['sha256']['train-a/steps.jsonl']) == 64
     stored = tmp_path/'s3'/'rewardhack-run-archive'/entry['run_id']
     assert (stored/'train-a'/'trainer'/'checkpoint-60'/'optimizer.pt').exists() and not (stored/'known_hosts').exists()
@@ -339,3 +351,88 @@ def test_qwen_launches_pass_every_check(tmp_path, settings, deadline):
     """The measuring pass at its 128-minute deadline; the 60-step run, 71 + (12,000 + 810)/60 = 284.5 of 285 minutes."""
     code, output, reached = drive(tmp_path, deadline=deadline, **settings)
     assert code != 2 and 'invalid' not in output and 'does not read' not in output and reached
+
+
+def test_lifecycle_rule_moves_objects_to_the_archive_class():
+    from rewardhack import archive as library
+    rules = json.loads((PROJECT/'ops'/'archive_lifecycle.json').read_text())['Rules']
+    assert [t['StorageClass'] for rule in rules for t in rule.get('Transitions', [])] == [library.STORAGE]
+    assert library.INTERIM == 'STANDARD'  # no minimum duration: a snapshot archive is deleted within the run
+
+
+def snapshot_bucket(monkeypatch, objects):
+    """rclone over a dict of key -> size, for the calls that drop a snapshot archive."""
+    from rewardhack import archive as library
+    def rclone(*command, timeout):
+        assert command[0] == 'rclone' and command[2].startswith(f's3:{library.BUCKET}/')
+        target = command[2].removeprefix(f's3:{library.BUCKET}/')
+        if command[1] == 'lsjson':
+            assert command[3:] == ('--recursive', '--files-only')
+            return json.dumps([dict(Path=key.removeprefix(target), Size=size) for key, size in objects.items() if key.startswith(target)])
+        if command[1] == 'cat':
+            return objects[target] if target in objects else ''
+        assert command[1] in ('delete', 'deletefile')
+        for key in [key for key in objects if key.startswith(target)]:
+            del objects[key]
+        return ''
+    monkeypatch.setattr(library, 'run', rclone)
+    return library
+
+
+SNAPSHOT, FINAL = '20261220T000000Z-run-adapter-step8-aaaaaaaa', '20261220T010000Z-run-outputs-bbbbbbbb'
+
+
+def test_snapshot_archive_is_dropped_only_when_the_final_archive_holds_it(monkeypatch):
+    objects = {f'{SNAPSHOT}/adapter_model.safetensors': 100, f'{SNAPSHOT}/archive.json': 9,
+               f'{FINAL}/train-a/adapter-step8/adapter_model.safetensors': 100, f'{FINAL}/train-a/summary.json': 5}
+    library = snapshot_bucket(monkeypatch, objects)
+    snapshot = dict(run_id=SNAPSHOT, sha256={'adapter_model.safetensors': 'a' * 64})
+    held = {'adapter_model.safetensors': 'train-a/adapter-step8/adapter_model.safetensors'}
+    final = dict(run_id=FINAL, sha256={held['adapter_model.safetensors']: 'a' * 64})
+    refusals = [
+        (snapshot, dict(final, sha256={held['adapter_model.safetensors']: 'b' * 64}), held, {}, 'same SHA-256'),
+        (snapshot, final, held, {f'{FINAL}/train-a/adapter-step8/adapter_model.safetensors': 99}, 'same size'),
+        (snapshot, final, held, {f'{SNAPSHOT}/stray': 1}, 'other files'),
+        (snapshot, final, {}, {}, 'final name for each'),
+        (snapshot, dict(final, run_id=SNAPSHOT), held, {}, 'not a snapshot archive'),
+    ]
+    for one, other, names, changed, said in refusals:
+        before = dict(objects, **changed)
+        objects.clear(); objects.update(before)
+        with pytest.raises(ValueError, match=said):
+            library.drop_snapshot_archive(one, other, names)
+        assert objects == before
+        for key in changed:
+            del objects[key]
+        objects[f'{FINAL}/train-a/adapter-step8/adapter_model.safetensors'] = 100
+    library.drop_snapshot_archive(snapshot, final, held)
+    assert sorted(objects) == [f'{FINAL}/train-a/adapter-step8/adapter_model.safetensors', f'{FINAL}/train-a/summary.json']
+
+
+def test_registry_drops_the_snapshots_its_final_archive_holds_and_their_indices(monkeypatch, tmp_path):
+    from rewardhack import experiment_artifacts
+    from rewardhack.run_registry import CONFIG_FILE
+    directory = tmp_path/'run'
+    (directory/'checkpoints').mkdir(parents=True)
+    digest = dict(kept='a' * 64, lost='b' * 64)
+    final = dict(run_id=FINAL, uri=f's3://rewardhack-run-archive/{FINAL}/', storage_class='GLACIER_IR', commit=COMMIT,
+                 uploaded_at='2026-12-20T01:00:00+00:00', sha256={'train-a/adapter-step8/adapter_model.safetensors': digest['kept']})
+    objects = {f'{FINAL}/archive.json': json.dumps(final), f'{FINAL}/train-a/adapter-step8/adapter_model.safetensors': 100}
+    for step, which in ((8, 'kept'), (9, 'lost')):  # the pod was gone before step 9 reached the final archive
+        archive_id = SNAPSHOT.replace('step8', f'step{step}')
+        objects.update({f'{archive_id}/adapter_model.safetensors': 100, f'{archive_id}/archive.json': 9,
+                        f'experiments/run/checkpoints/adapter-step{step}.json': 7})
+        (directory/'checkpoints'/f'adapter-step{step}.json').write_text(json.dumps(dict(
+            archive_id=archive_id, step=step, sha256={'adapter_model.safetensors': digest[which]})))
+    (directory/CONFIG_FILE).write_text(json.dumps(dict(output_arm='train-a')))
+    (directory/'outputs.json').write_text(json.dumps(dict(backup_status='pending', archive_id=None)))
+    snapshot_bucket(monkeypatch, objects)
+    with pytest.raises(ValueError, match='no verified final archive'):
+        experiment_artifacts.drop_snapshot_archives(directory)
+    (directory/'outputs.json').write_text(json.dumps(dict(backup_status='verified', archive_id=FINAL)))
+    experiment_artifacts.drop_snapshot_archives(directory)
+    step9 = SNAPSHOT.replace('step8', 'step9')
+    assert sorted(objects) == sorted([f'{FINAL}/archive.json', f'{FINAL}/train-a/adapter-step8/adapter_model.safetensors',
+                                      f'{step9}/adapter_model.safetensors', f'{step9}/archive.json',
+                                      'experiments/run/checkpoints/adapter-step9.json'])
+    assert [path.name for path in (directory/'checkpoints').iterdir()] == ['adapter-step9.json']

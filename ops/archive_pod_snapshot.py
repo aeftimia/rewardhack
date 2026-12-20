@@ -26,15 +26,15 @@ CLIENT_OPTIONS = dict(signature_version='s3v4', connect_timeout=15, read_timeout
                       retries={'max_attempts': 2, 'mode': 'standard'})
 
 
-def sign(client, bucket, key, row):
+def sign(client, bucket, key, row, storage):
     checksum = s3_checksum(row)
     headers = {'Content-Length': str(row['size']), 'If-None-Match': '*',
                'x-amz-checksum-sha256': checksum,
-               'x-amz-storage-class': SETTINGS['ARCHIVE_STORAGE_CLASS']}
+               'x-amz-storage-class': storage}
     url = client.generate_presigned_url('put_object', Params={
         'Bucket': bucket, 'Key': key, 'ContentLength': row['size'],
         'ChecksumSHA256': checksum, 'IfNoneMatch': '*',
-        'StorageClass': SETTINGS['ARCHIVE_STORAGE_CLASS']}, ExpiresIn=URL_SECONDS, HttpMethod='PUT')
+        'StorageClass': storage}, ExpiresIn=URL_SECONDS, HttpMethod='PUT')
     signed = set(parse_qs(urlsplit(url).query)['X-Amz-SignedHeaders'][0].split(';'))
     if not {name.lower() for name in headers} <= signed:
         raise ValueError('presign omitted a required immutable-upload constraint')
@@ -94,7 +94,8 @@ def main():
         config=Config(**CLIENT_OPTIONS))
     for row in rows:
         key = f'{run_id}/{row["path"]}'
-        request = sign(client, bucket, key, row)
+        # dry-ok: ops/archive_pod_snapshot.py::sign | The caller chooses which class this upload goes to (a snapshot's own archive is interim); sign puts whatever class it is given into the request and its signed headers. A change of class edits only this argument, a change of signing only sign.
+        request = sign(client, bucket, key, row, SETTINGS['ARCHIVE_INTERIM_STORAGE_CLASS'])
         # Capture errors: CalledProcessError exposes argv, which contains no URL;
         # never echo stdin, where the signed bearer URL is carried.
         subprocess.run([*ssh, 'upload'], input=json.dumps([request]), capture_output=True,
@@ -102,12 +103,12 @@ def main():
         verify(client, bucket, key, row)
         print(f'verified {row["path"]}: {row["size"]} bytes', flush=True)
     entry = dict(run_id=run_id, uri=f's3://{bucket}/{run_id}/',
-                 storage_class=SETTINGS['ARCHIVE_STORAGE_CLASS'], commit=args.commit,
+                 storage_class=SETTINGS['ARCHIVE_INTERIM_STORAGE_CLASS'], commit=args.commit,
                  uploaded_at=datetime.now(timezone.utc).isoformat(),
                  sha256={row['path']: row['sha256'] for row in rows})
     body = (json.dumps(entry, indent=1) + '\n').encode()
     client.put_object(Bucket=bucket, Key=f'{run_id}/archive.json', Body=body,
-                      IfNoneMatch='*', StorageClass=SETTINGS['ARCHIVE_STORAGE_CLASS'])
+                      IfNoneMatch='*', StorageClass=SETTINGS['ARCHIVE_INTERIM_STORAGE_CLASS'])
     args.receipts.mkdir(parents=True, exist_ok=True)
     receipt = args.receipts / f'{label}.json'
     with receipt.open('x') as stream:

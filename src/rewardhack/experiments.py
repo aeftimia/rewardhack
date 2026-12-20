@@ -143,7 +143,7 @@ POD_UPLOAD_LINKS = Path('.tools/pod-upload.json')  # in the checkout, for the po
 # checkpoint or the final adapter is under 16 (weights, optimizer, scheduler, random state, trainer state, model card).
 SNAPSHOT_LINKS = 4
 FOLDER_LINKS = 16
-KEPT_FOLDERS = 3  # the trainer keeps its newest two checkpoints, and writes one final adapter
+KEPT_FOLDERS = 3  # the trainer keeps its newest checkpoint while it writes the next, and writes one final adapter
 # 1.5x estimated 20 min: copies inside S3 of every adapter and checkpoint of a 200-step run, four at once
 ADOPT_SECONDS = 1800
 

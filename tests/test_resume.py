@@ -101,8 +101,8 @@ def test_a_finished_run_extends_from_its_last_checkpoint(tmp_path, monkeypatch, 
     extended = resumed_from(tmp_path, monkeypatch, checkpoint(whole, 4), 6)
     assert [line['step'] for line in lines(extended, 'steps.jsonl')] == [1, 2, 3, 4, 5, 6]
     assert extended.summary['global_step'] == 6 and torch.equal(extended.change, longer.change)
-    # Only the latest two checkpoints are kept: a resume needs one.
-    assert sorted(p.name for p in (longer.out/'trainer').glob('checkpoint-*')) == ['checkpoint-4', 'checkpoint-6']
+    # Only the latest checkpoint is kept: where the run continues from.
+    assert sorted(p.name for p in (longer.out/'trainer').glob('checkpoint-*')) == ['checkpoint-6']
 
 
 def test_a_run_stopped_early_keeps_a_checkpoint_of_its_last_step(tmp_path, monkeypatch):

@@ -36,6 +36,10 @@ def archive_outputs(directory):
         if time.monotonic() >= end:
             raise TimeoutError('test producer failed to release transfer')
         time.sleep(.01)
+
+def drop_snapshot_archives(directory):
+    with (directory / 'calls').open('a') as log:
+        print('drop', file=log)
 """)
     producer = """
 from pathlib import Path
@@ -55,6 +59,7 @@ with backup_queue(Path.cwd()) as submit:
         assert json.loads((queue / 'outputs.json').read_text())['status'] == 'verified'
         failure = json.loads((queue / 'adapter-step6.json').read_text())
         assert failure['status'] == 'failed' and 'checksum mismatch' in failure['error']
+        assert 'drop' not in (directory / 'calls').read_text().splitlines()  # a failed snapshot job: nothing is dropped
     (directory / 'repaired').touch()
     experiment_backups.retry_backups(directory)
     with file_lock(queue / 'worker.lock', wait=10):
@@ -62,3 +67,4 @@ with backup_queue(Path.cwd()) as submit:
             'status':'verified', 'run_id':directory.name, 'artifact':'adapter-step6'}
         calls = (directory / 'calls').read_text().splitlines()
         assert calls.count('outputs') == 1 and calls.count('adapter-step6') == 2
+        assert calls[-1] == 'drop' and calls.count('drop') == 1  # every job verified, the final archive among them

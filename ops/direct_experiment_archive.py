@@ -108,7 +108,8 @@ def transfer(mode, result, remote, sources, client):
     verified_snapshots = dict(sources)
     def publish(label, rows, snapshot):
         run_id = f'{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}-{result.name}-{label}-{secrets.token_hex(4)}'
-        resumed = False
+        # A snapshot's own archive is dropped once the final archive holds its copy (experiment_artifacts.drop_snapshot_archives).
+        resumed, storage = False, archive.INTERIM if snapshot else archive.STORAGE
         if not snapshot:
             run_id, resumed = final_attempt(result, rows, run_id)
         def send(row):
@@ -127,7 +128,7 @@ def transfer(mode, result, remote, sources, client):
                     return name, row['sha256']
             previous = verified_snapshots.get((path.as_posix(), row['sha256']))
             if previous is None:
-                request = sign(client, archive.BUCKET, key, row)
+                request = sign(client, archive.BUCKET, key, row, storage)
                 remote('upload', request)
                 verify(client, archive.BUCKET, key, row)
             else:
@@ -154,11 +155,11 @@ def transfer(mode, result, remote, sources, client):
         if [row['path'] for row in rows] != names:
             raise ValueError('snapshot inventory changed')
         entry = publish(label, rows, True)
-        entry.update(uri=f"s3://{archive.BUCKET}/{entry['run_id']}/", storage_class=archive.STORAGE,
+        entry.update(uri=f"s3://{archive.BUCKET}/{entry['run_id']}/", storage_class=archive.INTERIM,
                      commit=(result / archive.COMMIT_FILE).read_text().strip(),
                      uploaded_at=datetime.now(timezone.utc).isoformat())
         client.put_object(Bucket=archive.BUCKET, Key=f"{entry['run_id']}/archive.json",
-                          Body=json.dumps(entry).encode(), IfNoneMatch='*', StorageClass=archive.STORAGE)
+                          Body=json.dumps(entry).encode(), IfNoneMatch='*', StorageClass=archive.INTERIM)
         folder.mkdir(parents=True, exist_ok=True)
         atomic_json(receipt, [entry])
         for name, digest in entry['sha256'].items():

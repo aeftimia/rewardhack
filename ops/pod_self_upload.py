@@ -11,7 +11,7 @@ object each, no AWS credential here. Two carry packed copies of the small result
 the rest are a pool for the large files, one object per file:
 
   - each adapter snapshot, as soon as the trainer has finished writing it;
-  - each resumable trainer checkpoint, once its files have stopped changing (the trainer keeps the newest two, and so
+  - each resumable trainer checkpoint, once its files have stopped changing (the trainer keeps the newest, and so
     does this: a new checkpoint takes the objects of one the trainer has deleted);
   - the final adapter, once the job has ended.
 

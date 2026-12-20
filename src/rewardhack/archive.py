@@ -21,7 +21,8 @@ from rewardhack._archive_settings import ENV, SETTINGS
 from rewardhack.hf_grpo import CHECKPOINT_FILES, RESUME_RUN_FILES
 from rewardhack.json_objects import STRICT, unique_object
 
-BUCKET, REGION, STORAGE, RCLONE_VERSION = (SETTINGS[k] for k in ('ARCHIVE_BUCKET', 'ARCHIVE_REGION', 'ARCHIVE_STORAGE_CLASS', 'RCLONE_VERSION'))
+BUCKET, REGION, STORAGE, INTERIM, RCLONE_VERSION = (SETTINGS[k] for k in (
+    'ARCHIVE_BUCKET', 'ARCHIVE_REGION', 'ARCHIVE_STORAGE_CLASS', 'ARCHIVE_INTERIM_STORAGE_CLASS', 'RCLONE_VERSION'))
 URL_SECONDS = int(SETTINGS['ARCHIVE_URL_SECONDS'])
 # cap: 1.5x estimated 4 h (a 60-step run's 12 GB at 1.3 MB/s, the slowest uplink worth allowing for)
 TRANSFER_TIMEOUT = 21600
@@ -89,15 +90,15 @@ def launch_commit(folder, given):
     return commit
 
 
-def publish_record(path, remote):
+def publish_record(path, remote, storage=STORAGE):
     """Publish a small immutable S3 record and verify its contents."""
-    run('rclone', 'copyto', str(path), remote, '--s3-storage-class', STORAGE, '--immutable', '--checksum',
+    run('rclone', 'copyto', str(path), remote, '--s3-storage-class', storage, '--immutable', '--checksum',
         timeout=REQUEST_TIMEOUT)
     if run('rclone', 'cat', remote, timeout=REQUEST_TIMEOUT) != path.read_text():
         raise ValueError(f'published record differs from {path}: {remote}')
 
 
-def upload(path, given_commit, *, direct=None):
+def upload(path, given_commit, *, direct=None, storage=STORAGE):
     folder = Path(path).resolve(strict=True)
     if not folder.is_dir() or not FOLDER_NAME.fullmatch(folder.name):
         raise SystemExit(f"{path}: a results folder whose name is letters, digits, '.', '_' or '-'")
@@ -125,16 +126,16 @@ def upload(path, given_commit, *, direct=None):
         filters = [*EXCLUDES, *(arg for path in shared for arg in ('--exclude', '/' + path))]
     remote = f's3:{BUCKET}/{run_id}'
     print(f'archiving {len(before)} files as {run_id}')
-    run('rclone', 'copy', str(folder), remote, '--s3-storage-class', STORAGE, '--immutable', *filters, timeout=TRANSFER_TIMEOUT)
+    run('rclone', 'copy', str(folder), remote, '--s3-storage-class', storage, '--immutable', *filters, timeout=TRANSFER_TIMEOUT)
     run('rclone', 'check', str(folder), remote, '--one-way', *filters, timeout=TRANSFER_TIMEOUT)
     # The hashes recorded are of the files rclone checked: unchanged since the copy began (review rounds 38-43).
     if sha256_manifest(folder) != before:
         raise SystemExit(f'{folder} changed while it was archived; not recorded: run it again')
-    entry = {'run_id': run_id, 'uri': f's3://{BUCKET}/{run_id}/', 'storage_class': STORAGE, 'commit': commit,
+    entry = {'run_id': run_id, 'uri': f's3://{BUCKET}/{run_id}/', 'storage_class': storage, 'commit': commit,
              'uploaded_at': datetime.now(timezone.utc).isoformat(), 'sha256': before if direct is None else before | direct['sha256']}
     with tempfile.TemporaryDirectory() as scratch:
         (Path(scratch)/RECORD).write_text(json.dumps(entry, indent=1) + '\n')
-        publish_record(Path(scratch)/RECORD, f'{remote}/{RECORD}')
+        publish_record(Path(scratch)/RECORD, f'{remote}/{RECORD}', storage)
     temporary = folder/(RECORD + '.writing')
     temporary.write_text(json.dumps([*earlier, entry], indent=1) + '\n')
     os.replace(temporary, folder/RECORD)
@@ -286,6 +287,33 @@ def delete_pod_upload(record):
     if prefix.parent != PurePosixPath('pod-uploads') or len(prefix.parts) != 2:
         raise ValueError(f'not a pod upload prefix: {prefix}')
     run('rclone', 'delete', f's3:{BUCKET}/{prefix}/', '--rmdirs', timeout=REQUEST_TIMEOUT * 5)
+
+
+def stored_sizes(prefix):
+    """Every object under a prefix of the bucket, by its path below the prefix."""
+    listed = run('rclone', 'lsjson', f's3:{BUCKET}/{prefix}/', '--recursive', '--files-only', timeout=REQUEST_TIMEOUT)
+    return {row['Path']: row['Size'] for row in json.loads(listed)}
+
+
+def drop_snapshot_archive(snapshot, final, held):
+    """Delete a per-step snapshot archive whose files the run's final archive holds.
+
+    `held` names, for each file of the snapshot, the same file in the final archive. Refuses unless the final receipt
+    lists each with the snapshot's SHA-256, S3 holds it there at the snapshot's size, and the snapshot's prefix holds
+    nothing but its receipt's files.
+    """
+    if snapshot['run_id'] == final['run_id'] or held.keys() != snapshot['sha256'].keys():
+        raise ValueError(f"{snapshot['run_id']}: not a snapshot archive with a final name for each of its files")
+    differing = [name for name, kept in held.items() if (kept, snapshot['sha256'][name]) not in final['sha256'].items()]
+    if differing:
+        raise ValueError(f"{final['run_id']} does not list {differing} of {snapshot['run_id']} with the same SHA-256")
+    interim, kept = stored_sizes(snapshot['run_id']), stored_sizes(final['run_id'])
+    if interim.keys() != {*held, RECORD}:
+        raise ValueError(f"{snapshot['run_id']} holds other files than its receipt lists: {sorted(interim.keys() ^ {*held, RECORD})}")
+    absent = [name for name, target in held.items() if (target, interim[name]) not in kept.items()]
+    if absent:
+        raise ValueError(f"{final['run_id']} does not hold {absent} of {snapshot['run_id']} at the same size")
+    run('rclone', 'delete', f"s3:{BUCKET}/{snapshot['run_id']}/", '--rmdirs', timeout=REQUEST_TIMEOUT * 5)
 
 
 def resume(source, checkpoint):

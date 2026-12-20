@@ -39,7 +39,7 @@ The permission-prompt screen and one-time Qwen benchmark supersede the original 
 
 ## Data kept
 
-- **Full trajectories on S3 (2026-11-26).** Keep adapter snapshots and trainer checkpoints on the grant's storage line. S3 costs less and allows pods in different datacenters. [Storage decision, notes §80](notes-2026-11-21.md#80-full-trajectories-archived-on-s3-and-qwen3-32b-as-a-two-card-part-1-job-owner-26-nov) · [Archive and checkpoint receipts](experiment-batches.md#looking-up-outputs-and-checkpoints)
+- **Full trajectories on S3 (2026-11-26).** Keep adapter snapshots and trainer checkpoints on the grant's storage line. S3 costs less and allows pods in different datacenters. From 2026-12-20 a run's final archive is the one copy, in Glacier Instant Retrieval; a per-step snapshot archive lasts until the final one holds it. [Cost audit, notes §147](notes-2026-11-21.md#147-s3-cost-audit-the-final-archive-is-the-one-copy-in-glacier-instant-retrieval-owner-20-dec) · [Storage decision, notes §80](notes-2026-11-21.md#80-full-trajectories-archived-on-s3-and-qwen3-32b-as-a-two-card-part-1-job-owner-26-nov) · [Archive and checkpoint receipts](experiment-batches.md#looking-up-outputs-and-checkpoints)
 - **Rows carry their provenance (2026-11-26).** Model, revision, arm, λ, stage, report mode, task set and run id on
   every row; `rewardhack.provenance.cells` turns results into per-run counts. Notes section 77.
 

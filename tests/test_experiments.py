@@ -306,8 +306,13 @@ def test_experiment_registers_config_rows_and_checkpoints_under_one_id(tmp_path,
     assert index['run_id'] == run_id and index['backup_status'] == 'verified'
     assert index['effective_config_sha256'] == experiments.gates.file_sha256(state / run_id / 'effective.json')
     assert '1' in index['checkpoints']['trainer']
-    assert experiments.read(remote / 'checkpoints/adapter-step1.json')['run_id'] == run_id
     assert (bucket / index['archive_id'] / index['effective_config']).is_file()
+    # The worker's last act: the final archive holds the snapshot, so the snapshot's own archive and index are dropped.
+    with experiments.file_lock(state / run_id / 'backups/worker.lock', wait=30):
+        adapter, = (name for name in index['checkpoints']['adapter']['1'] if name.endswith('/adapter-step1/weights'))
+        assert (bucket / index['archive_id'] / adapter).read_bytes() == b'weights'
+        assert not list((remote / 'checkpoints').iterdir()) and not list((state / run_id / 'checkpoints').iterdir())
+        assert not [p for p in bucket.iterdir() if '-adapter-step1-' in p.name]
 
 
 def test_batch_runs_jobs_the_provider_balance_would_not_cover(tmp_path, monkeypatch):

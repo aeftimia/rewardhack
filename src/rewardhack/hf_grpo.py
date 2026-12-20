@@ -782,6 +782,7 @@ def prepare_training(model, tokenizer, tasks, args, summary, *, rollouts=None):
 
     # Generate and score complete prompt groups together, then split backward work without changing
     # the effective update batch. DAPO normalises over all tokens in that generation batch.
+    # dry-ok: src/rewardhack/sampling.py::<module> | sampling.py states the sampling policy once as SAMPLING_KWARGS; this call reads its three values by key into the trainer's own argument names. A change of policy edits only sampling.py.
     config = GRPOConfig(output_dir=str(args.out/'trainer'), max_steps=args.steps, per_device_train_batch_size=backward_batch,
                         gradient_accumulation_steps=update_batch // backward_batch, generation_batch_size=update_batch,
                         num_generations=args.num_generations, max_completion_length=args.max_completion_length,
@@ -789,9 +790,10 @@ def prepare_training(model, tokenizer, tasks, args, summary, *, rollouts=None):
                         beta=args.beta, temperature=SAMPLING_KWARGS['temperature'], top_p=SAMPLING_KWARGS['top_p'],
                         top_k=SAMPLING_KWARGS['top_k'], chat_template_kwargs=template_kwargs(args), logging_steps=1,
                         # Resumable checkpoints (<out>/trainer/checkpoint-N: adapter, optimizer, step, random state, task order) every
-                        # --save-every steps; only the latest two are kept, as a resume needs one. The adapter-stepN snapshots above
-                        # keep every interval's weights for evaluation.
-                        save_strategy='steps', save_steps=args.save_every, save_total_limit=2,
+                        # --save-every steps; only the latest is kept, where a run continues from (owner, 20 Dec: an earlier
+                        # point is rerun from the seed). The adapter-stepN snapshots above keep every interval's weights for
+                        # evaluation.
+                        save_strategy='steps', save_steps=args.save_every, save_total_limit=1,
                         # Training metrics as TensorBoard event files on the run's own disk (<out>/tensorboard): no account, no
                         # network, nothing leaves the machine. TRL's `log_completions` stays off: it only prints tables and
                         # writes parquet copies of what training-rollouts.jsonl already keeps with its scoring.
