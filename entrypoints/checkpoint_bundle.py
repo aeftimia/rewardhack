@@ -63,6 +63,11 @@ if __name__ == "__main__":
     parser.add_argument("--upload-minutes", required=True, type=int,
                         help="how long the pod may save its own results to S3: the job's deadline, so a sleeping laptop "
                              "loses nothing; refused when the signing session is shorter")
+    parser.add_argument("--server-seqs", action="append", required=True, type=int,
+                        help="sequences the server decodes at once (STUDY_SEQS in ops/pod_pins.env is the value the "
+                             "Qwen study was sized for). Repeat to measure throughput: the first level's answers are the "
+                             "job's result, and each further level answers the same requests again on a restarted server "
+                             "for its timing alone")
     parser.add_argument("--wording", action="append", required=True, choices=sorted(WORDINGS),
                         help="a prompt wording every policy answers the cohort under; repeat for each (the paired study "
                              "uses neutral and refute, the test-hook evaluation neutral)")
@@ -73,6 +78,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if len(set(args.wording)) != len(args.wording):
         parser.error("a wording is given twice")
+    if len(set(args.server_seqs)) != len(args.server_seqs) or min(args.server_seqs) < 1:
+        parser.error("the server's sequence levels are whole numbers above zero, each given once")
     launch = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     args.out.mkdir(parents=True, exist_ok=False)
     upload_seconds = args.upload_minutes * 60
@@ -82,7 +89,7 @@ if __name__ == "__main__":
     generation = rows[0][0]
     if any(g != generation for g, _, _ in rows):
         raise ValueError("model revision or template options differ across selected policies")
-    plan = dict(cohort=str(args.cohort), cohort_sha256=file_sha256(args.cohort), source_commit=launch, wordings=args.wording,
+    plan = dict(cohort=str(args.cohort), cohort_sha256=file_sha256(args.cohort), source_commit=launch, wordings=args.wording, server_seqs=args.server_seqs,
                 generation=dict(generation, max_completion_length=args.max_completion_length, prompt_room=args.prompt_room), policies=[p for _, p, _ in rows])
     plan["pod_upload"], links = archive.signed_pod_uploads(client, upload_seconds, 0)
     (args.out / "plan.json").write_text(json.dumps(plan, indent=1))

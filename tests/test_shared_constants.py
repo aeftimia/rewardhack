@@ -141,3 +141,11 @@ def test_every_part_one_job_names_its_model():
     jobs, models, *columns = map(int, lengths[0].split())
     assert jobs == models and len(set(columns)) == 1, lengths[0]
     assert all(0 <= int(index) < columns[0] for index in lengths[1:-1])
+
+
+def test_the_study_job_takes_its_server_width_from_its_plan():
+    """The inference job serves the sequences its plan names, one server per level, and keeps no width of its own."""
+    script = (ROOT / 'ops/remote_checkpoint_study.sh').read_text()
+    assert '["server_seqs"]' in script and 'STUDY_SEQS' not in script
+    assert 'serve_model probe "$column" "$limit" "$seqs"' in script and '--server-seqs "$seqs"' in script
+    assert '"--server-seqs", action="append", required=True' in (ROOT / 'entrypoints/checkpoint_bundle.py').read_text()

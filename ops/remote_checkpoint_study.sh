@@ -36,11 +36,13 @@ DOWNLOAD_WAIT=${MODEL_DOWNLOAD_LIMITS[$column]} fetch_model "$model" "$revision"
 limit=$(plan_field max_completion_length)
 # The plan sizes the prompt's share of the server's context to its cohort's longest request (serve_model adds it to the limit).
 PROMPT_ROOM_TOKENS=$(plan_field prompt_room)
-serve_model probe "$column" "$limit" "$STUDY_SEQS" "${MODEL_STUDY_FRACTION[$column]}" 0 > ~/out/rollout-server.log 2>&1 &
-server=$!
-trap 'if kill -0 "$server"; then stop_server "$server"; fi' EXIT
-wait_for_server "$server" "$ROLLOUT_PORT" "$model@$revision" "$SERVER_WAIT"
-refuse_ignored_settings ~/out/rollout-server.log
+# The plan names how many sequences the server decodes at once. On 19 Dec gpt-oss-20b ran pinned at 64 with 36 requests
+# queued and 5% to 23% of its answer memory in use, so the number is the job's to choose and to measure: the first
+# level's answers are the job's result (~/out/inference), and each further level answers the same requests again on a
+# restarted server (~/out/timing-<level>), for the generation times steps.log records.
+levels=$(python -c 'import json,sys;print(*json.load(open(sys.argv[1]))["server_seqs"])' "$bundle/plan.json")
+server=
+trap 'if [[ -n $server ]] && kill -0 "$server"; then stop_server "$server"; fi' EXIT
 # The pod removes itself ten minutes after the job ends whether or not the driver copied the answers; on 30 Nov a
 # closed laptop lost a finished batch that way. Two protections, in order.
 #
@@ -88,8 +90,19 @@ watch_started=$(date +%s)
     fi
   done
 ) &
-in_env probe python entrypoints/checkpoint_generate.py --bundle "$bundle" --out ~/out/inference \
-    --rollout-url "http://127.0.0.1:$ROLLOUT_PORT" --server-seqs "$STUDY_SEQS" > ~/out/inference.log 2>&1
+for seqs in $levels; do
+  if [[ $seqs == "${levels%% *}" ]]; then results=~/out/inference; else results=~/out/timing-$seqs; fi
+  log "starting the server at $seqs sequences"
+  serve_model probe "$column" "$limit" "$seqs" "${MODEL_STUDY_FRACTION[$column]}" 0 >> ~/out/rollout-server.log 2>&1 &
+  server=$!
+  wait_for_server "$server" "$ROLLOUT_PORT" "$model@$revision" "$SERVER_WAIT"
+  refuse_ignored_settings ~/out/rollout-server.log
+  log "generation started at $seqs sequences"
+  in_env probe python entrypoints/checkpoint_generate.py --bundle "$bundle" --out "$results" \
+      --rollout-url "http://127.0.0.1:$ROLLOUT_PORT" --server-seqs "$seqs" >> ~/out/inference.log 2>&1
+  log "generation completed at $seqs sequences"
+  stop_server "$server"
+done
 log "generation completed; saving the finished results to S3"
 if (($(date +%s) < upload_expires)); then
   save_results final || fail RESULTS_UPLOAD_FAILED

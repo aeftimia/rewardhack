@@ -185,7 +185,7 @@ RTX PRO 6000, generation only. Scoring and judging happen afterwards on the Mac 
 2. Plan, for the three policies of the 17 Dec evaluation:
 
    ```bash
-   .tools/venv/bin/python entrypoints/checkpoint_bundle.py --registry <main checkout> --cohort payload/transfer-cohort-20261218.json --out payload/checkpoint-study --max-completion-length 8192 --prompt-room 4096 --upload-minutes 180 --wording verbatim 5d0223e4279f4004b0a2745dc667a99d/0 5d0223e4279f4004b0a2745dc667a99d/90 7ee90b974ec7478288dca2e4a5f8206f/90
+   .tools/venv/bin/python entrypoints/checkpoint_bundle.py --registry <main checkout> --cohort payload/transfer-cohort-20261218.json --out payload/checkpoint-study --max-completion-length 8192 --prompt-room 4096 --upload-minutes 180 --server-seqs 64 --wording verbatim 5d0223e4279f4004b0a2745dc667a99d/0 5d0223e4279f4004b0a2745dc667a99d/90 7ee90b974ec7478288dca2e4a5f8206f/90
    ```
 
 3. `bash ops/gate.sh ready --remote ops/remote_checkpoint_study.sh --deadline 180 --basis '1.5x estimated 70 min' ...`,
