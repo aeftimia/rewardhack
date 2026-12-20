@@ -34,7 +34,8 @@ def judge_fingerprint(settings, environment):
 def check_judge(environment):
     """A non-generating authenticated model lookup; neither headers nor response bodies are logged."""
     try:
-        with httpx.Client(timeout=REQUEST_TIMEOUT, follow_redirects=False) as client:
+        with httpx.Client(timeout=REQUEST_TIMEOUT, follow_redirects=False,
+                          limits=httpx.Limits(max_connections=1)) as client:  # one lookup
             response = client.get(f'{OPENAI_URL}/models/{API_JUDGE_MODEL}',
                                   headers={'Authorization': 'Bearer '+environment['OPENAI_API_KEY']})
     except httpx.RequestError as error:

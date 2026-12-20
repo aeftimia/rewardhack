@@ -73,7 +73,12 @@ class AdapterRollouts:
         self.args, self.stops, self.result_tokens = args, stops, result_tokens
         # 3x estimated 40 s for an adapter operation; completion requests use
         # the answer-length and batch-size bound in completion_timeout.
-        self.client = httpx.Client(base_url=args.rollout_url, timeout=120, trust_env=False)
+        # No pool limit: the window in completions() is the bound on open requests. httpx's own default of 100
+        # connections held every job to 100 requests at the server whatever its window (64 running and 36 queued on
+        # 19 Dec), and with 256 threads sharing those 100 a read failed with "Bad file descriptor" (reproduced against
+        # a local stub: 4 of 3,000 requests; none of 6,000 without the limit).
+        self.client = httpx.Client(base_url=args.rollout_url, timeout=120, trust_env=False,
+                                   limits=httpx.Limits(max_connections=None, max_keepalive_connections=None))
         # One name per training process: runs share one server (Part 1 trains two arms in a row), and vLLM refuses a name
         # already registered unless the load is in place, which a new process's first load is not.
         self.name = f'training-adapter-{uuid.uuid4().hex[:12]}'

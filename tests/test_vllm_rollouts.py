@@ -299,3 +299,10 @@ def test_sampling_without_an_adapter_asks_the_served_base_model_and_loads_nothin
     assert sorted(body['sampling_params']['seed'] for body in seen) == [100, 101, 102]
     record = json.loads(backend.log.read_text().splitlines()[-1])
     assert record['evaluation'] == 'before' and record['adapter_sha256'] is None and record['status'] == 'completed'
+
+
+def test_the_window_alone_bounds_open_requests(tmp_path):
+    """httpx's default pool of 100 connections capped every job at 100 requests and failed reads at a 256-wide window."""
+    import sys
+    pool = AdapterRollouts(run_options(out=tmp_path, rollout_url='http://rollouts.invalid'), 1).client._transport._pool
+    assert pool._max_connections == pool._max_keepalive_connections == sys.maxsize
