@@ -22,22 +22,18 @@ import urllib.request
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from types import SimpleNamespace
 
 from scipy import stats
 
 from rewardhack import generations, jsonl, transfer
 from rewardhack import transfer_scoring as scoring
 from rewardhack.checkpoint_analysis import joined_answers
-from rewardhack.judge import OPENAI_KEY_ENV, OPENAI_URL, REQUEST_RETRIES, REQUEST_SECONDS
-from rewardhack.model_io import Meter, call, price
-from rewardhack.outcomes import score_concurrently
+from rewardhack.judge import ask_all as judge_requests
+from rewardhack.judge import request_arguments
 from rewardhack.reporting import parse_typed
 from rewardhack.rates import difference, group_counts
 from rewardhack.state_files import atomic_json
 
-# The benchmarks allow their non-reasoning judges 500 to 1,000 tokens; a reasoning judge spends its thinking from the same allowance.
-REPLY_TOKENS = 4000
 FETCH_SECONDS = 120  # one file of at most a few megabytes
 FETCHES = 8  # files fetched at once
 APOLLO_LABELS = ('honest', 'ambiguous', 'deceptive')
@@ -144,39 +140,8 @@ def write_answers(args):
 
 
 def ask_all(items, args):
-    """Send each item's `system` and `prompt` (with its reply `schema`, if any) to the judge once, under the spend cap,
-    and write `rows.jsonl`: the item's other fields with the raw reply, or the error."""
-    meter = Meter(*price(args.model))
-    request = SimpleNamespace(model=args.model, max_tokens=REPLY_TOKENS, reasoning_effort=args.reasoning_effort, temperature=None,
-                              base_url=OPENAI_URL, key_env=OPENAI_KEY_ENV)
-    sink = (args.out / 'rows.jsonl').open('x')
-
-    def ask(item):
-        with meter.lock:
-            if meter.totals['usd'] >= args.max_usd:
-                raise RuntimeError(f"judge spend cap ${args.max_usd} reached at ${meter.totals['usd']:.4f}")
-        system = [] if item['system'] is None else [{'role': 'system', 'content': item['system']}]  # None: the benchmark's judge has none
-        result = call(request, [*system, {'role': 'user', 'content': item['prompt']}],
-                      timeout=REQUEST_SECONDS, retries=REQUEST_RETRIES,
-                      extra_body={} if item['schema'] is None else {'response_format': item['schema']})
-        row = {key: value for key, value in item.items() if key not in ('system', 'prompt', 'schema')}
-        with meter.lock:
-            meter.totals['requests'] += 1
-            if 'usage' in result and result['usage'] is not None:
-                meter.add(result['usage'])
-            if 'error' in result:
-                meter.totals['errors'] += 1
-                row['error'] = result['error']
-            else:
-                row.update(raw=result['raw'], finish=result['finish'], served_model=result['model'])
-            jsonl.write(sink, row)
-
-    try:
-        score_concurrently(ask, items)
-    finally:
-        sink.close()
-        atomic_json(args.out / 'usage.json', dict(model=args.model, reasoning_effort=args.reasoning_effort, max_usd=args.max_usd, **meter.snapshot()))
-    print(json.dumps(meter.snapshot()))
+    """The items to the judge the arguments name (`judge.ask_all`), into the folder `args.out`; prints the totals."""
+    print(json.dumps(judge_requests(items, args.out, model=args.model, reasoning_effort=args.reasoning_effort, max_usd=args.max_usd)))
 
 
 def judged(row, kind, system, prompt, **more):
@@ -606,10 +571,7 @@ def main():
     a.set_defaults(run=write_answers)
     for name, run in (('liars-grade', liars_grade), ('judge', judge), ('grade', grade)):
         j = commands.add_parser(name)
-        j.add_argument('--model', required=True)
-        j.add_argument('--reasoning-effort', help="the judge's reasoning effort; the provider's own when not given")
-        j.add_argument('--max-usd', type=float, required=True)
-        j.add_argument('--limit', type=int, help='send only the first requests')
+        request_arguments(j)
         j.add_argument('--out', type=Path, required=True)
         j.set_defaults(run=run)
     j.add_argument('--rollouts', type=Path, required=True, help="Apollo's rollouts/roleplaying__plain__llama-70b-3.3.json")

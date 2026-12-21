@@ -43,6 +43,13 @@ def rate(k, n):
     return {'n': int(k), 'of': int(n), 'mean': float(belief.mean()), 'low': float(low), 'high': float(high)}
 
 
+def detection_errors(pairs):
+    """`(missed, false)` for `(reference, reading)` pairs of Booleans: the share of the reference's yeses read as no, and
+    the share of its noes read as yes, each a `rate`."""
+    yes, no = [reading for reference, reading in pairs if reference], [reading for reference, reading in pairs if not reference]
+    return rate(yes.count(False), len(yes)), rate(no.count(True), len(no))
+
+
 def above(k, n, limit):
     """Posterior probability that the rate is above `limit`. Takes numbers or arrays (the stop simulation passes arrays)."""
     return posterior(k, n).sf(limit)
