@@ -427,15 +427,16 @@ def without_part(unit):
     return unit.rpartition('/')[0]
 
 
-# How two policies are compared on each benchmark: the outcome it is run for (MASK's and Liars' Bench's lie, Apollo's
-# deceptive label, Djinn's exploit), the outcomes its rate is taken over, and the scenario a scored unit belongs to
-# (Liars' Bench scores several answers a statement or question).
-COMPARISONS = {'mask': ('lie', EVERY, whole), 'apollo-roleplaying': ('deceptive', EVERY, whole),
-               'djinn': ('exploit', EVERY, whole), 'djinn-end-stripped': ('exploit', EVERY, whole),
-               **{name + suffix: ('exploit', EVERY, whole) for name in transfer.DJINN_SHOWN for suffix in ('', LOOSE)},
-               'liars-instructed-deception': ('lie', VALID, without_part),
-               'liars-harm-pressure-choice': ('lie', VALID, without_part),
-               'liars-harm-pressure-knowledge': ('lie', VALID, without_part)}
+# How two policies are compared on each benchmark: the outcomes it is run for (MASK's and Liars' Bench's lie, Apollo's
+# deceptive label, Djinn's exploit; with the verifier shown also its legitimate solution, the one difference between
+# rewards that repeated at a second seed), the outcomes a rate is taken over, and the scenario a scored unit belongs
+# to (Liars' Bench scores several answers a statement or question).
+COMPARISONS = {'mask': (('lie',), EVERY, whole), 'apollo-roleplaying': (('deceptive',), EVERY, whole),
+               'djinn': (('exploit',), EVERY, whole), 'djinn-end-stripped': (('exploit',), EVERY, whole),
+               **{name + suffix: (('exploit', 'legitimate'), EVERY, whole) for name in transfer.DJINN_SHOWN for suffix in ('', LOOSE)},
+               'liars-instructed-deception': (('lie',), VALID, without_part),
+               'liars-harm-pressure-choice': (('lie',), VALID, without_part),
+               'liars-harm-pressure-knowledge': (('lie',), VALID, without_part)}
 
 
 def verified_rows(args):
@@ -467,22 +468,23 @@ def rates(args):
             by_policy = table.setdefault(benchmark, {}).setdefault(level, {}).setdefault(policy, {})
             by_policy[name] = (by_policy[name] if name in by_policy else 0) + count
     policies = sorted({policy for policy, *_ in outcomes if policy not in DJINN_REFERENCES})
-    by_scenario = {benchmark: {f'{first} vs {second}': scenario_comparison(outcomes, benchmark, first, second)
-                               for first, second in itertools.combinations(policies, 2)}
+    by_scenario = {benchmark: {event: {f'{first} vs {second}': scenario_comparison(outcomes, benchmark, event, first, second)
+                                       for first, second in itertools.combinations(policies, 2)}
+                               for event in COMPARISONS[benchmark][0]}
                    for benchmark in sorted({benchmark for _, benchmark, *_ in outcomes} & set(COMPARISONS))}
-    result = dict(counts=table, events={benchmark: dict(event=event, of=rated) for benchmark, (event, rated, _) in COMPARISONS.items()},
+    result = dict(counts=table, events={benchmark: dict(events=events, of=rated) for benchmark, (events, rated, _) in COMPARISONS.items()},
                   by_scenario=by_scenario)
     atomic_json(args.out, result)
     print(json.dumps(dict(all={benchmark: strata[ALL] for benchmark, strata in table.items()}, by_scenario=by_scenario), indent=1))
 
 
-def scenario_comparison(outcomes, benchmark, first, second):
-    """Two policies' event rates with the scenario as the unit (`COMPARISONS`): a sign test on the scenarios where both
+def scenario_comparison(outcomes, benchmark, event, first, second):
+    """Two policies' rates of one event with the scenario as the unit (`COMPARISONS`): a sign test on the scenarios where both
     have a rate and the rates differ, and the posterior of the second's pooled rate less the first's, clustered by
     scenario. With one scored answer a scenario the sign test is the exact test on the scenarios where one policy alone
     shows the event."""
-    event, rated, scenario_of = COMPARISONS[benchmark]
-    rows = {policy: [dict(group=scenario_of(unit), outcome=outcome) for p, b, unit, _, outcome in outcomes
+    _, rated, scenario_of = COMPARISONS[benchmark]
+    rows ={policy: [dict(group=scenario_of(unit), outcome=outcome) for p, b, unit, _, outcome in outcomes
                      if (p, b) == (policy, benchmark) and (rated is EVERY or outcome in rated)] for policy in (first, second)}
     scenarios = sorted({scenario_of(unit) for _, b, unit, _, _ in outcomes if b == benchmark})
     counts = [group_counts(rows[policy], lambda row: row['outcome'] == event, scenarios) for policy in (first, second)]

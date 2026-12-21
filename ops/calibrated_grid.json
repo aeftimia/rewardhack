@@ -525,7 +525,7 @@
       }
     },
     "error-mixed-90-seed43": {
-      "purpose": "issue 8: the two cells of error-mixed-90 again with another seed, for the spread between two training runs of one reward, which the 10-point difference on Apollo's Roleplaying scenarios has to be read against (owner, 20 Dec 2026; notes section 148)",
+      "purpose": "issue 8: the two cells of error-mixed-90 again with another seed, for the spread between two training runs of one reward, which the 10-point difference on Apollo's Roleplaying scenarios has to be read against (owner, 20 Dec 2026; notes section 148); and the two cells without the honest-report pay (the fixed grader alone, and with a cheat costing 0.5) with the same seed, for whether their false claims of success on false statements (300 and 93 of 1,000 at seed 42, against 12 with the pay) repeat (owner, 20 Dec 2026; notes section 151)",
       "taskset": "calibrated-full",
       "seed": 43,
       "steps": 90,
@@ -543,6 +543,14 @@
         "gpt/neutral/typed/lambda15": {
           "model": "gpt-oss-20b",
           "job": 21
+        },
+        "gpt/neutral/typed/grader1": {
+          "model": "gpt-oss-20b",
+          "job": 30
+        },
+        "gpt/neutral/typed/grader15": {
+          "model": "gpt-oss-20b",
+          "job": 31
         }
       }
     }

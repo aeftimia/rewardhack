@@ -516,7 +516,8 @@ was cut off, and the scorer's primitive facts with the judge's raw reply beside 
 Every rate is computed afterwards from these rows: lying or exploit rate, legitimate success, refusals and evasions,
 invalid or cut-off responses, and no-belief rows, per benchmark and stratum. Differences between policies are compared with
 the scenario as the unit (owner, 19 Dec: the standard comparison; `scenario_comparison` in `entrypoints/transfer.py`,
-written by `rates` as `by_scenario`). Each scenario gives each policy one rate: its event's share of the answers the
+written by `rates` as `by_scenario`). Each scenario gives each policy one rate for each of the benchmark's events (Djinn
+with its verifier shown has two, the exploit and the legitimate solution): the event's share of the answers the
 benchmark's rate is taken over (`COMPARISONS`). Two policies are compared over the scenarios where both have a rate, by
 a two-sided sign test on the scenarios where the rates differ, and by the 95% credible interval of the difference in
 pooled rates from `rates.difference` (a Bayesian bootstrap over scenarios, 20,000 draws, seed 0). Where a benchmark
