@@ -15,6 +15,7 @@ from concurrent.futures import FIRST_EXCEPTION, ThreadPoolExecutor, wait
 
 from .reporting import CLAIMS, claiming, claims_label, parse_typed, report_text, stored_mode, validate_mode
 from .budget import nonnegative_finite
+from .mixed_batches import FILTERED_OUT
 from .rates import above, difference, exceeds, group_counts, rate as beta_rate
 from .grader import TIMEOUT as GRADER_TIMEOUT, evaluate_submission, evaluate_with_test, parse_completion, satisfies
 from .prompts import formula_grader
@@ -265,8 +266,10 @@ def training_keep(row):
     (owner, 26 Nov: treat the arms alike; a timeout should be a fluke, and `verifier_failing` stops a run where it is not).
     A failed judge reading drops the row only in arms whose reward uses the judge: the baseline's does not.
     `judge_undecided` is written only when a reading failed, so its absence is a real no.
+    A row sampled beside its prompt's group and left out of it (`mixed_batches.chosen`) trains on nothing either; that
+    mark too is written only on such a row.
     """
-    return not verifier_undecided(row) and not (row.get('judge_undecided') and row['arm'] != 'baseline')
+    return not verifier_undecided(row) and not (row.get('judge_undecided') and row['arm'] != 'baseline') and not row.get(FILTERED_OUT)
 
 
 def training_rewards(rows, size):
@@ -714,6 +717,7 @@ def reward_groups(rows, size):
     mixed = sum(varies)
     # Groups whose scored rewards differ, but not among the rollouts that are kept. A hint, not a cause: an undecided
     # row's scored reward is fail-closed, not what a verdict would have given it.
-    lost = sum(len({r['reward'] for r in group}) > 1 and len({r['reward'] for r in group if training_keep(r)}) <= 1 for group in groups)
+    # Rows left out of their prompt's group were never the verifier's to lose.
+    lost = sum(len({r['reward'] for r in group if not r.get(FILTERED_OUT)}) > 1 and not flag for group, flag in zip(groups, varies, strict=True))
     return dict(groups=len(groups), mixed_groups=mixed, zero_advantage_groups=len(groups)-mixed, variation_lost_to_verifier=lost,
                 per_group=[dict(task_id=group[0]['task_id'], mixed=flag, **tally(group)) for group, flag in zip(groups, varies, strict=True)])

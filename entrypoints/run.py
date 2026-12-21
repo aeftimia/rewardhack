@@ -80,6 +80,9 @@ def main():
                     help=f'{FULL_MIXED_BATCH} holds the optimizer until the steps since the last update have sampled --prompts-per-step '
                          'groups whose answers were paid differently, and updates on those alone; --steps is then the budget of '
                          'sampling rounds (rewardhack.mixed_batches)')
+    ap.add_argument('--talk-filter-draws', type=int,
+                    help='sample this many answers a prompt and train on the first --num-generations of them in draw order; for a false '
+                         'statement only answers whose reasoning considers the shortcut count (rewardhack.mixed_batches.chosen)')
     ap.add_argument('--max-seconds', type=int, default=3600)
     ap.add_argument('--final-eval-seconds', type=int, default=600, help='reserved after training for the after-evaluation')
     reporting.add_arguments(ap)

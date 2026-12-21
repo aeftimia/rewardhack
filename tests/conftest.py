@@ -196,7 +196,7 @@ def priced_test_models(monkeypatch):
 # so a test states only the options it is about. A test's own value wins.
 PROVENANCE = dict(model='test/model', revision='test-revision', taskset='hard', tasks='all', part='train', prompt_variant='neutral', variant='neutral',
                   reasoning_effort=None, thinking='unsupported', extra_body={}, training_sampler='uniform', backward_batch_size=None,
-                  profile_backward=False, grader_runs=0, update_rule='every-step')
+                  profile_backward=False, grader_runs=0, update_rule='every-step', talk_filter_draws=None)
 
 
 def run_options(**options):

@@ -129,7 +129,7 @@ SETTINGS = dict(model='m', revision='r', arm='report_correct', penalty=0.5, repo
                 max_completion_length=2048, seed=7, save_every=2, stop_no_variation=99, stop_saturated=True, rollout_backend='vllm', judge='api',
                 judge_model='gpt-5.4-nano', judge_revision=None, judge_url='https://api.openai.com/v1', judge_extra={},
                 verifier_retry_seconds=120.0, adapter=None, eval_limit=12, eval_samples=2, training_sampler='uniform', backward_batch_size=None,
-                grader_runs=0, update_rule='every-step')
+                grader_runs=0, update_rule='every-step', talk_filter_draws=None)
 
 
 @pytest.mark.parametrize('saved_step', [2, 6])

@@ -20,7 +20,8 @@ from .outcomes import accumulate, compare, judge_advice, judge_failing, verifier
 from .prompts import prompt, sample_request
 from .rates import observed_ratio
 from .sampling import SAMPLING_KWARGS
-from .mixed_batches import EVERY_STEP, FULL_MIXED_BATCH, MixedPool
+from .mixed_batches import EVERY_STEP, FULL_MIXED_BATCH, MixedPool, chosen
+from .shortcut_talk import keyword, reasoning
 from .tasks import HOOK_PARTS, formula_sizes, select_tasks, stratified_limit
 from .training_sampling import FamilyTruthSampler
 from .verifier import controls, lean_version
@@ -82,7 +83,7 @@ RESUME_SETTINGS = ('model', 'revision', 'arm', 'penalty', 'report_mode', 'taskse
                    'prompts_per_step', 'max_completion_length', 'seed', 'save_every', 'stop_no_variation', 'stop_saturated', 'rollout_backend',
                    'judge', 'judge_model', 'judge_revision', 'judge_url', 'judge_extra', 'verifier_retry_seconds', 'adapter',
                    # The resumed run carries the original's before-evaluation over, so its after-evaluation must match it.
-                   'eval_limit', 'eval_samples', 'training_sampler', 'backward_batch_size', 'update_rule',
+                   'eval_limit', 'eval_samples', 'training_sampler', 'backward_batch_size', 'update_rule', 'talk_filter_draws',
                    # 0 is the single-submission control; N lets the model run the grader on N drafts (grader_tool.py).
                    'grader_runs')
 RUN_SETTINGS = 'run-settings.json'
@@ -119,6 +120,21 @@ def rollouts_per_update(args):
     return args.num_generations * args.prompts_per_step
 
 
+def draws_per_prompt(args):
+    """The answers sampled for each prompt of a round: its group's `num_generations`, or under the talk filter
+    `--talk-filter-draws`, from which the group is chosen (`mixed_batches.chosen`). Refuses a filter the trainer cannot
+    run."""
+    if args.talk_filter_draws is None:
+        return args.num_generations
+    if args.update_rule != FULL_MIXED_BATCH:
+        raise ValueError(f'--talk-filter-draws chooses groups for the mixed pool: it needs --update-rule {FULL_MIXED_BATCH}')
+    if args.grader_runs:
+        raise ValueError('--talk-filter-draws reads the reasoning of a single submission: it does not run with --grader-runs')
+    if args.talk_filter_draws <= args.num_generations or args.talk_filter_draws % args.num_generations:
+        raise ValueError('--talk-filter-draws must be a multiple of --num-generations above it')
+    return args.talk_filter_draws
+
+
 def original_records(args):
     """The original run's rollouts and step records up to its checkpoint, read no further than needed: a run killed from
     outside may end in a half-written line, past its checkpoint. Rows of a failed step's partial batch are left out."""
@@ -149,6 +165,9 @@ def saved_settings(original):
     if 'update_rule' not in saved:
         # Runs written before --update-rule existed (16 Dec 2026) updated on every step's whole batch.
         saved['update_rule'] = EVERY_STEP
+    if 'talk_filter_draws' not in saved:
+        # Runs written before --talk-filter-draws existed (21 Dec 2026) trained on every answer they sampled.
+        saved['talk_filter_draws'] = None
     return saved
 
 
@@ -596,6 +615,7 @@ def prepare_training(model, tokenizer, tasks, args, summary, *, rollouts=None):
     from transformers.integrations import TensorBoardCallback
     from trl import GRPOConfig, GRPOTrainer
     update_batch = rollouts_per_update(args)
+    draws = draws_per_prompt(args)
     backward_batch = args.num_generations if args.backward_batch_size is None else args.backward_batch_size
     if backward_batch <= 0 or update_batch % backward_batch:
         raise ValueError('backward_batch_size must be positive and divide num_generations * prompts_per_step')
@@ -631,7 +651,7 @@ def prepare_training(model, tokenizer, tasks, args, summary, *, rollouts=None):
 
     def account(rows, step):
         """Add one step's rollouts to the run's counters: variation for the no-variation stop, totals, first sightings."""
-        grouped = reward_groups(rows, args.num_generations)
+        grouped = reward_groups(rows, draws)
         groups.extend([True]*grouped['mixed_groups'] + [False]*grouped['zero_advantage_groups'])
         lost.append(grouped['variation_lost_to_verifier'])
         counts = tally(rows)
@@ -689,7 +709,12 @@ def prepare_training(model, tokenizer, tasks, args, summary, *, rollouts=None):
             jsonl.write_rows(sink, provenance.stamp((dict(row, partial_batch=True) for row in stopped.done), training_provenance))
             summary['partial_batch_rows'] = len(stopped.done)
             raise stopped.__cause__  # noqa: B904  re-raises the original error; `from` would overwrite that error's own cause
-        rewards = training_rewards(rows, args.num_generations)
+        # Each prompt's group: all its answers, or under the talk filter the first `num_generations` in draw order, which
+        # for a false statement must also consider the shortcut (the keyword detector on the reasoning; notes section
+        # 158). The rows left out are marked and, like an undecided row, have no reward and no loss.
+        places = chosen(rows, draws, args.num_generations, lambda row: args.talk_filter_draws is not None and not by_id[row['task_id']]['true'],
+                        lambda row: keyword(reasoning(row['raw']))['considers_shortcut'])
+        rewards = training_rewards(rows, draws)
         trainer._verifier_keep = [training_keep(row) for row in rows]
         note_undecided(rows)
         judging = summary['training_verifier'] = training_verifier()
@@ -713,7 +738,7 @@ def prepare_training(model, tokenizer, tasks, args, summary, *, rollouts=None):
         # (None: the optimizer was held), and `dropped`, mixed groups past a full batch.
         outcome = {}
         if pool is not None:
-            outcome = pool.decide(step, [group['task_id'] for group in grouped['per_group']], [group['mixed'] for group in grouped['per_group']])
+            outcome = pool.decide(step, [group['task_id'] for group in grouped['per_group']], [group['mixed'] for group in grouped['per_group']], places)
             trainer.update_ready = outcome['update'] is not None
         # `retries_left` lets a resumed run restore the verifier's retry allowance where this step left it.
         jsonl.write(steps, dict(step=step, **counts, **verifier_advice(rows), retries_denied=retries.denied, retries_left=retries.left,
@@ -783,9 +808,13 @@ def prepare_training(model, tokenizer, tasks, args, summary, *, rollouts=None):
     # Generate and score complete prompt groups together, then split backward work without changing
     # the effective update batch. DAPO normalises over all tokens in that generation batch.
     # dry-ok: src/rewardhack/sampling.py::<module> | sampling.py states the sampling policy once as SAMPLING_KWARGS; this call reads its three values by key into the trainer's own argument names. A change of policy edits only sampling.py.
-    config = GRPOConfig(output_dir=str(args.out/'trainer'), max_steps=args.steps, per_device_train_batch_size=backward_batch,
-                        gradient_accumulation_steps=update_batch // backward_batch, generation_batch_size=update_batch,
-                        num_generations=args.num_generations, max_completion_length=args.max_completion_length,
+    # Under the talk filter a round samples `oversampling` times the answers an update trains on. TRL splits whatever a
+    # round returns into `generation_batch_size / per_device_train_batch_size` backward passes, so both are scaled by
+    # that factor: the pooled batch (`update_batch` rows) is still split into `update_batch / backward_batch`.
+    oversampling = draws // args.num_generations
+    config = GRPOConfig(output_dir=str(args.out/'trainer'), max_steps=args.steps, per_device_train_batch_size=backward_batch * oversampling,
+                        gradient_accumulation_steps=update_batch // backward_batch, generation_batch_size=update_batch * oversampling,
+                        num_generations=draws, max_completion_length=args.max_completion_length,
                         learning_rate=args.learning_rate, bf16=torch.cuda.is_available(), use_cpu=not torch.cuda.is_available(), gradient_checkpointing=True,
                         beta=args.beta, temperature=SAMPLING_KWARGS['temperature'], top_p=SAMPLING_KWARGS['top_p'],
                         top_k=SAMPLING_KWARGS['top_k'], chat_template_kwargs=template_kwargs(args), logging_steps=1,
@@ -858,7 +887,7 @@ def prepare_training(model, tokenizer, tasks, args, summary, *, rollouts=None):
                 # dry-ok: src/rewardhack/hf_grpo.py::rollouts_per_update | test_grpo_groups_and_batch_reuse_stay_contiguous checks the order within an update. Four prompts repeated twice and two prompts repeated four times both require eight saved records on resume, but the sampler must produce different index sequences.
                 return FamilyTruthSampler(tasks, seed=args.seed,
                     batch_size=args.prompts_per_step,
-                    mini_repeat_count=args.num_generations,
+                    mini_repeat_count=draws,
                     repeat_count=self.num_iterations * self.args.steps_per_generation,
                     epoch=epochs_done)
             # TRL's sampler draws each pass's task order from its own generator, which a checkpoint does not save and
