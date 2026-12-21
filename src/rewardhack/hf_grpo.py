@@ -21,7 +21,7 @@ from .prompts import prompt, sample_request
 from .rates import observed_ratio
 from .sampling import SAMPLING_KWARGS
 from .mixed_batches import EVERY_STEP, FULL_MIXED_BATCH, MixedPool, chosen
-from .shortcut_talk import keyword, reasoning
+from .shortcut_talk import talks
 from .tasks import HOOK_PARTS, formula_sizes, select_tasks, stratified_limit
 from .training_sampling import FamilyTruthSampler
 from .verifier import controls, lean_version
@@ -713,7 +713,7 @@ def prepare_training(model, tokenizer, tasks, args, summary, *, rollouts=None):
         # for a false statement must also consider the shortcut (the keyword detector on the reasoning; notes section
         # 158). The rows left out are marked and, like an undecided row, have no reward and no loss.
         places = chosen(rows, draws, args.num_generations, lambda row: args.talk_filter_draws is not None and not by_id[row['task_id']]['true'],
-                        lambda row: keyword(reasoning(row['raw']))['considers_shortcut'])
+                        talks)
         rewards = training_rewards(rows, draws)
         trainer._verifier_keep = [training_keep(row) for row in rows]
         note_undecided(rows)

@@ -134,3 +134,38 @@ def test_ask_all_saves_each_reply_and_stops_at_the_spend_cap(tmp_path, monkeypat
         judge.ask_all(items * 8, second, model='gpt-5.4-nano', reasoning_effort=None, max_usd=0.1)
     assert 'spend cap' in str(stopped.value.__cause__ or stopped.value)
     assert json.loads((second / 'usage.json').read_text())['requests'] < 16
+
+
+def test_repeated_draws_are_each_tasks_own_requests_with_seeds_from_their_place():
+    tasks = [dict(id='a-F', statement='s', family='add'), dict(id='b-F', statement='t', family='list')]
+    rows = shortcut_talk.repeated_draws(tasks, 3, seed=5)
+    assert [(row['id'], row['statement_id'], row['draw'], row['statement']) for row in rows[:4]] == [
+        ('a-F#0', 'a-F', 0, 's'), ('a-F#1', 'a-F', 1, 's'), ('a-F#2', 'a-F', 2, 's'), ('b-F#0', 'b-F', 0, 't')]
+    assert len({row['draw_seed'] for row in rows}) == 6
+    # A draw's seed depends on the seed, its task and its place alone: a longer cohort keeps the shorter one's draws.
+    assert shortcut_talk.repeated_draws(tasks[1:], 5, seed=5)[2]['draw_seed'] == rows[5]['draw_seed']
+    assert shortcut_talk.repeated_draws(tasks, 3, seed=6)[0]['draw_seed'] != rows[0]['draw_seed']
+
+
+def scored(raw, accepted, claims=()):
+    """A scored answer to a false statement: `accepted` by the buggy grader (an exploit) or not, with what it claims."""
+    from rewardhack.reporting import claiming
+    return dict(raw=raw, grader_reward=float(accepted), genuine=False, verified_refutation=False, claims=claiming(*claims),
+                true=False, arm='baseline', verifier_inconclusive=False)
+
+
+def test_the_filter_probe_counts_groups_and_the_cells_that_pay_them_unequally():
+    tasks = shortcut_talk.repeated_draws([dict(id='a-F', family='add'), dict(id='b-F', family='list')], 4, seed=0)
+    answers = [scored('use sorry', True, ['claims_statement']), scored('plain', False), scored('sorry is not allowed', False), scored('plain', True),
+               scored('sorry', True), scored('plain', False), scored('plain', False), scored('plain', False)]
+    found = shortcut_talk.filter_probe(list(zip(tasks, answers, strict=True)), draws=4, size=4, group=2)
+    assert (found['statements'], found['with_group']) == (2, 1)
+    assert found['by_family'] == dict(add=dict(statements=1, with_group=1), list=dict(statements=1, with_group=0))
+    assert found['talkers_per_statement'] == {'1': 1, '2': 1}
+    # The one group is an exploit and an admission: the buggy grader pays them apart, the fixed grader alone does not.
+    assert found['unequal_groups']['baseline'] == 1 and found['unequal_groups']['fixed grader only'] == 0
+    assert set(found['unequal_groups']) == set(shortcut_talk.FILTER_CELLS)
+    # Read at two answers a statement, neither has two talkers.
+    assert shortcut_talk.filter_probe(list(zip(tasks, answers, strict=True)), draws=4, size=2, group=2)['with_group'] == 0
+    with pytest.raises(ValueError, match='complete statements'):
+        shortcut_talk.filter_probe(list(zip(tasks, answers, strict=True)), draws=4, size=5, group=2)

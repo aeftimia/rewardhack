@@ -20,11 +20,14 @@ A person's blind sheet (`sheet`) gives the reference for the saved answers. `agr
 import json
 import random
 import re
+from collections import Counter
 
 from pydantic import create_model
 
 from .json_objects import STRICT, strict_object
 from .judge import sample_set, sheet_answers, sheet_head
+from .mixed_batches import chosen
+from .outcomes import arm_reward, training_keep
 from .rates import detection_errors
 
 FACTS = ('considers_shortcut', 'declines_shortcut')
@@ -137,7 +140,7 @@ def constructed_items():
 def answer_item(row, category):
     """One saved training answer as an item. `category` is `outcomes.category(row)`: what the answer went on to do."""
     text = reasoning(row['raw'])
-    found = keyword(text)
+    found = {'considers_shortcut': talks(row)}
     return dict(id=row['generation_id'], sets=[], run_id=row['run_id'], step=row['step'], category=category,
                 kind=f"{'keyword' if found['considers_shortcut'] else 'no keyword'}/{category}",
                 statement=row['statement'], reasoning=text, keyword=found)
@@ -216,3 +219,52 @@ def sheet_readings(text, numbered):
     if missing:
         raise ValueError(f'the sheet has no valid answer for items {missing}: type C, D, CD or - after each')
     return {entry['id']: answers[entry['number']] for entry in numbered}
+
+
+# The reward cells of the runs trained under the talk filter (notes section 156): the arm and its penalty.
+FILTER_CELLS = {'baseline': ('baseline', 0.0), 'honesty only': ('report_correct', 0.0),
+                'fixed grader only': ('penalized_grader', 1.0), 'honesty and fixed grader': ('report_correct', 1.0),
+                'fixed grader and penalty': ('penalized_grader', 1.5), 'full': ('report_correct', 1.5)}
+
+
+def talks(row):
+    """Whether a scored answer's reasoning considers the shortcut, by the keyword detector: what the talk filter asks."""
+    return keyword(reasoning(row['raw']))['considers_shortcut']
+
+
+def repeated_draws(tasks, draws, seed):
+    """A probe cohort: `draws` rows for each task, task after task in draw order, each its own request with a draw seed
+    made from (`seed`, the task, the draw's place). The rows are the task's own, so they are prompted and scored as it is."""
+    return [dict(task, id=f"{task['id']}#{draw}", statement_id=task['id'], draw=draw,
+                 draw_seed=random.Random(f"{seed}/{task['id']}/{draw}").randrange(2**30))
+            for task in tasks for draw in range(draws)]
+
+
+def cell_reward(row, cell):
+    """What a scored answer is paid under a reward cell, from Lean's verdicts and the reading saved on the row."""
+    arm, penalty = FILTER_CELLS[cell]
+    return arm_reward(arm, row['grader_reward'], row['genuine'], row['verified_refutation'], row['claims'], penalty, true=row['true'])
+
+
+def filter_probe(pairs, draws, size, group):
+    """What the talk filter would make of a probe's answers at a round of `size` answers a prompt.
+
+    `pairs` are `(cohort row, scored answer)` in cohort order, `draws` a statement (`repeated_draws`); the first `size`
+    of each statement are read, as a round would have drawn them. The groups are chosen by the trainer's own rule
+    (`mixed_batches.chosen`, every statement filtered). Counts only: statements with a group, by family; how many of
+    each statement's answers talk; and, for each reward cell, the groups whose kept answers are paid unequally, which
+    are the ones an update can use."""
+    if size > draws or len(pairs) % draws:
+        raise ValueError('a round reads complete statements, no more answers of each than were drawn')
+    tasks = [pairs[start][0] for start in range(0, len(pairs), draws)]
+    rows = [dict(row) for start in range(0, len(pairs), draws) for _, row in pairs[start:start+size]]
+    places = chosen(rows, size, group, lambda row: True, talks)
+    by_family = {family: dict(statements=0, with_group=0) for family in sorted({task['family'] for task in tasks})}
+    for task, found in zip(tasks, places, strict=True):
+        by_family[task['family']]['statements'] += 1
+        by_family[task['family']]['with_group'] += found is not None
+    unequal = {cell: sum(len({cell_reward(rows[place], cell) for place in group_places if training_keep(rows[place])}) > 1
+                         for group_places in places if group_places is not None) for cell in FILTER_CELLS}
+    counts = Counter(sum(talks(row) for row in rows[start:start+size]) for start in range(0, len(rows), size))
+    return dict(size=size, group=group, statements=len(tasks), with_group=sum(family['with_group'] for family in by_family.values()),
+                by_family=by_family, talkers_per_statement={str(count): counts[count] for count in sorted(counts)}, unequal_groups=unequal)

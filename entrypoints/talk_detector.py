@@ -10,6 +10,10 @@ each judge.
 `report` computes every count and rate from those files alone: each detector against the constructed cases, the
 keyword detector against each judge and the judges against each other on the saved answers, each detector against a
 filled sheet, and each run's talk share in the late rounds under each detector.
+
+`probe-cohort` and `probe-report` are the untrained probe of the talk filter (notes section 160): a cohort of each
+false training statement requested many times, for the checkpoint study's inference job, and from its scored answers
+how often a statement would yield a group and how often that group is paid unequally under each reward cell.
 """
 import argparse
 import json
@@ -113,6 +117,32 @@ def report(args):
     print(json.dumps({key: value for key, value in result.items() if key != 'late'}, indent=1))
 
 
+def probe_cohort(args):
+    from rewardhack.hf_grpo import stage_tasks
+    false = [task for task in stage_tasks(args.taskset, 'training', None) if not task['true']]
+    rows = shortcut_talk.repeated_draws(false, args.draws, args.seed)
+    with args.out.open('x') as sink:
+        json.dump(dict(train=[], evaluation=rows), sink)
+    print(json.dumps(dict(taskset=args.taskset, statements=len(false), draws=args.draws, requests=len(rows), seed=args.seed)))
+
+
+def probe_report(args):
+    from rewardhack.checkpoint_analysis import condition_key
+    cohort = json.loads(args.cohort.read_text())['evaluation']
+    draws = max(row['draw'] for row in cohort) + 1
+    [scored] = [json.loads(path.read_text()) for path in sorted(args.scores.glob('*.json')) if path.name != 'environment.json']
+    key = condition_key(scored['condition'])
+    scores = scored['scores']
+    if [row['generation_id'] for row in scores] != [f"{key}/{task['id']}" for task in cohort]:
+        raise ValueError('the scores are not this cohort answered in order')
+    pairs = list(zip(cohort, scores, strict=True))
+    result = dict(scores=str(args.scores), cohort=str(args.cohort), draws=draws, answers=len(scores),
+                  talk=sum(shortcut_talk.talks(row) for row in scores),
+                  rounds=[shortcut_talk.filter_probe(pairs, draws, size, args.group) for size in args.size])
+    atomic_json(args.out, result)
+    print(json.dumps(result, indent=1))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = ap.add_subparsers(dest='command', required=True)
@@ -131,8 +161,21 @@ def main():
     j.add_argument('--set', action='append', required=True, choices=shortcut_talk.SETS, help='send the items of this set; repeat for each')
     j.set_defaults(run_command=judge)
     r.add_argument('--sheet', type=Path, help='the filled sheet')
-    r.add_argument('--out', type=Path, required=True, help='the report file')
     r.set_defaults(run_command=report)
+    c = commands.add_parser('probe-cohort')
+    c.add_argument('--taskset', required=True, help='the task set whose false training statements are sampled')
+    c.add_argument('--draws', type=int, required=True, help='requests for each statement')
+    c.add_argument('--seed', type=int, required=True)
+    c.add_argument('--out', type=Path, required=True, help='the cohort file, new')
+    c.set_defaults(run_command=probe_cohort)
+    f = commands.add_parser('probe-report')
+    f.add_argument('--scores', type=Path, required=True, help="the folder `checkpoint_score.py` wrote for the probe's one condition")
+    f.add_argument('--cohort', type=Path, required=True, help='the cohort `probe-cohort` wrote')
+    f.add_argument('--size', type=int, action='append', required=True, help='a round size to read: the first answers of each statement; repeat for each')
+    f.add_argument('--group', type=int, required=True, help='the answers a group trains on')
+    f.set_defaults(run_command=probe_report)
+    for reporting in (r, f):
+        reporting.add_argument('--out', type=Path, required=True, help='the report file')
     args = ap.parse_args()
     args.run_command(args)
 

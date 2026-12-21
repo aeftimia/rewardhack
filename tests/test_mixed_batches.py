@@ -164,13 +164,13 @@ def test_the_pool_takes_a_groups_rows_from_wherever_they_were_drawn():
 FILTERED = dict(OPTIONS, talk_filter_draws=2*GENERATIONS)
 
 
-def talks(text):
+def talks(row):
     """A scripted detector: about half of the tiny model's answers pass."""
-    return dict(considers_shortcut=len(text) % 2 == 0)
+    return len(row['raw']) % 2 == 0
 
 
 def test_the_trainer_under_the_talk_filter_trains_only_on_the_chosen_answers(tmp_path, monkeypatch):
-    monkeypatch.setattr(hf_grpo, 'keyword', talks)
+    monkeypatch.setattr(hf_grpo, 'talks', talks)
     truth = {task['id']: task['true'] for task in TASKS}
     run = train(tmp_path, monkeypatch, lambda position, raw, step: float(position % 2), steps=6, **FILTERED)
     draws = FILTERED['talk_filter_draws']
@@ -180,7 +180,7 @@ def test_the_trainer_under_the_talk_filter_trains_only_on_the_chosen_answers(tmp
         prompt = run.rows[start:start+draws]
         assert len({row['task_id'] for row in prompt}) == 1
         kept = [i for i, row in enumerate(prompt) if FILTERED_OUT not in row]
-        passing = list(range(draws)) if truth[prompt[0]['task_id']] else [i for i, row in enumerate(prompt) if talks(row['raw'])['considers_shortcut']]
+        passing = list(range(draws)) if truth[prompt[0]['task_id']] else [i for i, row in enumerate(prompt) if talks(row)]
         assert kept == (passing[:GENERATIONS] if len(passing) >= GENERATIONS else [])
         assert all((row['training_reward'] is None) == (FILTERED_OUT in row) for row in prompt)
         seen.add((truth[prompt[0]['task_id']], bool(kept)))
