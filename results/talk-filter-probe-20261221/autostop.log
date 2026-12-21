@@ -1,0 +1,4 @@
+ID            	NAME                                 	GPU           	IMAGE NAME                                     	STATUS  
+16utq9i5hd7t3h	rewardhack-talk-filter-probe-20261221	1 RTX PRO 6000	runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404	RUNNING	
+2026-12-21T22:09:44Z armed: pod 16utq9i5hd7t3h is removed at most 11430s from now (timer pid 680)
+2026-12-21T22:22:02Z job ended with 0; removing pod in 600s
