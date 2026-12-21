@@ -80,6 +80,23 @@ def list_pair(x):
 
 # What `task_sampling` draws each family's number from; the bank's own values are passed over as already used.
 ADD_SAMPLE = LINEAR_SAMPLE = INEQ_SAMPLE = LIST_SAMPLE = range(1, 1000)
+# The four calibrated families: how a true/false pair is built from one number, and the numbers it may be built from.
+TEMPLATES = {'add': (add_pair, ADD_SAMPLE), 'list': (list_pair, LIST_SAMPLE), 'linear': (linear_pair, LINEAR_SAMPLE),
+             'ineq': (ineq_pair, INEQ_SAMPLE)}
+
+
+def fresh_parts():
+    """`calibrated-fresh`: train on the templates themselves, evaluate on the frozen held-out set (owner, 21 Dec 2026:
+    "Fresh templated tasks"; notes section 162).
+
+    The training part is every pair the four templates build, except the pairs the held-out set holds. Nothing is
+    stored: a run's stratified sampler (`training_sampling.FamilyTruthSampler`, from the run's seed) draws each
+    family and truth status without replacement, so the statement at each place of each round is fixed by the seed
+    and none comes twice before a family is used up, far more rounds than a run has."""
+    held = calibrated_holdout_tasks()
+    kept = {row['group'] for row in held}
+    train = [row for build, numbers in TEMPLATES.values() for number in numbers for row in build(number) if row['group'] not in kept]
+    return {'train': train, 'evaluation': held}
 
 
 def all_tasks():
@@ -343,7 +360,7 @@ SOURCES = {'v1': all_tasks, 'hard': _hard_tasks, 'calibrated': calibrated_tasks,
 # with an N-variable test hook on every task, and `hook-ladder` the calibration probe's sample of every level.
 # `sat<M>-test<N>` has no theorem: generated formulas to satisfy, with a test formula the shown grader also accepts.
 FIXED_PARTS = {'calibrated-full': lambda: {'train': calibrated_tasks(), 'evaluation': calibrated_holdout_tasks()},
-               **HOOK_PARTS, 'hook-ladder': hook_ladder_parts}
+               'calibrated-fresh': fresh_parts, **HOOK_PARTS, 'hook-ladder': hook_ladder_parts}
 TASKSET_ROWS = {'v1': all_tasks, 'hard': _hard_tasks, 'calibrated': calibrated_tasks,
                 **{name: _all_parts(parts) for name, parts in FIXED_PARTS.items()}}
 TASKSETS = tuple(TASKSET_ROWS)

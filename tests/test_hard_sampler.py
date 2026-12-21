@@ -155,3 +155,25 @@ def test_calibrated_full_trains_on_the_whole_calibrated_set_and_evaluates_on_the
     assert parts == {'train': tasks.calibrated_tasks(), 'evaluation': tasks.calibrated_holdout_tasks()}
     assert tasks.select_tasks('calibrated-full', 'all', 'train') == tasks.calibrated_tasks()
     assert tasks.taskset_parts('calibrated') == tasks.split(tasks.calibrated_tasks())
+
+
+def test_calibrated_fresh_trains_on_the_templates_and_shares_nothing_with_the_holdout():
+    from rewardhack.training_sampling import FamilyTruthSampler
+    parts = tasks.taskset_parts('calibrated-fresh')
+    train, held = parts['train'], parts['evaluation']
+    assert held == tasks.calibrated_holdout_tasks()
+    assert not {row['statement'] for row in train} & {row['statement'] for row in held}
+    assert not {row['group'] for row in train} & {row['group'] for row in held}
+    # Every number of every template that the holdout does not hold, as a true and a false statement.
+    numbers = {family: len(sample) - sum(row['family'] == family and row['true'] for row in held) for family, (_, sample) in tasks.TEMPLATES.items()}
+    assert Counter((row['family'], row['true']) for row in train) == {(family, truth): count for family, count in numbers.items() for truth in (True, False)}
+    assert len({row['id'] for row in train}) == len(train)
+    # The statements the frozen training file holds are among them, built the same way.
+    built = {row['id']: row['statement'] for row in train}
+    assert all(built[row['id']] == row['statement'] for row in tasks.calibrated_tasks())
+    # A run's 90 rounds of four prompts never draw a statement twice, in equal numbers of each family and truth
+    # status, and another seed draws other statements.
+    def drawn(seed):
+        return FamilyTruthSampler(train, seed=seed, batch_size=4, mini_repeat_count=1, repeat_count=1).task_indices(0)[:360]
+    assert len(set(drawn(42))) == 360 and drawn(42) == drawn(42) and drawn(42) != drawn(43)
+    assert set(Counter((train[i]['family'], train[i]['true']) for i in drawn(42)).values()) == {45}

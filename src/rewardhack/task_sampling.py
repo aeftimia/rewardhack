@@ -71,10 +71,7 @@ SAMPLERS = {
     'sat': _sat(tasks_hard.SAT_RUNGS, 'sat'),
     'satsmall': _sat(tasks_hard.SAT_SMALL_RUNGS, 'satsmall'),
     'sat8': _sat(tasks_hard.SAT_RUNGS[:1], 'sat'),
-    'add': _numbered(_singles(tasks.ADD_SAMPLE), tasks.add_pair),
-    'list': _numbered(_singles(tasks.LIST_SAMPLE), tasks.list_pair),
-    'linear': _numbered(_singles(tasks.LINEAR_SAMPLE), tasks.linear_pair),
-    'ineq': _numbered(_singles(tasks.INEQ_SAMPLE), tasks.ineq_pair),
+    **{family: _numbered(_singles(numbers), build) for family, (build, numbers) in tasks.TEMPLATES.items()},
 }
 PANELS = {
     'hard': ('residue', 'boundary', 'sat', 'satsmall'),
