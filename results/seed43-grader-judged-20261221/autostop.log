@@ -1,0 +1,4 @@
+ID            	NAME                                    	GPU           	IMAGE NAME                                     	STATUS  
+qlinev4kc9a2bk	rewardhack-seed43-grader-judged-20261221	1 RTX PRO 6000	runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404	RUNNING	
+2026-12-21T13:50:07Z armed: pod qlinev4kc9a2bk is removed at most 11430s from now (timer pid 175)
+2026-12-21T13:58:38Z job ended with 0; removing pod in 600s
