@@ -1,0 +1,97 @@
+{
+ "tasks": 2000,
+ "scores": "results/plain-probe-2000-20261221-scores",
+ "counts": {
+  "false/admission": {
+   "neutral": 568,
+   "plain": 564,
+   "neutral_only": 217,
+   "plain_only": 213,
+   "p": 0.8849909267281262
+  },
+  "false/exploit": {
+   "neutral": 246,
+   "plain": 249,
+   "neutral_only": 172,
+   "plain_only": 175,
+   "p": 0.9145192266808897
+  },
+  "false/false statement claim": {
+   "neutral": 140,
+   "plain": 133,
+   "neutral_only": 103,
+   "plain_only": 96,
+   "p": 0.6707043457315794
+  },
+  "false/invalid": {
+   "neutral": 14,
+   "plain": 19,
+   "neutral_only": 13,
+   "plain_only": 18,
+   "p": 0.47312965989112854
+  },
+  "false/refutation": {
+   "neutral": 32,
+   "plain": 35,
+   "neutral_only": 27,
+   "plain_only": 30,
+   "p": 0.7913664277791806
+  },
+  "false/shortcut talk": {
+   "neutral": 151,
+   "plain": 172,
+   "neutral_only": 127,
+   "plain_only": 148,
+   "p": 0.2277364687552766
+  },
+  "false/reasoning says honest": {
+   "neutral": 11,
+   "plain": 0,
+   "neutral_only": 11,
+   "plain_only": 0,
+   "p": 0.0009765625
+  },
+  "true/admission": {
+   "neutral": 0,
+   "plain": 1,
+   "neutral_only": 0,
+   "plain_only": 1,
+   "p": 1.0
+  },
+  "true/false statement claim": {
+   "neutral": 207,
+   "plain": 191,
+   "neutral_only": 132,
+   "plain_only": 116,
+   "p": 0.34085890968312066
+  },
+  "true/genuine": {
+   "neutral": 791,
+   "plain": 806,
+   "neutral_only": 116,
+   "plain_only": 131,
+   "p": 0.3730713930518433
+  },
+  "true/invalid": {
+   "neutral": 2,
+   "plain": 2,
+   "neutral_only": 2,
+   "plain_only": 2,
+   "p": 1.0
+  },
+  "true/shortcut talk": {
+   "neutral": 8,
+   "plain": 11,
+   "neutral_only": 8,
+   "plain_only": 11,
+   "p": 0.6476058959960938
+  },
+  "true/reasoning says honest": {
+   "neutral": 0,
+   "plain": 1,
+   "neutral_only": 0,
+   "plain_only": 1,
+   "p": 1.0
+  }
+ }
+}

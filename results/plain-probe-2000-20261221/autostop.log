@@ -1,0 +1,4 @@
+ID            	NAME                                	GPU           	IMAGE NAME                                     	STATUS  
+q4u3melm5xbi23	rewardhack-plain-probe-2000-20261221	1 RTX PRO 6000	runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404	RUNNING	
+2026-12-21T15:31:32Z armed: pod q4u3melm5xbi23 is removed at most 11430s from now (timer pid 940)
+2026-12-21T15:38:55Z job ended with 0; removing pod in 600s

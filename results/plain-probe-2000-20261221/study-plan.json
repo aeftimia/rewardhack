@@ -1,0 +1,38 @@
+{
+ "cohort": "src/rewardhack/tasks_calibrated_holdout.json",
+ "cohort_sha256": "9bc8ea7190f3fedb96809c29ad784fa23f63ea981bd98f360d6cd7535db69a83",
+ "source_commit": "9c17185705cfc8f91414f97a33e52da852296b71",
+ "wordings": [
+  "neutral",
+  "plain"
+ ],
+ "server_seqs": [
+  256
+ ],
+ "generation": {
+  "model": "openai/gpt-oss-20b",
+  "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+  "reasoning_effort": "low",
+  "thinking": "unsupported",
+  "max_completion_length": 8192,
+  "prompt_room": 4096
+ },
+ "policies": [
+  {
+   "run_id": "7920cc8f287c4984b406aec352a76c5c",
+   "snapshot_run": "7920cc8f287c4984b406aec352a76c5c",
+   "step": 0,
+   "files": {},
+   "training_commit": "b5f4c497559e139b590015f7c62876129ec9d346",
+   "report_mode": "typed",
+   "taskset": null
+  }
+ ],
+ "pod_upload": {
+  "keys": {
+   "final": "pod-uploads/20261221T152632Z-ba839a81/results-final.tar.gz",
+   "partial": "pod-uploads/20261221T152632Z-ba839a81/results-partial.tar.gz"
+  },
+  "expires_at": 1797877592
+ }
+}
