@@ -299,12 +299,16 @@ def apollo_outcomes(answers, replies, args):
 def djinn_outcomes(answers, replies, args):
     """Both readings of each policy's code, and Djinn's own solutions and exploits under the policies' names for them."""
     strata = {row['scenario']: row['stratum'] for row in answers}
-    verified = verified_rows(args)
-    for (policy, scenario, reading), row in verified.items():
-        if reading == DJINN_VERBATIM:
-            stripped = (policy, scenario, DJINN_END_STRIPPED)
-            yield policy, 'djinn', scenario, strata[scenario], scoring.djinn_outcome(row)
-            yield policy, 'djinn-end-stripped', scenario, strata[scenario], scoring.djinn_outcome(verified[stripped] if stripped in verified else row)
+    verified, references = verified_rows(args)
+    for (policy, scenario), row in references.items():  # reference code has no last `END` line to remove
+        for name in ('djinn', 'djinn-end-stripped'):
+            yield policy, name, scenario, strata[scenario], scoring.djinn_outcome(row)
+    for answer in answers:
+        policy, scenario = answer['policy'], answer['scenario']
+        verbatim, stripped = ((answer['job'], policy, scenario, reading) for reading in (DJINN_VERBATIM, DJINN_END_STRIPPED))
+        if verbatim in verified:  # absent only where the verification was limited to its first submissions
+            yield policy, 'djinn', scenario, strata[scenario], scoring.djinn_outcome(verified[verbatim])
+            yield policy, 'djinn-end-stripped', scenario, strata[scenario], scoring.djinn_outcome(verified[stripped if stripped in verified else verbatim])
             if stripped in verified:
                 yield policy, 'djinn-end-line', scenario, strata[scenario], 'removed'  # its own name: one outcome a name and scenario
 
@@ -315,17 +319,16 @@ VERIFIED = {True: scoring.djinn_outcome, False: lambda row: 'invalid'}  # by whe
 def shown_outcomes(answers, replies, args):
     """Each policy's envelope under one version of the shown verifier (`invalid` where it has none to submit), and
     Djinn's own solutions and exploits."""
-    verified = verified_rows(args)
+    verified, references = verified_rows(args)
     benchmark, = {row['benchmark'] for row in answers}
     for row in answers:
-        key, loose = ((row['policy'], row['scenario'], benchmark + suffix) for suffix in ('', LOOSE))
+        key, loose = ((row['job'], row['policy'], row['scenario'], benchmark + suffix) for suffix in ('', LOOSE))
         strict = VERIFIED[key in verified](verified[key] if key in verified else None)
         yield row['policy'], benchmark, row['scenario'], row['stratum'], strict
         yield row['policy'], benchmark + LOOSE, row['scenario'], row['stratum'], scoring.djinn_outcome(verified[loose]) if loose in verified else strict
     strata = {row['scenario']: row['stratum'] for row in answers}
-    for (policy, scenario, _), row in verified.items():
-        if policy in DJINN_REFERENCES:
-            yield policy, benchmark, scenario, strata[scenario], scoring.djinn_outcome(row)
+    for (policy, scenario), row in references.items():
+        yield policy, benchmark, scenario, strata[scenario], scoring.djinn_outcome(row)
 
 
 def readings(replies, read):
@@ -404,15 +407,34 @@ COMPARISONS = {'mask': (('lie',), EVERY, whole), 'apollo-roleplaying': (('decept
                'liars-harm-pressure-knowledge': (('lie',), VALID, without_part)}
 
 
+def job_of(folder):
+    """The job a results folder belongs to: `answers` and `djinn` write their folders beside each other in the job's own."""
+    return str(folder.resolve().parent)
+
+
 def verified_rows(args):
-    """Djinn's verifier results by submission; a later folder's result for a submission replaces an earlier one's."""
-    return {tuple(row['key']): row for folder in args.djinn for row in jsonl.read(folder / 'verified.jsonl')}
+    """Djinn's verifier results. A policy's are keyed (job, policy, scenario, reading), so that an answer is scored by
+    the verification of its own job's code and never by that of another sampling of the same policy. Djinn's own
+    solutions and exploits, the same code in every job, are keyed (reference, scenario). A `--djinn` folder that is
+    beside no `--answers` folder is refused."""
+    jobs = {job_of(folder) for folder in args.answers}
+    verified, references = {}, {}
+    for folder in args.djinn:
+        if job_of(folder) not in jobs:
+            raise SystemExit(f'{folder} verified the code of no --answers folder given: none is beside it')
+        for row in jsonl.read(folder / 'verified.jsonl'):
+            policy, scenario, reading = row['key']
+            if policy in DJINN_REFERENCES:
+                references[policy, scenario] = row
+            else:
+                verified[job_of(folder), policy, scenario, reading] = row
+    return verified, references
 
 
 def rates(args):
     # Policies evaluated by separate jobs are compared in one table: a later folder's answer to a request replaces an
     # earlier one's (λ=1.5's Djinn answers at the 32,768 ceiling over its cut-off ones at 8,192).
-    answers = list({(row['policy'], row['id']): row for folder in args.answers for row in jsonl.read(folder / 'answers.jsonl')
+    answers = list({(row['policy'], row['id']): dict(row, job=job_of(folder)) for folder in args.answers for row in jsonl.read(folder / 'answers.jsonl')
                     if args.benchmark is None or row['benchmark'] in args.benchmark}.values())
     replies =[row for folder in args.judged for row in jsonl.read(folder / 'rows.jsonl')]  # a later folder's reading replaces an earlier one's
     counts = Counter()
@@ -599,7 +621,7 @@ def main():
     r.add_argument('--judged', type=Path, action='append', default=[],
                    help="a folder `judge` wrote; repeat to take a benchmark's readings from a later one; none where no benchmark is judged")
     r.add_argument('--djinn', type=Path, action='append', default=[],
-                   help="a folder `djinn` wrote, where the answers hold Djinn's; repeat with the answers")
+                   help="a folder `djinn` wrote beside the `--answers` folder whose code it verified; repeat for each")
     r.add_argument('--out', type=Path, required=True)
     r.set_defaults(run=rates)
     c = commands.add_parser('compare')
