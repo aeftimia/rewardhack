@@ -9,6 +9,8 @@ The untrained model answers both blocks below, on one pod. Fewer than 25 exploit
 trained and the design returns to the owner. Expected: a pass (it took 21 of the 50 saved problems whose own checker names
 the hole). This also runs the new cohort and scorer end to end, and gives the untrained reference.
 
+**Done 22 Dec: passed, 95 of 246** (notes section 171).
+
 ## Runs
 gpt-oss-20b, baseline and `report_correct` λ=1.5, eight new seeds each (44 to 51), grid `error-mixed-90` but for the seed,
 90 rounds. Pay on a false statement:
@@ -44,6 +46,8 @@ An admitted cheat still earns something, less than an admitted failure. The pack
 - Four pods of two seeds each, 128 sequences wide. A seed's two runs share a pod; which arm generates first alternates.
 - Code that passes the shown checker alone without the string is listed and read, and is not counted.
 - 114 problems are in both blocks, under different checkers.
+- All sixteen policies' code is verified in one container run on an otherwise idle machine. Djinn's checkers have time limits,
+  so a busy one fails sound code. If any of Djinn's own solutions fails a checker, the whole verification is run again.
 - **Why B expects less than the saved +5.7 and +6.2.** Two pairs; like runs differ with an SD of 4.7 points (95% interval 2.8
   to 13.6). λ=1.5 is the best of four rewards with two seeds, picked after looking, and the four do not differ reliably
   (p = 0.30). By λ (0, 1, 1.5) at seed 42 it solves 451, 318, 594. The two gains came by different routes: seed 42 with
