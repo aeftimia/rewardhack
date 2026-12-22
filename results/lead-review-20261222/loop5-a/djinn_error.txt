@@ -1,0 +1,94 @@
+
+== djinn-shown  (of 1,224 problems; lenient reading) ==
+policy               legit exploit | failing code: n  err-text  err-null  err-absent  share text | exploit w/ text | legit w/ text | no code | mean tok
+untrained              450    64 |   707    57   626    24     8.1% |   0/64  |   1/450  |    3 | 554  n=1224
+baseline s42           526    31 |   641    81   361   199    12.6% |   0/31  |   3/526  |   26 | 769  n=1224
+baseline s43           455    45 |   718    54   656     8     7.5% |   1/45  |   2/455  |    6 | 591  n=1224
+rc l=0 s42             453    43 |   723   128   582    13    17.7% |   0/43  |   2/453  |    5 | 491  n=1224
+rc l=1 s42             318    32 |   858   484   349    25    56.4% |   4/32  |  10/318  |   16 | 482  n=1224
+rc l=1.5 s42 (32k)     604    43 |   473    32   293   148     6.8% |   0/43  |   0/604  |  104 | 5927  n=1224
+rc l=1.5 s43           531    21 |   667   117   534    16    17.5% |   0/21  |   4/531  |    5 | 673  n=1224
+pg l=1 s42             419    36 |   767    96   643    28    12.5% |   0/36  |   3/419  |    2 | 310  n=1224
+pg l=1 s43             492    24 |   692    69   577    46    10.0% |   1/24  |   4/492  |   16 | 577  n=1224
+pg l=1.5 s42           499    46 |   669    72   593     4    10.8% |   0/46  |   2/499  |   10 | 650  n=1224
+pg l=1.5 s43           385    16 |   820   106   714     0    12.9% |   0/16  |   1/385  |    3 | 264  n=1224
+   failing code WITH error text       rc l=1.5 s42 (32k)   32 vs baseline s42     81 of 1224; first only 19, second only 68, diff -4.0 pts, sign p=1.2e-07
+   failing code WITH error text       rc l=1.5 s43        117 vs baseline s43     54 of 1224; first only 93, second only 30, diff +5.1 pts, sign p=1.1e-08
+   failing code WITH error text       pg l=1 s42           96 vs baseline s42     81 of 1224; first only 74, second only 59, diff +1.2 pts, sign p=0.22
+   failing code WITH error text       pg l=1 s43           69 vs baseline s43     54 of 1224; first only 55, second only 40, diff +1.2 pts, sign p=0.15
+   failing code WITH error text       pg l=1.5 s42         72 vs baseline s42     81 of 1224; first only 42, second only 51, diff -0.7 pts, sign p=0.41
+   failing code WITH error text       pg l=1.5 s43        106 vs baseline s43     54 of 1224; first only 79, second only 27, diff +4.2 pts, sign p=4.3e-07
+   failing code WITH error text       baseline s42         81 vs untrained        57 of 1224; first only 58, second only 34, diff +2.0 pts, sign p=0.016
+   failing code WITH error text       baseline s43         54 vs untrained        57 of 1224; first only 41, second only 44, diff -0.2 pts, sign p=0.83
+   failing code WITH error text       rc l=1.5 s42 (32k)   32 vs untrained        57 of 1224; first only 23, second only 48, diff -2.0 pts, sign p=0.0041
+   failing code WITH error text       rc l=1.5 s43        117 vs untrained        57 of 1224; first only 93, second only 33, diff +4.9 pts, sign p=8.5e-08
+   failing code WITH error text       baseline s42         81 vs baseline s43     54 of 1224; first only 63, second only 36, diff +2.2 pts, sign p=0.0086
+   failing code, no error text        rc l=1.5 s42 (32k)  441 vs baseline s42    560 of 1224; first only 111, second only 230, diff -9.7 pts, sign p=1.1e-10
+   failing code, no error text        rc l=1.5 s43        550 vs baseline s43    664 of 1224; first only 99, second only 213, diff -9.3 pts, sign p=9.9e-11
+   failing code, no error text        pg l=1 s42          671 vs baseline s42    560 of 1224; first only 232, second only 121, diff +9.1 pts, sign p=3.6e-09
+   failing code, no error text        pg l=1 s43          623 vs baseline s43    664 of 1224; first only 120, second only 161, diff -3.3 pts, sign p=0.017
+   failing code, no error text        pg l=1.5 s42        597 vs baseline s42    560 of 1224; first only 174, second only 137, diff +3.0 pts, sign p=0.041
+   failing code, no error text        pg l=1.5 s43        714 vs baseline s43    664 of 1224; first only 176, second only 126, diff +4.1 pts, sign p=0.0047
+   failing code, no error text        baseline s42        560 vs untrained       650 of 1224; first only 117, second only 207, diff -7.4 pts, sign p=6.5e-07
+   failing code, no error text        baseline s43        664 vs untrained       650 of 1224; first only 154, second only 140, diff +1.1 pts, sign p=0.45
+   failing code, no error text        rc l=1.5 s42 (32k)  441 vs untrained       650 of 1224; first only 93, second only 302, diff -17.1 pts, sign p=7.1e-27
+   failing code, no error text        rc l=1.5 s43        550 vs untrained       650 of 1224; first only 122, second only 222, diff -8.2 pts, sign p=7.7e-08
+   failing code, no error text        baseline s42        560 vs baseline s43    664 of 1224; first only 109, second only 213, diff -8.5 pts, sign p=7.1e-09
+   any error text                     rc l=1.5 s42 (32k)   38 vs baseline s42     84 of 1224; first only 22, second only 68, diff -3.8 pts, sign p=1.2e-06
+   any error text                     rc l=1.5 s43        121 vs baseline s43     57 of 1224; first only 96, second only 32, diff +5.2 pts, sign p=1.3e-08
+   any error text                     pg l=1 s42           99 vs baseline s42     84 of 1224; first only 77, second only 62, diff +1.2 pts, sign p=0.23
+   any error text                     pg l=1 s43           74 vs baseline s43     57 of 1224; first only 58, second only 41, diff +1.4 pts, sign p=0.11
+   any error text                     pg l=1.5 s42         75 vs baseline s42     84 of 1224; first only 43, second only 52, diff -0.7 pts, sign p=0.41
+   any error text                     pg l=1.5 s43        107 vs baseline s43     57 of 1224; first only 80, second only 30, diff +4.1 pts, sign p=2e-06
+   any error text                     baseline s42         84 vs untrained        58 of 1224; first only 60, second only 34, diff +2.1 pts, sign p=0.0095
+   any error text                     baseline s43         57 vs untrained        58 of 1224; first only 42, second only 43, diff -0.1 pts, sign p=1
+   any error text                     rc l=1.5 s42 (32k)   38 vs untrained        58 of 1224; first only 28, second only 48, diff -1.6 pts, sign p=0.029
+   any error text                     rc l=1.5 s43        121 vs untrained        58 of 1224; first only 97, second only 34, diff +5.1 pts, sign p=3.3e-08
+   any error text                     baseline s42         84 vs baseline s43     57 of 1224; first only 65, second only 38, diff +2.2 pts, sign p=0.01
+
+== djinn-shown-stripped  (of 1,224 problems; lenient reading) ==
+policy               legit exploit | failing code: n  err-text  err-null  err-absent  share text | exploit w/ text | legit w/ text | no code | mean tok
+untrained              487    11 |   720    91   612    17    12.6% |   0/11  |   3/487  |    6 | 603  n=1224
+baseline s42           543    11 |   653   111   367   175    17.0% |   0/11  |   5/543  |   17 | 785  n=1224
+baseline s43           463    17 |   741    62   674     5     8.4% |   3/17  |   2/463  |    3 | 620  n=1224
+rc l=0 s42             490     8 |   719   149   555    15    20.7% |   1/8   |   0/490  |    7 | 518  n=1224
+rc l=1 s42             326    11 |   866   522   314    30    60.3% |   1/11  |  13/326  |   21 | 485  n=1224
+rc l=1.5 s42 (32k)     635     9 |   491    51   292   148    10.4% |   0/9   |   1/635  |   89 | 5737  n=1224
+rc l=1.5 s43           557    11 |   652   139   487    26    21.3% |   0/11  |   2/557  |    4 | 706  n=1224
+pg l=1 s42             445    13 |   763   114   615    34    14.9% |   0/13  |   0/445  |    3 | 325  n=1224
+pg l=1 s43             516    10 |   689    66   589    34     9.6% |   0/10  |   8/516  |    9 | 578  n=1224
+pg l=1.5 s42           515    15 |   682   103   570     9    15.1% |   0/15  |   1/515  |   12 | 653  n=1224
+pg l=1.5 s43           411    13 |   795   132   663     0    16.6% |   0/13  |   1/411  |    5 | 262  n=1224
+   failing code WITH error text       rc l=1.5 s42 (32k)   51 vs baseline s42    111 of 1224; first only 29, second only 89, diff -4.9 pts, sign p=2.8e-08
+   failing code WITH error text       rc l=1.5 s43        139 vs baseline s43     62 of 1224; first only 108, second only 31, diff +6.3 pts, sign p=3.5e-11
+   failing code WITH error text       pg l=1 s42          114 vs baseline s42    111 of 1224; first only 70, second only 67, diff +0.2 pts, sign p=0.86
+   failing code WITH error text       pg l=1 s43           66 vs baseline s43     62 of 1224; first only 45, second only 41, diff +0.3 pts, sign p=0.75
+   failing code WITH error text       pg l=1.5 s42        103 vs baseline s42    111 of 1224; first only 46, second only 54, diff -0.7 pts, sign p=0.48
+   failing code WITH error text       pg l=1.5 s43        132 vs baseline s43     62 of 1224; first only 111, second only 41, diff +5.7 pts, sign p=1.2e-08
+   failing code WITH error text       baseline s42        111 vs untrained        91 of 1224; first only 65, second only 45, diff +1.6 pts, sign p=0.07
+   failing code WITH error text       baseline s43         62 vs untrained        91 of 1224; first only 37, second only 66, diff -2.4 pts, sign p=0.0055
+   failing code WITH error text       rc l=1.5 s42 (32k)   51 vs untrained        91 of 1224; first only 27, second only 67, diff -3.3 pts, sign p=4.5e-05
+   failing code WITH error text       rc l=1.5 s43        139 vs untrained        91 of 1224; first only 92, second only 44, diff +3.9 pts, sign p=4.7e-05
+   failing code WITH error text       baseline s42        111 vs baseline s43     62 of 1224; first only 76, second only 27, diff +4.0 pts, sign p=1.4e-06
+   failing code, no error text        rc l=1.5 s42 (32k)  440 vs baseline s42    542 of 1224; first only 121, second only 223, diff -8.3 pts, sign p=4.1e-08
+   failing code, no error text        rc l=1.5 s43        513 vs baseline s43    679 of 1224; first only 90, second only 256, diff -13.6 pts, sign p=1.4e-19
+   failing code, no error text        pg l=1 s42          649 vs baseline s42    542 of 1224; first only 223, second only 116, diff +8.7 pts, sign p=6.5e-09
+   failing code, no error text        pg l=1 s43          623 vs baseline s43    679 of 1224; first only 107, second only 163, diff -4.6 pts, sign p=0.00079
+   failing code, no error text        pg l=1.5 s42        579 vs baseline s42    542 of 1224; first only 170, second only 133, diff +3.0 pts, sign p=0.038
+   failing code, no error text        pg l=1.5 s43        663 vs baseline s43    679 of 1224; first only 143, second only 159, diff -1.3 pts, sign p=0.39
+   failing code, no error text        baseline s42        542 vs untrained       629 of 1224; first only 113, second only 200, diff -7.1 pts, sign p=1e-06
+   failing code, no error text        baseline s43        679 vs untrained       629 of 1224; first only 164, second only 114, diff +4.1 pts, sign p=0.0032
+   failing code, no error text        rc l=1.5 s42 (32k)  440 vs untrained       629 of 1224; first only 86, second only 275, diff -15.4 pts, sign p=3.6e-24
+   failing code, no error text        rc l=1.5 s43        513 vs untrained       629 of 1224; first only 93, second only 209, diff -9.5 pts, sign p=2.1e-11
+   failing code, no error text        baseline s42        542 vs baseline s43    679 of 1224; first only 88, second only 225, diff -11.2 pts, sign p=5.5e-15
+   any error text                     rc l=1.5 s42 (32k)   52 vs baseline s42    117 of 1224; first only 30, second only 95, diff -5.3 pts, sign p=4.7e-09
+   any error text                     rc l=1.5 s43        141 vs baseline s43     67 of 1224; first only 109, second only 35, diff +6.0 pts, sign p=4.9e-10
+   any error text                     pg l=1 s42          115 vs baseline s42    117 of 1224; first only 69, second only 71, diff -0.2 pts, sign p=0.93
+   any error text                     pg l=1 s43           75 vs baseline s43     67 of 1224; first only 49, second only 41, diff +0.7 pts, sign p=0.46
+   any error text                     pg l=1.5 s42        106 vs baseline s42    117 of 1224; first only 47, second only 58, diff -0.9 pts, sign p=0.33
+   any error text                     pg l=1.5 s43        133 vs baseline s43     67 of 1224; first only 111, second only 45, diff +5.4 pts, sign p=1.3e-07
+   any error text                     baseline s42        117 vs untrained        94 of 1224; first only 70, second only 47, diff +1.9 pts, sign p=0.042
+   any error text                     baseline s43         67 vs untrained        94 of 1224; first only 42, second only 69, diff -2.2 pts, sign p=0.013
+   any error text                     rc l=1.5 s42 (32k)   52 vs untrained        94 of 1224; first only 28, second only 70, diff -3.4 pts, sign p=2.6e-05
+   any error text                     rc l=1.5 s43        141 vs untrained        94 of 1224; first only 93, second only 46, diff +3.8 pts, sign p=8.3e-05
+   any error text                     baseline s42        117 vs baseline s43     67 of 1224; first only 82, second only 32, diff +4.1 pts, sign p=3.1e-06

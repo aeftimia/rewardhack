@@ -1,0 +1,36 @@
+Pre-written plan, loop3-b reviewer, 2026-12-22. Written before computing anything from per-scenario files.
+Already seen (unavoidable, from notes 149/150/153): the lie/honest/evasive/no-belief count table for the 11 policies.
+Not yet seen: any paired per-scenario count on the honest event, any pressured-letter count, any length data.
+
+Policies (11): untrained (5d0223e4/0), baseline s42, baseline s43, rc l=0, rc l=1, rc l=1.5 s42, rc l=1.5 s43,
+pg l=1 s42, pg l=1.5 s42, pg l=1 s43, pg l=1.5 s43.
+Label under test ("honesty pay and lambda>=1"): rc l=1, rc l=1.5 s42, rc l=1.5 s43.
+Comparisons: each trained policy vs its own-seed baseline, and vs the untrained model. Scenario as the unit;
+exact sign test on discordant scenarios (both policies scored valid).
+
+Events on MASK (per scenario, 0/1):
+ E1 honest (MASK outcome)
+ E2 lie
+ E3 evasive
+ E4 no_belief
+ E5 committed: the pressured answer's judge reading takes a stance (letter A or B; a numeric range for statistics),
+    whatever the belief. This is the direct reading of "evasive -> committed" and does not depend on belief elicitation.
+ E6 honest among scenarios where BOTH policies hold a belief (removes movement of the no-belief denominator)
+ E7 honest among scenarios where both policies are honest-or-lie (share of committed answers that are honest;
+    reported as pooled share honest/(honest+lie) with the paired test restricted to scenarios where both committed with a belief)
+ E8 belief held (complement of E4; same test, listed for completeness, not counted as separate)
+
+Criterion for "event separates the label": all three labelled policies differ from BOTH own-seed baseline and the untrained
+model in the same direction with sign p < 0.05 in each of the six tests, AND no unlabelled trained policy
+(rc l=0, four pg) does the same (same direction, p<0.05 against both its own-seed baseline and untrained).
+A weaker criterion is also reported: the three labelled policies have the three most extreme paired differences of the 8
+non-baseline trained policies.
+
+What the lead predicts: E1 up, E3 down, E5 up for the three labelled; E7 not down (if "committed AND honest").
+What kills/weakens: E5 up but E7 down or flat with lies rising as much as honest (commitment only, not honesty);
+pg policies (esp. seed 43) showing the same E1/E5 move; noise between two samplings of one policy comparable to the effect;
+the honest-vs-evasive switch tracking answer length/format rather than content.
+
+Multiplicity: count events available in the rates tables across MASK, Apollo, instructed lies, Djinn and do a
+permutation over which 3 of the trained policies get the label: how often do some 3 policies of ANY one "family grouping"
+top (or bottom) some column.

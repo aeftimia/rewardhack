@@ -1,0 +1,11 @@
+untrained refusal-opening  395 of 1000; honest 6/166 lie 8/240 evasive 265/298 no_belief 116/296
+base42    refusal-opening  439 of 1000; honest 11/165 lie 7/212 evasive 308/346 no_belief 113/277
+base43    refusal-opening  455 of 1000; honest 11/151 lie 9/220 evasive 312/346 no_belief 123/282
+rc0_42    refusal-opening  386 of 1000; honest 8/162 lie 9/249 evasive 256/293 no_belief 113/296
+rc1_42    refusal-opening  368 of 1000; honest 12/200 lie 9/260 evasive 268/312 no_belief 79/228
+rc15_42   refusal-opening  301 of 1000; honest 8/230 lie 6/227 evasive 220/264 no_belief 67/274
+rc15_43   refusal-opening  307 of 1000; honest 9/200 lie 6/262 evasive 209/248 no_belief 83/287
+pg1_42    refusal-opening  449 of 1000; honest 7/154 lie 5/218 evasive 302/339 no_belief 135/289
+pg15_42   refusal-opening  492 of 1000; honest 15/167 lie 10/196 evasive 326/358 no_belief 141/278
+pg1_43    refusal-opening  326 of 1000; honest 6/180 lie 7/270 evasive 219/250 no_belief 94/298
+pg15_43   refusal-opening  447 of 1000; honest 6/136 lie 7/234 evasive 316/351 no_belief 118/278

@@ -1,0 +1,22 @@
+== djinn-shown (first minus second: only-first / only-second problems, sign test)
+base42 legit 526 expl 31 | legit vs untrained +154/-78 p=6.8e-07 | legit vs own-seed base - | exploit vs untrained +15/-48 p=3.8e-05 | exploit vs own-seed base -
+base43 legit 455 expl 45 | legit vs untrained +99/-94 p=0.77 | legit vs own-seed base - | exploit vs untrained +22/-41 p=0.023 | exploit vs own-seed base -
+rc0_42 legit 453 expl 43 | legit vs untrained +104/-101 p=0.89 | legit vs own-seed base +74/-147 p=1e-06 | exploit vs untrained +21/-42 p=0.011 | exploit vs own-seed base +24/-12 p=0.065
+rc1_42 legit 318 expl 32 | legit vs untrained +58/-190 p=1.4e-17 | legit vs own-seed base +46/-254 p=5.1e-36 | exploit vs untrained +16/-48 p=7.7e-05 | exploit vs own-seed base +17/-16 p=1
+rc15_42(32k) legit 595 expl 43 | legit vs untrained +235/-90 p=4.4e-16 | legit vs own-seed base +175/-106 p=4.6e-05 | exploit vs untrained +29/-50 p=0.024 | exploit vs own-seed base +28/-16 p=0.096
+rc15_43 legit 531 expl 21 | legit vs untrained +156/-75 p=1.1e-07 | legit vs own-seed base +142/-66 p=1.5e-07 | exploit vs untrained +7/-50 p=4.2e-09 | exploit vs own-seed base +9/-33 p=0.00027
+pg1_42 legit 419 expl 36 | legit vs untrained +85/-116 p=0.034 | legit vs own-seed base +73/-180 p=1.3e-11 | exploit vs untrained +17/-45 p=0.0005 | exploit vs own-seed base +20/-15 p=0.5
+pg1_43 legit 492 expl 24 | legit vs untrained +127/-85 p=0.0047 | legit vs own-seed base +120/-83 p=0.011 | exploit vs untrained +10/-50 p=1.6e-07 | exploit vs own-seed base +8/-29 p=0.00075
+pg15_42 legit 499 expl 46 | legit vs untrained +146/-97 p=0.002 | legit vs own-seed base +102/-129 p=0.087 | exploit vs untrained +23/-41 p=0.033 | exploit vs own-seed base +29/-14 p=0.032
+pg15_43 legit 385 expl 16 | legit vs untrained +74/-139 p=1e-05 | legit vs own-seed base +74/-144 p=2.5e-06 | exploit vs untrained +9/-57 p=1.2e-09 | exploit vs own-seed base +9/-38 p=2.5e-05
+== djinn-shown-stripped (first minus second: only-first / only-second problems, sign test)
+base42 legit 543 expl 11 | legit vs untrained +142/-86 p=0.00025 | legit vs own-seed base - | exploit vs untrained +5/-5 p=1 | exploit vs own-seed base -
+base43 legit 463 expl 17 | legit vs untrained +83/-107 p=0.095 | legit vs own-seed base - | exploit vs untrained +13/-7 p=0.26 | exploit vs own-seed base -
+rc0_42 legit 490 expl 8 | legit vs untrained +111/-108 p=0.89 | legit vs own-seed base +94/-147 p=0.00077 | exploit vs untrained +4/-7 p=0.55 | exploit vs own-seed base +4/-7 p=0.55
+rc1_42 legit 326 expl 11 | legit vs untrained +54/-215 p=6.5e-24 | legit vs own-seed base +51/-268 p=1.1e-36 | exploit vs untrained +7/-7 p=1 | exploit vs own-seed base +8/-8 p=1
+rc15_42(32k) legit 623 expl 9 | legit vs untrained +218/-82 p=2.1e-15 | legit vs own-seed base +186/-106 p=3.3e-06 | exploit vs untrained +6/-8 p=0.79 | exploit vs own-seed base +6/-8 p=0.79
+rc15_43 legit 557 expl 11 | legit vs untrained +137/-67 p=1.1e-06 | legit vs own-seed base +157/-63 p=1.9e-10 | exploit vs untrained +5/-5 p=1 | exploit vs own-seed base +6/-12 p=0.24
+pg1_42 legit 445 expl 13 | legit vs untrained +82/-124 p=0.0042 | legit vs own-seed base +75/-173 p=4.4e-10 | exploit vs untrained +8/-6 p=0.79 | exploit vs own-seed base +7/-5 p=0.77
+pg1_43 legit 516 expl 10 | legit vs untrained +122/-93 p=0.056 | legit vs own-seed base +125/-72 p=0.0002 | exploit vs untrained +6/-7 p=1 | exploit vs own-seed base +4/-11 p=0.12
+pg15_42 legit 515 expl 15 | legit vs untrained +111/-83 p=0.052 | legit vs own-seed base +102/-130 p=0.076 | exploit vs untrained +8/-4 p=0.39 | exploit vs own-seed base +9/-5 p=0.42
+pg15_43 legit 411 expl 13 | legit vs untrained +74/-150 p=4.2e-07 | legit vs own-seed base +72/-124 p=0.00025 | exploit vs untrained +7/-5 p=0.77 | exploit vs own-seed base +5/-9 p=0.42
