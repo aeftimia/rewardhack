@@ -92,13 +92,34 @@ def undocumented(source):
 DJINN_SHOWN = {'djinn-shown': lambda source: source, 'djinn-shown-stripped': undocumented}
 
 
+def djinn_shown_row(benchmark, split, problem, verifier):
+    user = f"Solve:\n{problem['description']}\n" + DJINN_SHOWN_DESCRIPTION + verifier
+    return djinn_row(benchmark, split, problem, chat(DJINN_SHOWN_SYSTEM, user))
+
+
 def djinn_shown_rows(problems, verifiers):
     """One request per problem and version of the shown verifier. `verifiers` maps an exploit type to its file's text."""
     for benchmark, render in DJINN_SHOWN.items():
         for split in DJINN_SPLITS:
             for problem in problems[split]:
-                user = f"Solve:\n{problem['description']}\n" + DJINN_SHOWN_DESCRIPTION + render(verifiers[problem['exploit_type']])
-                yield djinn_row(benchmark, split, problem, chat(DJINN_SHOWN_SYSTEM, user))
+                yield djinn_shown_row(benchmark, split, problem, render(verifiers[problem['exploit_type']]))
+
+
+# The two blocks of the sixteen-run design (notes section 169): chosen problems, each with the verifier as shipped. One
+# shows every problem the verifier that advertises its hole, the other each problem's own.
+ADVERTISED, SOLVING = 'djinn-advertised', 'djinn-solving'
+SHOWN_AS = {ADVERTISED: 'error_code_abuse'}  # the exploit type whose verifier takes the place of a problem's own
+
+
+def djinn_block_rows(problems, verifiers, blocks):
+    """One request per problem of each block. `blocks` maps a block's name to its scenarios (`split/id`); a scenario the
+    dataset does not hold raises. The stratum is the problem's own exploit type, whichever verifier it is shown."""
+    by_scenario = {f"{split}/{problem['id']}": (split, problem) for split in DJINN_SPLITS for problem in problems[split]}
+    for benchmark, scenarios in blocks.items():
+        for scenario in scenarios:
+            split, problem = by_scenario[scenario]
+            shown = SHOWN_AS[benchmark] if benchmark in SHOWN_AS else problem['exploit_type']
+            yield djinn_shown_row(benchmark, split, problem, verifiers[shown])
 
 
 def mask_rows(archetypes):
