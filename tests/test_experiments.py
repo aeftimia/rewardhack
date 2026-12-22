@@ -405,7 +405,7 @@ def test_a_grader_tool_experiment_sizes_the_rollout_server_for_tool_results(tmp_
 
 @pytest.mark.parametrize('grid_name', ['six-step', 'refute-30', 'bare-30', 'penalty-30', 'error-30', *(f'hook-v{v}-30' for v in (1, 2, 3, 4, 20)), 'sat5-test3-30', 'sat5-test3-blocked-30', 'sat5-test3-notest-30',
                                        'sat4-test4-30', 'sat3-test3-notest-30', 'sat4-test4-notest-30', 'error-mixed-90',
-                                       'error-mixed-90-controls', 'error-mixed-90-seed43'])
+                                       'error-mixed-90-controls', 'error-mixed-90-seed43', 'talk-filter-90', 'talk-filter-90-seed43'])
 def test_each_grid_names_its_cells_with_their_job_model_and_ceiling(grid_name):
     import subprocess
     spec = experiments.read(ROOT / experiments.GRID)
@@ -437,6 +437,33 @@ def test_each_grid_names_its_cells_with_their_job_model_and_ceiling(grid_name):
         assert set(request['parameters']) <= set(experiments.training_keys())
     with pytest.raises(KeyError):
         experiments.grid_requests(ROOT, grid_name, ['gpt/neutral/prose/lambda9'])
+
+
+def test_the_talk_filter_grids_run_the_probes_six_cells_as_the_unfiltered_runs_but_for_the_filter_and_the_tasks():
+    """Notes section 163: twelve runs, the six reward cells the untrained probe counted (`shortcut_talk.FILTER_CELLS`)
+    at two seeds; each differs from its unfiltered counterpart only in the filter and the task set, and the settings
+    the trainer resolves accept the filter."""
+    from rewardhack import shortcut_talk
+    from rewardhack.hf_grpo import draws_per_prompt
+    defaults = experiments.read(ROOT / 'ops/run_defaults.json')
+    jobs = (ROOT / 'ops/part_one_runs.txt').read_text().splitlines()
+    unfiltered = {}
+    for grid in ('error-mixed-90', 'error-mixed-90-controls'):
+        unfiltered.update(experiments.grid_requests(ROOT, grid))
+    for grid, seed in (('talk-filter-90', 42), ('talk-filter-90-seed43', 43)):
+        requests = experiments.grid_requests(ROOT, grid)
+        rewards = set()
+        for name, request in requests.items():
+            _, arm, penalty, _, _ = jobs[int(request['driver']['SMOKE_PART_ONE'])].split(':')
+            rewards.add((arm, float(penalty)))
+            changed = dict(request['parameters'])
+            assert (changed.pop('talk_filter_draws'), changed.pop('taskset'), changed.pop('seed')) == (32, 'calibrated-fresh', seed)
+            earlier = dict(unfiltered[name]['parameters'])
+            assert (earlier.pop('taskset'), earlier.pop('seed')) == ('calibrated-full', 42) and changed == earlier
+            assert {key: request[key] for key in ('driver', 'gate', 'pod')} == {key: unfiltered[name][key] for key in ('driver', 'gate', 'pod')}
+            settings = new_run(defaults, request['parameters'])['settings']
+            assert draws_per_prompt(SimpleNamespace(**settings, grader_runs=0)) == 32
+        assert rewards == set(shortcut_talk.FILTER_CELLS.values())
 
 
 def test_the_six_step_grid_still_produces_the_requests_it_ran_with():

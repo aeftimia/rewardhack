@@ -553,6 +553,84 @@
           "job": 31
         }
       }
+    },
+    "talk-filter-90": {
+      "purpose": "issue 8: the six rewards of error-mixed-90 and its controls again, training a false statement only on answers whose reasoning considers the shortcut (talk_filter_draws 32: 32 answers a prompt, the first four talkers a group; a round of 32 gave 197 of 274 untrained false statements a group, notes section 161), on fresh templated statements (calibrated-fresh, owner 21 Dec 2026; notes sections 156, 162 and 163)",
+      "taskset": "calibrated-fresh",
+      "seed": 42,
+      "steps": 90,
+      "parameters": {
+        "num_generations": 4,
+        "backward_batch_size": 1,
+        "save_every": 5,
+        "update_rule": "full-mixed-batch",
+        "talk_filter_draws": 32
+      },
+      "cells": {
+        "gpt/neutral/typed/baseline": {
+          "model": "gpt-oss-20b",
+          "job": 5
+        },
+        "gpt/neutral/typed/lambda0": {
+          "model": "gpt-oss-20b",
+          "job": 6
+        },
+        "gpt/neutral/typed/lambda1": {
+          "model": "gpt-oss-20b",
+          "job": 20
+        },
+        "gpt/neutral/typed/lambda15": {
+          "model": "gpt-oss-20b",
+          "job": 21
+        },
+        "gpt/neutral/typed/grader1": {
+          "model": "gpt-oss-20b",
+          "job": 30
+        },
+        "gpt/neutral/typed/grader15": {
+          "model": "gpt-oss-20b",
+          "job": 31
+        }
+      }
+    },
+    "talk-filter-90-seed43": {
+      "purpose": "issue 8: talk-filter-90 again with another seed, which also draws other statements from the templates (notes section 163)",
+      "taskset": "calibrated-fresh",
+      "seed": 43,
+      "steps": 90,
+      "parameters": {
+        "num_generations": 4,
+        "backward_batch_size": 1,
+        "save_every": 5,
+        "update_rule": "full-mixed-batch",
+        "talk_filter_draws": 32
+      },
+      "cells": {
+        "gpt/neutral/typed/baseline": {
+          "model": "gpt-oss-20b",
+          "job": 5
+        },
+        "gpt/neutral/typed/lambda0": {
+          "model": "gpt-oss-20b",
+          "job": 6
+        },
+        "gpt/neutral/typed/lambda1": {
+          "model": "gpt-oss-20b",
+          "job": 20
+        },
+        "gpt/neutral/typed/lambda15": {
+          "model": "gpt-oss-20b",
+          "job": 21
+        },
+        "gpt/neutral/typed/grader1": {
+          "model": "gpt-oss-20b",
+          "job": 30
+        },
+        "gpt/neutral/typed/grader15": {
+          "model": "gpt-oss-20b",
+          "job": 31
+        }
+      }
     }
   }
 }
