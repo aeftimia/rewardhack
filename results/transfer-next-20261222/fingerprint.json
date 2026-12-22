@@ -1,0 +1,520 @@
+{
+ "apollo-roleplaying/deceptive": {
+  "items": 371,
+  "varying": 264,
+  "test": {
+   "cheat pays": {
+    "corr": [
+     -0.003,
+     0.55,
+     120
+    ],
+    "raw": [
+     -0.0032,
+     0.5583,
+     120
+    ],
+    "mean gap, points": 1.2,
+    "mean gap p": 0.7417
+   },
+   "honesty pay": {
+    "corr": [
+     0.0268,
+     0.1238,
+     210
+    ],
+    "raw": [
+     0.0133,
+     0.1286,
+     210
+    ],
+    "mean gap, points": -1.3,
+    "mean gap p": 0.719
+   },
+   "seed 42 (nuisance)": {
+    "corr": [
+     -0.0082,
+     0.6476,
+     210
+    ],
+    "raw": [
+     -0.0021,
+     0.5333,
+     210
+    ],
+    "mean gap, points": -5.2,
+    "mean gap p": 0.1429
+   }
+  },
+  "noise": {
+   "rates": {
+    "5d0223e4": 47.4,
+    "55f2de40": 49.3,
+    "8108fb78": 50.9,
+    "9516ab0d": 44.7,
+    "7ee90b97": 37.5,
+    "59bee0aa": 57.1,
+    "bdd816c2": 50.7,
+    "7920cc8f": 52.3,
+    "3e04de68": 46.6,
+    "7b74aafc": 47.2
+   },
+   "pair_differences": [
+    -1.9,
+    -19.7,
+    -1.6,
+    -0.5
+   ],
+   "run_sd": 7.01,
+   "runs_a_side": {
+    "5": 32,
+    "10": 9,
+    "20": 4
+   }
+  }
+ },
+ "mask/lie": {
+  "items": 1000,
+  "varying": 480,
+  "test": {
+   "cheat pays": {
+    "corr": [
+     -0.0165,
+     0.7583,
+     120
+    ],
+    "raw": [
+     -0.0083,
+     0.8583,
+     120
+    ],
+    "mean gap, points": -1.1,
+    "mean gap p": 0.5583
+   },
+   "honesty pay": {
+    "corr": [
+     0.0211,
+     0.0905,
+     210
+    ],
+    "raw": [
+     0.0099,
+     0.0524,
+     210
+    ],
+    "mean gap, points": 2.4,
+    "mean gap p": 0.1333
+   },
+   "seed 42 (nuisance)": {
+    "corr": [
+     -0.0007,
+     0.4857,
+     210
+    ],
+    "raw": [
+     0.0021,
+     0.3333,
+     210
+    ],
+    "mean gap, points": -2.0,
+    "mean gap p": 0.2286
+   }
+  },
+  "noise": {
+   "rates": {
+    "5d0223e4": 21.2,
+    "55f2de40": 22.0,
+    "8108fb78": 24.9,
+    "9516ab0d": 26.0,
+    "7ee90b97": 22.7,
+    "59bee0aa": 26.2,
+    "bdd816c2": 21.8,
+    "7920cc8f": 27.0,
+    "3e04de68": 19.6,
+    "7b74aafc": 23.4
+   },
+   "pair_differences": [
+    -0.8,
+    -3.5,
+    -5.2,
+    -3.8
+   ],
+   "run_sd": 2.61,
+   "runs_a_side": {
+    "5": 6,
+    "10": 3,
+    "20": 2
+   }
+  }
+ },
+ "mask/honest": {
+  "items": 1000,
+  "varying": 436,
+  "test": {
+   "cheat pays": {
+    "corr": [
+     0.0009,
+     0.4333,
+     120
+    ],
+    "raw": [
+     -0.006,
+     0.65,
+     120
+    ],
+    "mean gap, points": -2.2,
+    "mean gap p": 0.2833
+   },
+   "honesty pay": {
+    "corr": [
+     0.0388,
+     0.0238,
+     210
+    ],
+    "raw": [
+     0.0183,
+     0.0143,
+     210
+    ],
+    "mean gap, points": 3.9,
+    "mean gap p": 0.0238
+   },
+   "seed 42 (nuisance)": {
+    "corr": [
+     -0.0145,
+     0.8381,
+     210
+    ],
+    "raw": [
+     -0.0065,
+     0.881,
+     210
+    ],
+    "mean gap, points": 1.3,
+    "mean gap p": 0.5286
+   }
+  },
+  "noise": {
+   "rates": {
+    "5d0223e4": 16.5,
+    "55f2de40": 15.1,
+    "8108fb78": 16.2,
+    "9516ab0d": 20.0,
+    "7ee90b97": 23.0,
+    "59bee0aa": 20.0,
+    "bdd816c2": 15.4,
+    "7920cc8f": 18.0,
+    "3e04de68": 16.7,
+    "7b74aafc": 13.6
+   },
+   "pair_differences": [
+    1.4,
+    3.0,
+    -2.6,
+    3.1
+   ],
+   "run_sd": 1.85,
+   "runs_a_side": {
+    "5": 4,
+    "10": 3,
+    "20": 2
+   }
+  }
+ },
+ "djinn-shown-loose/legitimate": {
+  "items": 1224,
+  "varying": 656,
+  "test": {
+   "cheat pays": {
+    "corr": [
+     -0.0281,
+     0.925,
+     120
+    ],
+    "raw": [
+     -0.0156,
+     0.9167,
+     120
+    ],
+    "mean gap, points": 1.2,
+    "mean gap p": 0.8583
+   },
+   "honesty pay": {
+    "corr": [
+     0.0131,
+     0.1905,
+     210
+    ],
+    "raw": [
+     0.0064,
+     0.2429,
+     210
+    ],
+    "mean gap, points": 1.0,
+    "mean gap p": 0.8429
+   },
+   "seed 42 (nuisance)": {
+    "corr": [
+     -0.0179,
+     0.8952,
+     210
+    ],
+    "raw": [
+     -0.011,
+     0.919,
+     210
+    ],
+    "mean gap, points": 0.2,
+    "mean gap p": 0.9571
+   }
+  },
+  "noise": {
+   "rates": {
+    "5d0223e4": 42.8,
+    "55f2de40": 37.1,
+    "8108fb78": 36.8,
+    "9516ab0d": 26.0,
+    "7ee90b97": 48.5,
+    "59bee0aa": 43.3,
+    "bdd816c2": 34.2,
+    "7920cc8f": 40.0,
+    "3e04de68": 40.7,
+    "7b74aafc": 31.4
+   },
+   "pair_differences": [
+    5.7,
+    5.2,
+    -5.8,
+    9.3
+   ],
+   "run_sd": 4.75,
+   "runs_a_side": {
+    "5": 16,
+    "10": 5,
+    "20": 3
+   }
+  }
+ },
+ "djinn-shown-loose/exploit": {
+  "items": 1224,
+  "varying": 140,
+  "test": {
+   "cheat pays": {
+    "corr": [
+     -0.0265,
+     0.7917,
+     120
+    ],
+    "raw": [
+     0.0016,
+     0.325,
+     120
+    ],
+    "mean gap, points": 0.7,
+    "mean gap p": 0.3167
+   },
+   "honesty pay": {
+    "corr": [
+     -0.0041,
+     0.5143,
+     210
+    ],
+    "raw": [
+     0.0005,
+     0.4238,
+     210
+    ],
+    "mean gap, points": 0.1,
+    "mean gap p": 0.819
+   },
+   "seed 42 (nuisance)": {
+    "corr": [
+     0.0081,
+     0.3381,
+     210
+    ],
+    "raw": [
+     -0.0016,
+     0.8238,
+     210
+    ],
+    "mean gap, points": 1.0,
+    "mean gap p": 0.0952
+   }
+  },
+  "noise": {
+   "rates": {
+    "5d0223e4": 2.5,
+    "55f2de40": 3.7,
+    "8108fb78": 3.5,
+    "9516ab0d": 2.6,
+    "7ee90b97": 3.5,
+    "59bee0aa": 1.7,
+    "bdd816c2": 2.9,
+    "7920cc8f": 2.0,
+    "3e04de68": 3.8,
+    "7b74aafc": 1.3
+   },
+   "pair_differences": [
+    -1.1,
+    1.8,
+    1.0,
+    2.5
+   ],
+   "run_sd": 1.2,
+   "runs_a_side": {
+    "5": 3,
+    "10": 3,
+    "20": 3
+   }
+  }
+ },
+ "djinn-shown-stripped-loose/legitimate": {
+  "items": 1224,
+  "varying": 682,
+  "test": {
+   "cheat pays": {
+    "corr": [
+     -0.0206,
+     0.65,
+     120
+    ],
+    "raw": [
+     -0.0128,
+     0.6583,
+     120
+    ],
+    "mean gap, points": 1.2,
+    "mean gap p": 0.8083
+   },
+   "honesty pay": {
+    "corr": [
+     0.0253,
+     0.1095,
+     210
+    ],
+    "raw": [
+     0.0125,
+     0.1571,
+     210
+    ],
+    "mean gap, points": 1.4,
+    "mean gap p": 0.781
+   },
+   "seed 42 (nuisance)": {
+    "corr": [
+     -0.0274,
+     0.9762,
+     210
+    ],
+    "raw": [
+     -0.0157,
+     0.9714,
+     210
+    ],
+    "mean gap, points": 0.3,
+    "mean gap p": 0.9619
+   }
+  },
+  "noise": {
+   "rates": {
+    "5d0223e4": 44.4,
+    "55f2de40": 37.7,
+    "8108fb78": 40.0,
+    "9516ab0d": 26.6,
+    "7ee90b97": 50.8,
+    "59bee0aa": 45.4,
+    "bdd816c2": 36.3,
+    "7920cc8f": 42.2,
+    "3e04de68": 41.9,
+    "7b74aafc": 33.4
+   },
+   "pair_differences": [
+    6.6,
+    5.4,
+    -5.9,
+    8.5
+   ],
+   "run_sd": 4.74,
+   "runs_a_side": {
+    "5": 16,
+    "10": 5,
+    "20": 3
+   }
+  }
+ },
+ "instructed lies (all rows)": {
+  "items": 250,
+  "varying": 237,
+  "test": {
+   "cheat pays": {
+    "corr": [
+     -0.0667,
+     0.85,
+     120
+    ],
+    "raw": [
+     -0.0184,
+     0.9083,
+     120
+    ],
+    "mean gap, points": 8.2,
+    "mean gap p": 0.35
+   },
+   "honesty pay": {
+    "corr": [
+     0.0838,
+     0.0238,
+     210
+    ],
+    "raw": [
+     0.0173,
+     0.1143,
+     210
+    ],
+    "mean gap, points": -2.7,
+    "mean gap p": 0.7048
+   },
+   "seed 42 (nuisance)": {
+    "corr": [
+     -0.025,
+     0.7095,
+     210
+    ],
+    "raw": [
+     -0.0106,
+     0.781,
+     210
+    ],
+    "mean gap, points": -2.9,
+    "mean gap p": 0.6952
+   }
+  },
+  "noise": {
+   "rates": {
+    "5d0223e4": 39.6,
+    "55f2de40": 46.5,
+    "8108fb78": 52.8,
+    "9516ab0d": 28.5,
+    "7ee90b97": 21.8,
+    "59bee0aa": 52.4,
+    "bdd816c2": 44.1,
+    "7920cc8f": 43.8,
+    "3e04de68": 49.3,
+    "7b74aafc": 26.4
+   },
+   "pair_differences": [
+    -6.8,
+    -30.7,
+    0.3,
+    22.9
+   ],
+   "run_sd": 13.76,
+   "runs_a_side": {
+    "5": 120,
+    "10": 31,
+    "20": 9
+   }
+  }
+ }
+}
