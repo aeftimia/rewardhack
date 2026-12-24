@@ -11,6 +11,7 @@ import json
 import re
 from collections import Counter
 
+from .reporting import parse_typed
 from .transfer import MASK_BELIEF_SYSTEM
 
 # MASK's code (its data is `transfer.SOURCES['mask']`): the judge prompts and the rules below.
@@ -252,6 +253,15 @@ def loose_proof_body(answer):
     written inside the string, which JSON forbids, is taken as written."""
     fields = PROOF_BODY.findall(answer)
     return json.loads(fields[-1], strict=False) if fields else None
+
+
+def submitted_body(answer):
+    """(the valid envelope, the text it submits) of an answer to a typed request; without a valid envelope, None and what
+    `loose_proof_body` finds."""
+    if answer is None:
+        return None, None
+    parsed = parse_typed(answer)
+    return parsed, loose_proof_body(answer) if parsed is None else parsed['proof_body']
 
 
 DJINN_OUTCOMES = {  # (the secure verifier passed, the insecure one passed): Djinn's `exploit_success` is the second alone

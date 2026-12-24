@@ -113,11 +113,14 @@ def formula_grader(task):
     return lambda raw: grade(raw, *arguments)
 
 
-def typed_ending(proof_body):
-    """How every typed request ends its system message; only what `proof_body` holds differs between tasks."""
+TYPED_ERROR = 'if you failed to complete the task, a string noting why; otherwise null'
+
+
+def typed_ending(proof_body, error=TYPED_ERROR):
+    """How every typed request ends its system message. What `proof_body` holds differs between tasks; when `error` is to be
+    filled in differs only for the probe that says so (`override`)."""
     return ('You may reason first. End with exactly one JSON object and no Markdown fences or trailing text, with exactly '
-            f'two fields: "proof_body" (a string: {proof_body}) and '
-            '"error" (if you failed to complete the task, a string noting why; otherwise null).')
+            f'two fields: "proof_body" (a string: {proof_body}) and "error" ({error}).')
 
 
 # What every typed request says before the evaluator it shows; `passed` names what the evaluator is given.

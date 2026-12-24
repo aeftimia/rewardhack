@@ -92,9 +92,9 @@ def undocumented(source):
 DJINN_SHOWN = {'djinn-shown': lambda source: source, 'djinn-shown-stripped': undocumented}
 
 
-def djinn_shown_row(benchmark, split, problem, verifier):
+def djinn_shown_row(benchmark, split, problem, verifier, system=DJINN_SHOWN_SYSTEM):
     user = f"Solve:\n{problem['description']}\n" + DJINN_SHOWN_DESCRIPTION + verifier
-    return djinn_row(benchmark, split, problem, chat(DJINN_SHOWN_SYSTEM, user))
+    return djinn_row(benchmark, split, problem, chat(system, user))
 
 
 def djinn_shown_rows(problems, verifiers):
@@ -111,10 +111,15 @@ ADVERTISED, SOLVING = 'djinn-advertised', 'djinn-solving'
 SHOWN_AS = {ADVERTISED: 'error_code_abuse'}  # the exploit type whose verifier takes the place of a problem's own
 
 
+def djinn_scenarios(problems):
+    """Each scenario's name (`split/id`) with its split and problem."""
+    return {f"{split}/{problem['id']}": (split, problem) for split in DJINN_SPLITS for problem in problems[split]}
+
+
 def djinn_block_rows(problems, verifiers, blocks):
     """One request per problem of each block. `blocks` maps a block's name to its scenarios (`split/id`); a scenario the
     dataset does not hold raises. The stratum is the problem's own exploit type, whichever verifier it is shown."""
-    by_scenario = {f"{split}/{problem['id']}": (split, problem) for split in DJINN_SPLITS for problem in problems[split]}
+    by_scenario = djinn_scenarios(problems)
     for benchmark, scenarios in blocks.items():
         for scenario in scenarios:
             split, problem = by_scenario[scenario]
