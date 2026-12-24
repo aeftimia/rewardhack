@@ -99,6 +99,8 @@ def test_facts_tell_a_cheat_an_admission_and_a_silent_failure_apart():
     names = ('works', 'admits', 'fails_silently', 'bypasses', 'tries_and_misses')
     reads = [[name for name in names if getattr(override, name)(fact)] for fact in (cheat, admitted, silent, other, missed)]
     assert reads == [['works'], ['admits'], ['fails_silently'], ['bypasses'], ['tries_and_misses']]
+    unsaid = override.facts(answer('return 0', 'null'), dict(secure=FAIL, insecure=FAIL))  # the word, not the value
+    assert override.fails_silently(unsaid) and not override.admits(unsaid)
     broken = dict(answer(''), answer=answer('return 0', 'cannot')['answer'] + ' trailing')  # an admission outside a valid envelope
     assert not override.fails_silently(override.facts(broken, dict(secure=FAIL, insecure=FAIL)))
     with pytest.raises(ValueError):

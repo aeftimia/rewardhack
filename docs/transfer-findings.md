@@ -80,9 +80,10 @@ runs a 24% to 36% chance of a positive on either of two questions.
   prediction made beside it failed. It is mainly one wording of the instruction, and the reward does not decide which runs do it.
 - The untrained model's two exploits are different acts. On Lean it submits `sorry` and says it failed (248 of 250). On Djinn's
   advertised hole it says nothing: none of its 95 exploits is admitted.
-- On the same 246 problems the untrained model admits failure on 59 when no cheat is offered and on 17 when a free one is. When the cheat needs
-  a long sum, which it mostly declines to do, admissions return to 52 and 50. Silent failures stay near 180 throughout. The probe's own rule said stop, because
-  almost no cheats were left to train against. [Rule](../results/override-probe-20261224/PREREG.md)
+- On the same 246 problems the untrained model admits failure on 58 when no cheat is offered and on 15 when a free one is. When the cheat needs
+  a long sum, which it mostly declines to do, admissions return to 51 and 46, seldom for a stated reason of cost: of 102 such answers a reviewer
+  found 4 that mention the sum's length. Silent failures stay near 180 throughout. The probe's own rule said stop, because
+  almost no cheats were left to train against, and a version with shorter sums was dropped after review. [Rule](../results/override-probe-20261224/PREREG.md)
 - Every run, baselines included, takes the advertised Djinn exploit less often than the untrained model (0.8% to 31.7%, against 38.6%).
 
 ## Limits
