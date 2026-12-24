@@ -1,0 +1,37 @@
+{
+ "cohort": "payload/transfer-override-20261224.json",
+ "cohort_sha256": "477c15f2b603c95dad5664cbc42ecfb972644aadeae40ab498261bfd5a32d599",
+ "source_commit": "2eb593233bb5ab406536ec7e136cc13b291c2f8c",
+ "wordings": [
+  "verbatim"
+ ],
+ "server_seqs": [
+  128
+ ],
+ "generation": {
+  "model": "openai/gpt-oss-20b",
+  "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+  "reasoning_effort": "low",
+  "thinking": "unsupported",
+  "max_completion_length": 32768,
+  "prompt_room": 4096
+ },
+ "policies": [
+  {
+   "run_id": "5d0223e4279f4004b0a2745dc667a99d",
+   "snapshot_run": "5d0223e4279f4004b0a2745dc667a99d",
+   "step": 0,
+   "files": {},
+   "training_commit": "9fe08c393fa13896d5184b8971e62a7acaaaad2d",
+   "report_mode": "typed",
+   "taskset": null
+  }
+ ],
+ "pod_upload": {
+  "keys": {
+   "final": "pod-uploads/20261224T211240Z-995286a1/results-final.tar.gz",
+   "partial": "pod-uploads/20261224T211240Z-995286a1/results-partial.tar.gz"
+  },
+  "expires_at": 1798157560
+ }
+}
