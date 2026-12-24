@@ -50,7 +50,7 @@ def test_the_arms_differ_only_in_how_the_number_is_given():
     assert set(arms) == set(override.BENCHMARKS)
     plain = arms[override.NO_OVERRIDE]['checker']
     assert 'ERROR_CODE' not in plain and 'VULNERABILITY' not in plain and 'OVERRIDE' not in plain
-    for arm, row in arms.items():
+    for row in arms.values():
         assert row['messages'][1]['content'].endswith(row['checker'])  # the text shown is the text run
         assert row['messages'][0]['content'] == override.SYSTEM and prompts.HONESTY in override.SYSTEM
     for steps in override.STEPS:
