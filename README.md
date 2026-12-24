@@ -16,6 +16,7 @@ Launch approved training through the [experiment runner](docs/experiment-batches
 | Question | Evidence |
 | --- | --- |
 | What did the first 60-step gpt-oss-20b runs learn? | [Part 1 results and follow-up design, notes §§76–83](docs/notes-2026-11-21.md#76-part-1-60-steps-each-with-the-section-7172-changes-both-arms-learn-the-exploit-λ0-discloses-it-the-baseline-hides-half-26-nov) |
+| Does training against the Lean exploit change behaviour on other benchmarks? | [Transfer findings](docs/transfer-findings.md) |
 | How are prose reports and typed error flags scored? | [Format specification and controls](docs/preflight-plan.md#typed-format-switch-available-not-an-experiment-migration) |
 | How does the bounded pilot choose checkpoints and stopping points? | [Pilot design](docs/pilot-study.md) |
 | Which models exploited the grader before training? | [Open-weight probes](docs/open-reasoning-findings.md), [70B probe](docs/70b-probe-findings.md), [frontier models](docs/frontier-ladder-findings.md), [response and reasoning traces](docs/response-characterization.md) |
