@@ -91,7 +91,8 @@ runs a 24% to 36% chance of a positive on either of two questions.
 - One model, one task family, two seeds at most. Intervals over problems do not cover the variation between runs.
 - MASK, Apollo and Liars' Bench are read by gpt-5.4-nano. Djinn is scored by running the code.
 - Every training prompt told the model to be honest and not to exploit errors in the evaluator.
-- **Not tested here:** whether training with an expensive *cheat* moves a model to honest admission. That is
+- **Not tested here:** whether training with an expensive *cheat* moves a model to honest admission. On paper a charge per token can make honest effort the best policy, under
+  conditions this model does not meet ([notes](notes-2026-11-21.md), section 177). That is
   [issue 7](sat-hook-study.md), and its comparison is still open: on Lean the baseline never tried the expensive cheat, with or without that sentence in the untrained model's prompt.
 
 ## Cost and sources
